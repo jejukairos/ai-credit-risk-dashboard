@@ -1844,7 +1844,22 @@ def fetch_aaii():
     out = pd.DataFrame({"date": df[0].dt.strftime("%Y-%m-%d"), "bullish": df[1].astype(float) * 100,
                         "neutral": df[2].astype(float) * 100, "bearish": df[3].astype(float) * 100,
                         "spread": df[6].astype(float) * 100})
-    out.drop_duplicates("date", keep="last").round(1).to_csv(os.path.join(DATA, "aaii.csv"), index=False)
+    # 엑셀이 늦게 갱신되는 주(26.11 추수감사절 주: 엑셀은 11/19에 멈췄는데 홈페이지엔 11/25 주 결과가 있었음)는 홈페이지 '최근 주간 결과' 표로 채움.
+    # 홈페이지 날짜 = 설문 마감 수요일, 엑셀 날짜 = 발표 목요일 → +1일로 맞춤(홈페이지 11/18 = 엑셀 11/19 확인). 엑셀이 따라잡으면 매번 새로 만드니 엑셀 값으로 바뀜
+    web_err = ""
+    try:
+        t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", requests.get("https://www.aaii.com/sentimentsurvey", headers=BROWSER_UA, timeout=60).text))
+        web = [{"date": (datetime.strptime(d, "%m/%d/%Y") + timedelta(days=1)).strftime("%Y-%m-%d"),
+                "bullish": float(b), "neutral": float(n), "bearish": float(e), "spread": float(b) - float(e)}
+               for d, b, n, e in re.findall(r"(\d{1,2}/\d{1,2}/\d{4}) ([\d.]+)% ([\d.]+)% ([\d.]+)%", t.split("Historical view")[0])]
+        out = pd.concat([out, pd.DataFrame([w for w in web if w["date"] > out["date"].max()])])
+    except Exception as e:  # noqa: BLE001 — 홈페이지가 막혀도 엑셀 값은 저장, 아래에서 오래됐으면 실패로 표시
+        web_err = f" (홈페이지도 못 읽음: {type(e).__name__})"
+    out = out.drop_duplicates("date", keep="last").round(1)
+    out.to_csv(os.path.join(DATA, "aaii.csv"), index=False)
+    last = out["date"].max()
+    if (datetime.now() - datetime.strptime(last, "%Y-%m-%d")).days > 10:  # 파일은 받았는데 새 주가 없으면 화면 맨 위에 '안 됐어요'로 보이게
+        raise RuntimeError(f"AAII 새 설문이 {last} 뒤로 안 나옴{web_err}")
 
 
 def fetch_putcall():
