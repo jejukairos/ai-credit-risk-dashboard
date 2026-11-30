@@ -571,28 +571,28 @@ TV_URL = "https://finance.daum.net/api/market_index/days"
 
 
 def fetch_trading_value():
-    # 코스피·코스닥 일별 거래대금(백만원) — 다음 금융 지수 일별 시세. 처음엔 2020년부터 받고, 이후엔 최근 100일만 받아 합침
+    # 코스피·코스닥 일별 거래대금(백만원) — 다음 금융 지수 일별 시세. 처음엔 2015년부터 받고(26.11.30 사용자 요청: SK증권 '코스닥 일 거래대금 추이'처럼), 이후엔 최근 100일만 받아 합침
     path = os.path.join(DATA, "trading_value.csv")
     old = pd.read_csv(path, dtype={"date": str}).set_index("date") if os.path.exists(path) else None
     h = {**BROWSER_UA, "Referer": "https://finance.daum.net/domestic/kospi"}
-    if old is not None and "kospi_idx" not in old.columns:
-        old = None  # 지수 열이 없던 옛 파일이면 처음부터 다시 받음
+    if old is not None and ("kospi_idx" not in old.columns or old.index.min() > "2015-01-31"):
+        old = None  # 지수 열이 없거나 2020년부터만 있던 옛 파일이면 처음부터 다시 받음
     cols = {}
     for mk in ("KOSPI", "KOSDAQ"):
         got, idx = {}, {}
-        for page in range(1, 2 if old is not None else 30):
+        for page in range(1, 2 if old is not None else 36):
             rows = requests.get(TV_URL, headers=h, timeout=30,
                                 params={"page": page, "perPage": 100, "market": mk, "pagination": "true"}).json()["data"]
             got.update({r["date"][:10]: float(r["accTradePrice"]) for r in rows})
             idx.update({r["date"][:10]: float(r["tradePrice"]) for r in rows})
-            if not rows or rows[-1]["date"] < "2020-01-01":
+            if not rows or rows[-1]["date"] < "2015-01-01":
                 break
         if len(got) < 20:
             raise RuntimeError(f"{mk} 거래대금을 못 읽음")
         cols[mk.lower()] = pd.Series(got)
         cols[mk.lower() + "_idx"] = pd.Series(idx)
     new = pd.DataFrame(cols).rename_axis("date")
-    new = new[new.index >= "2020-01-01"]
+    new = new[new.index >= "2015-01-01"]
     if old is not None:
         new = new.combine_first(old)
     new.sort_index().to_csv(path)
@@ -2610,6 +2610,12 @@ def build_tv():
                   "peak": {"date": pk, "value": round(float(yr[c].max()), 2)},
                   "low": {"date": low, "value": round(float(after.min()), 2)},
                   "new_low": bool(low in a.index[-5:])}  # 바닥이 최근 5거래일 안에 생겼으면 '바닥을 새로 깨는 중'
+    # 코스닥 하루 거래대금(조원)과 달마다 하루 평균(= 그 달 거래일 거래대금 합 ÷ 거래일 수) — '코스닥 하루 거래대금' 그림(26.11.30)
+    q = (t["kosdaq"] / 1e6).dropna()
+    m = q.groupby(q.index.str[:7])
+    ms = m.mean()
+    out["kosdaq"].update({"daily": r2(t["kosdaq"] / 1e6),
+                          "month": {"x": list(ms.index), "y": r2(ms), "n": [int(v) for v in m.size()]}})
     return out
 
 

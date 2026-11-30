@@ -852,7 +852,14 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div class="nowline" id="tvkosdaqday"></div>
     <div id="tvkosdaq" class="plot" style="height:300px"></div>
     <div class="small" id="tvkosdaqnow" style="margin:2px 4px 4px"></div>
-    <p class="note" style="margin:4px">맨 위 기간 버튼으로 기간을 바꿀 수 있어요(거래대금 자료는 2020년부터라 전체 = 2020년~). 매일 갱신. 자료: <a href="https://finance.daum.net/domestic/kospi" target="_blank" rel="noopener">다음 금융</a>(한국거래소 숫자와 같음)</p>
+    <div id="tvkqbox" style="margin-top:16px">
+      <h3><span>코스닥 하루 거래대금 — 실제 금액(조원), 2015년~</span></h3>
+      <div class="small" style="margin:2px 4px 6px"><b style="color:var(--bad)">빨간 줄</b> = 그날 하루 코스닥에서 사고판 금액, <b>검은 줄</b> = 그 달 하루 평균이에요. 손가락을 대면 <b>날짜와 금액</b>이 나와요. 점선 = 이번 달 하루 평균 — 줄이 점선 아래로 내려간 마지막 때가 '몇 년 만에 최저'의 기준이에요. 동그라미 = 하루 최고 기록.</div>
+      <div id="tvkqplot" class="plot" style="height:280px"></div>
+      <div class="small" id="tvkqnow" style="margin:2px 4px 4px"></div>
+      <div id="tvkqmemo"></div>
+    </div>
+    <p class="note" style="margin:4px">맨 위 기간 버튼으로 기간을 바꿀 수 있어요(거래대금 자료는 2015년부터라 전체 = 2015년~, '코스닥 하루 거래대금'은 늘 2015년~ 전체). 달 하루 평균 = 그 달 거래일 거래대금 합 ÷ 거래일 수. 매일 갱신. 자료: <a href="https://finance.daum.net/domestic/kospi" target="_blank" rel="noopener">다음 금융</a>(한국거래소 숫자와 같음)</p>
   </div>
   <div class="card">
     <h3><span>월별 일평균 반대매매 (억원)</span></h3>
@@ -2127,7 +2134,7 @@ function renderDram() {
 let KOFIA_PERIOD = '1y';
 const KOFIA_PL = {'1m': '1개월', '3m': '3개월', '6m': '6개월', '1y': '1년', '3y': '3년', '5y': '5년', 'all': '2015년 이후'};
 function kofiaStart(last, first) {
-  let s = first;  // 전체 = 받은 자료 처음부터(금투협 2015년~, 거래대금 2020년~)
+  let s = first;  // 전체 = 받은 자료 처음부터(금투협·거래대금 2015년~)
   if (PM[KOFIA_PERIOD]) { const d = new Date(last); d.setMonth(d.getMonth() - PM[KOFIA_PERIOD]); s = d.toISOString().slice(0, 10); }
   return s > first ? s : first;
 }
@@ -2147,6 +2154,16 @@ function prevLow(y, th = 0.1) {
   return low;
 }
 console.assert(prevLow([10, 8, 9.5, 7]) === 1 && prevLow([10, 9.5, 9.8]) === -1, 'prevLow');
+// 지금 값이 '몇 년 만의 최저/최고'인지: 지금보다 낮았던(높았던) 마지막 날까지 거슬러 감. 1년 넘을 때만 글로(사용자 요청 26.11.30 '이런 포인트 언급도 중요해'). x = 'YYYY-MM-DD' 또는 'YYYY-MM'
+function recSince(x, y) {
+  let i = y.length - 1; while (i > 0 && y[i] == null) i--;
+  const back = f => { for (let j = i - 1; j >= 0; j--) if (y[j] != null && f(y[j])) return j; return -1; };
+  const mo = j => j < 0 ? Infinity : (+x[i].slice(0, 4) - +x[j].slice(0, 4)) * 12 + (+x[i].slice(5, 7) - +x[j].slice(5, 7));
+  const pick = (j, w) => { const m = mo(j); return m < 12 ? null : {j, txt: j < 0 ? `${x[0].slice(0, 4)}년 자료 시작 뒤 ${w}` : `${Math.floor(m / 12)}년${m % 12 ? ' ' + m % 12 + '개월' : ''} 만에 ${w}`}; };
+  return pick(back(v => v <= y[i]), '최저') || pick(back(v => v >= y[i]), '최고');
+}
+console.assert(recSince(['2020-05-27', '2023-01-02', '2026-11-25', '2026-11-26'], [5.6, 9, 5.8, 5.7]).txt === '6년 6개월 만에 최저' &&
+  recSince(['2015-01', '2026-10', '2026-11'], [3, 9, 10]).txt === '2015년 자료 시작 뒤 최고' && recSince(['2026-10-01', '2026-11-26'], [5, 6]) === null, 'recSince');
 
 function withEras(layout, xs) {
   const E = (DATA.kofia && DATA.kofia.eras) || [];
@@ -2172,8 +2189,9 @@ function renderKofia() {
   const stat = arr => { let i = arr.length - 1; while (i > 0 && arr[i] == null) i--; let p = i - 1; while (p > 0 && arr[p] == null) p--;
     let hi = null, lo = null; arr.forEach((v, j) => { if (v == null || k.x[j] < xs) return; if (hi == null || v > arr[hi]) hi = j; if (lo == null || v < arr[lo]) lo = j; });
     return {v: arr[i], d: arr[i] - arr[p], prev: arr[p], date: k.x[i], hi: [arr[hi], k.x[hi]], lo: [arr[lo], k.x[lo]]}; };
-  const jo = (nm, arr) => { const s = stat(arr), pc = s.d / s.prev * 100;
+  const jo = (nm, arr) => { const s = stat(arr), pc = s.d / s.prev * 100, r = recSince(k.x, arr);
     return tile(nm, s.v.toFixed(2) + '조', `전일 <span class="${s.d >= 0 ? 'up' : 'down'}">${s.d >= 0 ? '+' : '−'}${fmtNum(Math.abs(s.d) * 1e4)}억 (${pc >= 0 ? '+' : ''}${pc.toFixed(2)}%)</span>` +
+      (r ? `<br><b>⭐ ${r.txt}</b>${r.j >= 0 ? ` <span class="small">(${md(k.x[r.j])} ${arr[r.j].toFixed(2)}조 이후)</span>` : ''}` : '') +
       `<br>${PL} 최고 ${s.hi[0].toFixed(2)}조 (${md(s.hi[1])})<br>${PL} 최저 ${s.lo[0].toFixed(2)}조 (${md(s.lo[1])})`); };
   const rs = stat(crr);
   document.getElementById('kofiatiles').innerHTML =
@@ -2259,6 +2277,32 @@ function renderKofia() {
         (d.new_low ? `<b style="color:var(--bad)">바닥을 새로 깨는 중</b> — 돈이 계속 빠지고 있어요` : `바닥보다 ${fmtPct(vs)} 위`) +
         ` · 1년 최고(${md(d.peak.date)} ${d.peak.value.toFixed(1)}조)의 ${Math.round(d.last / d.peak.value * 100)}% 수준`;
     });
+    // 코스닥 하루 거래대금 실제 금액 — 사용자 제공 SK증권 그림 '코스닥 일 거래대금 추이'(26.11.30)처럼 2015년~ 전체(기간 버튼과 상관없음)
+    const q = tv.kosdaq, M = q.month;
+    if (q.daily && M) {
+      const mi = M.y.length - 1, mr = recSince(M.x, M.y), ym = s => `${s.slice(2, 4)}.${s.slice(5, 7)}`, yr = tl.slice(0, 4);
+      const top = f => { let j = -1; q.daily.forEach((v, i) => { if (v != null && f(i) && (j < 0 || v > q.daily[j])) j = i; }); return j; };
+      const rx = top(() => true), ry = top(i => tv.x[i].startsWith(yr));
+      Plotly.react('tvkqplot', [
+        {x: tv.x, y: q.daily, type: 'scatter', mode: 'lines', name: '하루 거래대금', line: {color: css('--bad'), width: 1}, hovertemplate: '하루 %{y:.2f}조<extra></extra>'},
+        {x: M.x.map(s => s + '-15'), y: M.y, customdata: M.x.map(ym), type: 'scatter', mode: 'lines', name: '그 달 하루 평균', line: {color: css('--ink'), width: 1.6}, hovertemplate: '%{customdata} 하루 평균 %{y:.2f}조<extra></extra>'},
+        Object.assign(ring(tv.x[rx], q.daily[rx], css('--bad'), 'y'), {showlegend: false}),
+      ], tagLast(Object.assign(baseLayout(), {showlegend: true, legend: {orientation: 'h', x: 0, y: -0.1, yanchor: 'top', font: {size: 11}}, margin: {l: 40, r: 8, t: 8, b: 40},
+        xaxis: axis({type: 'date', range: [tv.x[0], tl], tickformat: '%y', hoverformat: '%Y-%m-%d'}),
+        yaxis: axis({rangemode: 'tozero', ticksuffix: '조'}),
+        shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: M.y[mi], y1: M.y[mi], line: {color: css('--ink2'), width: 1, dash: 'dot'}}],
+        annotations: [{x: tv.x[rx], y: q.daily[rx], yanchor: 'bottom', yshift: 6, showarrow: false, text: `최고 ${q.daily[rx].toFixed(1)}조 (${md(tv.x[rx])})`, font: {size: 10, color: css('--ink2')}}]}),
+        [[M.y, 'y', v => v.toFixed(1) + '조', css('--ink')]]), CFG);
+      const cr = DATA.kofia && recSince(DATA.kofia.x, DATA.kofia.credit_kosdaq);
+      document.getElementById('tvkqnow').innerHTML = `<b>이번 달(${ym(M.x[mi])}, ${M.n[mi]}거래일) 하루 평균 ${M.y[mi].toFixed(2)}조</b>` +
+        (mr ? ` — <b>${mr.txt}</b>${mr.j >= 0 ? `(${ym(M.x[mr.j])} ${M.y[mr.j].toFixed(2)}조 이후)` : ''}` : '') + ` · 하루 최고 기록 ${q.daily[rx].toFixed(2)}조(${md(tv.x[rx])})`;
+      document.getElementById('tvkqmemo').innerHTML = `<div class="memo" style="margin-top:8px"><details class="more"><summary>📌 <b>코스닥 거래대금, 팬데믹 이후 최저 수준</b> — SK증권 <span class="small">(사용자 제공 26.11.30)</span></summary>
+        <div>· <b>SK증권</b>: 11월 코스닥 하루 평균 거래대금 <b>4.9조</b> = 2020년 4월 뒤 가장 낮은 수준. 거래대금 바닥은 15~17년 3.3조 → 19년 4.3조 → 22년 하반기 5.8조 → 24년 하반기 6.5조로 점점 높아졌는데, 올해 <b>코로나 이후 처음으로 바닥이 낮아졌대요</b>.</div>
+        <div>· 과거에도 거래대금이 크게 줄어 바닥을 만드는 동안 지수도 바닥을 지나왔대요 — "모두가 외면할 때, 가장 큰 기회는 등장한다".</div>
+        <div>· <b>우리 자료로 확인(자동)</b>: ${ym(M.x[mi])} 하루 평균 <b>${M.y[mi].toFixed(2)}조</b>(${M.n[mi]}거래일)${mr ? `, ${mr.txt}${mr.j >= 0 ? `(${ym(M.x[mr.j])} ${M.y[mr.j].toFixed(2)}조 이후)` : ''}` : ''}. 하루 최고 기록은 SK 그림과 같아요(${md(tv.x[rx])} ${q.daily[rx].toFixed(2)}조${ry >= 0 && ry !== rx ? ` · 올해 ${md(tv.x[ry])} ${q.daily[ry].toFixed(2)}조` : ''}). 달 평균은 SK와 계산 기준(날짜 범위 등)이 달라 숫자가 조금 달라요.</div>
+        ${cr && cr.txt.endsWith('최저') ? `<div>· 같이 볼 것: 코스닥 <b>빚(신용잔고)도 ${cr.txt}</b>(자동, 위 '주변자금' 칸). 사지도 않고 빚내서 사지도 않는, 사람들이 코스닥을 <b>외면</b>하는 모습이에요. 다만 바닥이 언제인지는 아무도 몰라요.</div>` : ''}
+        <div class="src">출처: user: SK증권 리포트 '팬데믹 이후 거래대금 바닥 낮아져'(사용자 제공 그림·글 26.11.30) · 숫자(자동): 다음 금융 · 금융투자협회 FreeSIS</div></details></div>`;
+    }
   }
   {
     // 예탁금 vs 코스피(26.11.05)는 한 칸에 겹침. 이중 y축 대신 둘 다 '고른 기간의 최고점 = 100'. 신용 vs 지수는 위 세 칸 그림으로 합쳐서(26.11.18) 그림 없이 '지금' 줄과 '누가 먼저 꺾였나' 글만
@@ -2443,7 +2487,7 @@ function renderLiq() {
     <div class="tablebox" style="border:0;margin:6px 0"><table><thead><tr><th>신호 날짜</th><th>하루 감소</th><th>그날 코스닥</th><th>5거래일 뒤</th></tr></thead><tbody>${L.events.slice().reverse().map(e =>
       `<tr><td>${md(e.date)}</td><td>${eok(e.drop)}</td><td>${e.kosdaq == null ? '–' : fmtNum(e.kosdaq, 1)}</td><td>${e.after5 == null ? '<span class="small">아직</span>' : fmtPct(e.after5)}</td></tr>`).join('') || '<tr><td colspan="4" class="small">최근 1년 신호 없음</td></tr>'}</tbody></table></div>
     <div>· <b>지금 다른 점</b>: 반등하려면 사 줄 돈이 필요한데, 대기 현금(고객예탁금)이 <b>${fmtNum(K.last.deposit, 1)}조</b>로 1년 최고(${md(K.last.deposit_peak.date)} ${fmtNum(K.last.deposit_peak.value, 1)}조)보다 ${Math.abs(K.last.deposit_peak.chg)}% 줄었어요. 신호가 나와도 예전만큼 세게 튀지 않을 수 있어요.</div>
-    <div>· <b>좋은 점</b>: 코스닥 신용융자 잔고가 ${fmtNum(L.balance, 2)}조로 1년 최저(${md(L.min_1y.date)} ${fmtNum(L.min_1y.value, 2)}조)에 가까워요. 억지로 팔릴 물량 자체가 많이 줄었다는 뜻이에요.</div>
+    <div>· <b>좋은 점</b>: 코스닥 신용융자 잔고가 ${fmtNum(L.balance, 2)}조로 ${(r => r && r.j >= 0 && r.txt.endsWith('최저') ? `<b>${r.txt}</b>(${md(K.x[r.j])} ${fmtNum(K.credit_kosdaq[r.j], 2)}조 이후 가장 낮음)예요` : `1년 최저(${md(L.min_1y.date)} ${fmtNum(L.min_1y.value, 2)}조)에 가까워요`)(recSince(K.x, K.credit_kosdaq))}. 억지로 팔릴 물량 자체가 많이 줄었다는 뜻이에요.</div>
     <div class="small" style="color:var(--muted);margin-top:4px">신호만으로 바닥이라고 단정할 수는 없어요. 생각의 출처: SK증권 리포트 요약(사용자 제공) · 숫자: 금융투자협회 FreeSIS, 코스닥 — Yahoo Finance</div>
   </details></div>`;
 }
