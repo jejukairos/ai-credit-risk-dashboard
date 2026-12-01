@@ -3060,24 +3060,34 @@ function renderTrade() {
   const val = v => fmtNum(v, v % 1 ? 1 : 0), it = T.items.filter(r => r.month === last && r.note.startsWith('전년 같은 달 대비 %') && !r.item.includes('제외'));
   const get = (m, k) => (T.items.find(r => r.month === m && r.item === k) || {}).value;
   const prevM = T.x[n - 2], g = k => get(last, k), pc = (a, b) => (a / b - 1) * 100, bal = T.ex[n - 1] - T.im[n - 1];
-  const yy = g('수출 증가율'), cum = g('누적 수출'), semi = g('반도체 수출액'), bexp = g('무역수지 예상'), imy = g('수입 증가율');
+  const yy = g('수출 증가율'), cum = g('누적 수출'), semi = g('반도체 수출액'), bexp = g('무역수지 예상'), imy = g('수입 증가율'), ye = g('수출 증가율 예상'), cbal = g('누적 무역흑자');
+  const nt = (m, k) => (T.items.find(r => r.month === m && r.item === k) || {}).note || '', extra = s => s.split('·').slice(1).join('·').trim();
+  // 시장 예상치가 있으면 실제가 웃돌았는지·밑돌았는지(사용자 요청 26.12.01 '이런 것도 알고 있으면 좋겠다')
+  const beat = (a, e, u) => e == null ? '' : ` · 예상 ${u(e)} <b class="${a >= e ? 'up' : 'down'}">${a >= e ? '상회' : '하회'}</b>`;
   document.getElementById('tradechips').innerHTML = `<span class="chip">${mlab[n - 1]} 수출 <b>${val(T.ex[n - 1])}억 달러</b> (전월 대비 ${fmtPct(pc(T.ex[n - 1], T.ex[n - 2]))})</span>` +
-    (yy != null ? `<span class="chip">1년 전 대비 <b>${fmtPct(yy)}</b>${get(prevM, '수출 증가율') != null ? ` (${mlab[n - 2]} ${fmtPct(get(prevM, '수출 증가율'))})` : ''}${g('수출 증가율 예상') != null ? ` · 예상 ${fmtPct(g('수출 증가율 예상'))}` : ''}</span>` : '') +
-    `<span class="chip">수입 ${val(T.im[n - 1])}억 달러${imy != null ? ` (${fmtPct(imy)})` : ''}</span><span class="chip">무역 ${bal >= 0 ? '흑자' : '적자'} <b>${val(Math.abs(bal))}억 달러</b>${bexp != null ? ` (예상 ${val(bexp)}억)` : ''}</span>` +
+    (yy != null ? `<span class="chip">1년 전 대비 <b>${fmtPct(yy)}</b>${get(prevM, '수출 증가율') != null ? ` (${mlab[n - 2]} ${fmtPct(get(prevM, '수출 증가율'))})` : ''}${beat(yy, ye, fmtPct)}</span>` : '') +
+    `<span class="chip">수입 ${val(T.im[n - 1])}억 달러${imy != null ? ` (${fmtPct(imy)})` : ''}</span><span class="chip">무역 ${bal >= 0 ? '흑자' : '적자'} <b>${val(Math.abs(bal))}억 달러</b>${beat(bal, bexp, v => val(v) + '억')}${cbal != null ? ` · 1~${+last.slice(5)}월 누적 ${fmtNum(cbal)}억` : ''}</span>` +
     (semi != null ? `<span class="chip">반도체 수출 <b>${val(semi)}억 달러</b> = 전체의 ${Math.round(semi / T.ex[n - 1] * 100)}%</span>` : '') +
-    (cum != null ? `<span class="chip warm">🎯 1~${+last.slice(5)}월 누적 <b>${fmtNum(cum)}억 달러</b> = 연간 1조 달러 목표의 <b>${Math.round(cum / 100)}%</b></span>` : '');
+    (cum != null ? `<span class="chip warm">🎯 1~${+last.slice(5)}월 누적 <b>${fmtNum(cum)}억 달러</b> = 연간 1조 달러 목표의 <b>${Math.round(cum / 100)}%</b>${cum >= 10000 ? ' ✅ 달성' : ''}</span>` : '');
   const bar = (y, nm, c) => ({x: mlab, y, type: 'bar', name: nm, marker: {color: css(c), line: {color: q.map(b => b ? css('--ink') : 'rgba(0,0,0,0)'), width: 1.5}},
     text: y.map(val), textposition: 'outside', cliponaxis: false, constraintext: 'none', textfont: {size: 9, color: css('--ink')}, hovertemplate: `${nm} %{y:,.1f}억 달러<extra></extra>`});
   Plotly.react('tradeplot', [bar(T.ex, '수출', '--g1'), bar(T.im, '수입', '--spread')], Object.assign(baseLayout(), {barmode: 'group', bargap: 0.25, bargroupgap: 0.05,
     showlegend: true, legend: {orientation: 'h', x: 0, y: 1.12, font: {size: 11}}, hovermode: 'x unified', margin: {l: 40, r: 6, t: 30, b: 26},
     xaxis: axis({type: 'category'}), yaxis: axis({range: [0, Math.max(...T.ex) * 1.15]})}), CFG);
-  const a9 = get('2026-09', '반도체 제외 수출'), a10 = get('2026-10', '반도체 제외 수출'), up = get(last, '20대 품목 중 증가');
+  // 달이 바뀌어도 그대로 쓰게: 지난달·이번 달을 T.x에서 골라 씀(26.12.01, 전엔 9·10월 글이 박혀 있었음)
+  const aP = get(prevM, '반도체 제외 수출'), aL = g('반도체 제외 수출'), up = g('20대 품목 중 증가'), xs0 = extra(nt(last, '수출'));
+  const rg = T.items.filter(r => r.month === last && r.note.startsWith('지역'));
+  const SRC = [...new Set(T.items.filter(r => r.month === last).map(r => r.source_url))];
   document.getElementById('trademem').innerHTML = `📌 <b>${mlab[n - 1]} 수출입 핵심</b>
-    <br>· 전월 대비 수출이 꺾인 것처럼 보여도, 9월은 <b>3분기 말 수출 통관 물량이 몰린 달</b>이에요. 3·6·9·12월 같은 분기말은 원래 잘 나와요(그래프에서 테두리 친 막대).
-    ${up != null ? `<br>· 10월은 20대 품목 중 <b>${up}개가 늘어</b> 고르게 좋아졌어요(긍정적). 반도체를 뺀 나머지 수출 증가율도 9월 ${fmtPct(a9)} → 10월 <b>${fmtPct(a10)}</b>로 오히려 좋아졌어요.` : ''}
-    ${it.length ? `<br>· 주요 품목 (1년 전 같은 달 대비): ${it.map(r => `<b>${r.item} ${fmtPct(r.value)}</b>${r.note.includes('·') ? ` <span class="small">(${r.note.split('·').slice(1).join('·').trim()})</span>` : ''}`).join(' · ')}` : ''}
-    <div class="src">출처: user: 사용자 메모(26.11.01, 산업통상부 10월 수출입 동향 요약) · 자동차·석유화학: WSJ(아래)</div>`;
+    ${xs0 ? `<br>· ${mlab[n - 1]} 수출 <b>${val(T.ex[n - 1])}억 달러</b> — <b>${xs0}</b>` : ''}
+    ${ye != null && yy != null ? `<br>· 1년 전보다 <b>${fmtPct(yy)}</b> — 시장 예상치(${fmtPct(ye)})보다 <b>${Math.abs(yy - ye).toFixed(1)}%p ${yy >= ye ? '높게' : '낮게'}</b> 나왔어요(${yy >= ye ? '예상 상회' : '예상 하회'}).` : ''}
+    ${T.ex[n - 1] < T.ex[n - 2] && q[n - 2] ? `<br>· 전월 대비 수출이 꺾인 것처럼 보여도, ${mlab[n - 2]}은 <b>분기 말 수출 통관 물량이 몰린 달</b>이에요. 3·6·9·12월 같은 분기말은 원래 잘 나와요(그래프에서 테두리 친 막대).` : ''}
+    ${up != null ? `<br>· 20대 품목 중 <b>${up}개가 늘어</b> 고르게 좋아졌어요.${aL != null ? ` 반도체를 뺀 나머지 수출 증가율: ${aP != null ? `${mlab[n - 2]} ${fmtPct(aP)} → ` : ''}${mlab[n - 1]} <b>${fmtPct(aL)}</b>.` : ''}` : ''}
+    ${it.length ? `<br>· 주요 품목 (1년 전 같은 달 대비): ${it.map(r => `<b>${r.item} ${fmtPct(r.value)}</b>${r.note.includes('·') ? ` <span class="small">(${extra(r.note)})</span>` : ''}`).join(' · ')}` : ''}
+    ${rg.length ? `<br>· 지역 (1년 전 같은 달 대비): ${rg.map(r => `<b>${r.item.replace(' 수출', '')} ${fmtPct(r.value)}</b>${extra(extra(r.note)) ? ` <span class="small">(${extra(extra(r.note))})</span>` : ''}`).join(' · ')}` : ''}
+    <div class="src">출처: ${SRC.map(s => s.startsWith('http') ? `<a href="${s}" target="_blank" rel="noopener">${new URL(s).hostname.replace('www.', '')}</a>` : s).join(' · ')}</div>`;
   const mid = g('중동 수출'), b9 = get('2026-09', '무역수지(수정)');
+  document.getElementById('tradewsj').style.display = last !== '2026-10' ? 'none' : '';  // 10월 WSJ 요약 — 다른 달엔 빈 상자 숨김
   document.getElementById('tradewsj').innerHTML = last !== '2026-10' ? '' : `📰 <b>WSJ — "반도체가 이끄는 수출 가속, 연 1조 달러 목표에 한 걸음 더"</b>
     <br>· 10월 수출이 예상(${fmtPct(g('수출 증가율 예상'))})보다 빠른 <b>${fmtPct(yy)}</b>로, 9월(${fmtPct(get('2026-09', '수출 증가율'))})보다 더 빨라졌어요. 1~10월 누적 ${fmtNum(cum)}억 달러로 <b>사상 첫 연 1조 달러</b>에 가까워졌어요.
     <br>· <b>반도체</b>가 이끌었어요: 10월 ${val(semi)}억 달러로 1년 전의 3배 넘게. AI 인프라 투자로 고성능 반도체 수요가 전례 없이 커졌고, 삼성전자·SK하이닉스는 연속으로 분기 사상 최대 실적을 내며 <b>공급 부족이 몇 년 더 갈 것</b>이라고 다시 확인했어요.

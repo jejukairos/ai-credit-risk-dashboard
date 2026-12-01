@@ -1570,9 +1570,9 @@ def build_trade():
     t = t.dropna(subset=["value"]).drop_duplicates(["month", "item"], keep="last").sort_values("month")
     ex, im = (t[t["item"] == k].set_index("month")["value"] for k in ("수출", "수입"))
     months = sorted(set(ex.index) & set(im.index))
-    items = t[~t["item"].isin(["수출", "수입"])]
+    # items에 수출·수입 줄도 넣음(메모가 '월간 역대 최대' 같은 note를 씀), 줄마다 출처(그달 메모 아래 출처 줄)
     out = {"x": months, "ex": [float(ex[m]) for m in months], "im": [float(im[m]) for m in months],
-           "items": items[["month", "item", "value", "note"]].to_dict("records"), "src": sorted(set(t["source_url"]))}
+           "items": t[["month", "item", "value", "note", "source_url"]].to_dict("records"), "src": sorted(set(t["source_url"]))}
     # 주요 품목 수출 증가율(export_items_log.csv: 한경 에픽 AI 텔레그램 '잠정 수출' 요약, 1년 전·전월 대비 %, ath = 사상 최고 표시). 같은 달·품목은 마지막 줄
     ip = os.path.join(BASE, "export_items_log.csv")
     if os.path.exists(ip):
