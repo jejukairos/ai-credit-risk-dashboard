@@ -89,8 +89,6 @@ details a{color:var(--ink2);word-break:break-all}
 .udbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 4px 4px}
 .todaygrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin:4px 4px 0;font-variant-numeric:tabular-nums}
 .todaygrid div{display:flex;justify-content:space-between}
-.usgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:4px}
-.usgrid>div{min-width:0}
 #hsitem{flex-wrap:wrap;gap:4px}
 #hsitem button{flex:0 0 auto;padding:6px 10px}
 .era{padding:8px 4px;border-top:1px solid var(--line);line-height:1.55}
@@ -229,7 +227,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="sub" id="updated" style="margin-top:8px;line-height:1.55">불러오는 중…</div>
   <div id="banner"></div>
   <nav class="jump" aria-label="섹션 바로가기">
-    <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-usdrop">급락</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
+    <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
     <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
   </nav>
@@ -248,31 +246,19 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div><b>지수</b>는 애플·엔비디아 같은 큰 회사 몇 개만 움직여도 크게 바뀌어요. 그래서 미국 전체 주식(뉴욕·나스닥·아멕스 상장) 중 <b>오른 종목·내린 종목이 몇 개인지</b> 같이 봐요. <b>신고가·신저가</b> = 최근 1년(52주) 중 가장 비싼·가장 싼 값을 새로 쓴 종목, <b>50일선·200일선 위</b> = 자기 최근 50일·200일 평균 가격보다 비싸게 거래되는 종목이에요. 초록 쪽이 길수록 시장 전체가 튼튼해요.</div>
   </div>
   <div id="ustoday"></div>
-  <p class="note" style="margin:6px 4px 2px">자료: 지수 — Yahoo Finance(^GSPC·^IXIC·^DJI, 러셀2000은 ETF IWM) 5분 단위, 미국 동부 시간, 점선 = 전날 종가 · 종목 수 — <a href="https://finviz.com/" target="_blank" rel="noopener">Finviz</a> 첫 화면(NYSE·Nasdaq·AMEX 전체, 괄호 = 종목 수, %는 Finviz 값 그대로). 매일 16시·20시 + 미국 장 마감 뒤 아침(컴퓨터를 켜면 2분 뒤, 늦어도 화~목 07:30 · 금·토 06:30, 서머타임엔 05:30) 자동 갱신. 종목 수는 미국 장 마감 뒤 값만 날마다 쌓여요(2026-10-30부터). 🌤·🌧 한 줄 판정 = S&amp;P500 방향과 '오른 종목 수 vs 내린 종목 수'를 비교한 이 대시보드의 규칙이에요.</p>
+  <p class="note" style="margin:6px 4px 2px">자료: 종목 수 — <a href="https://finviz.com/" target="_blank" rel="noopener">Finviz</a> 첫 화면(NYSE·Nasdaq·AMEX 전체, 괄호 = 종목 수, %는 Finviz 값 그대로). 매일 16시·20시 + 미국 장 마감 뒤 아침(컴퓨터를 켜면 2분 뒤, 늦어도 화~목 07:30 · 금·토 06:30, 서머타임엔 05:30) 자동 갱신. 종목 수는 미국 장 마감 뒤 값만 날마다 쌓여요(2026-10-30부터). 🌤·🌧 한 줄 판정 = S&amp;P500 방향과 '오른 종목 수 vs 내린 종목 수'를 비교한 이 대시보드의 규칙이에요.</p>
 
-  <h2 id="sec-sp500">📈 미국 지수 — S&amp;P500 · 나스닥100 · 반도체 · 다우</h2>
+  <h2 id="sec-sp500">📈 미국 지수 — S&amp;P500 · 나스닥100 · 반도체 · 다우 · 러셀2000</h2>
   <div class="card">
     <div class="glossary" style="margin:0 0 10px">
-      <div><b>S&amp;P500</b>은 미국 대표 회사 500곳, <b>나스닥100</b>은 나스닥 큰 회사 100곳, <b>반도체 SOX</b>는 미국 반도체 회사들, <b>다우</b>는 30곳의 주가를 모은 지수예요. 넷 다 같은 단위(pt, 포인트)예요.</div>
+      <div><b>S&amp;P500</b>은 미국 대표 회사 500곳, <b>나스닥100</b>은 나스닥 큰 회사 100곳, <b>반도체 SOX</b>는 미국 반도체 회사들, <b>다우</b>는 30곳, <b>러셀2000</b>은 미국 작은 회사 2,000곳의 주가를 모은 지수예요. 모두 같은 단위(pt, 포인트)예요.</div>
       <div>차트의 <b>연한 회색 선</b> = 200일선(최근 200거래일 평균 가격)이에요. 가격이 이 선 위면 긴 흐름이 오르는 중이에요. <b style="color:var(--bad)">빨간 구간</b> = 가장 비쌌던 날보다 10% 넘게 빠진 때예요.</div>
     </div>
     <div id="mkt-etf"></div>
     <div class="memo" id="midterm" style="margin:8px 0"></div>
     <div class="memo" id="seasonmemo" style="margin:8px 0"></div>
-    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance(S&amp;P500 ^GSPC·나스닥100 ^NDX·필라델피아 반도체 ^SOX·다우 ^DJI 지수 종가), 매일 갱신. 토스증권과 같은 방식: 5일 = 5거래일 전 종가, 1개월·3개월 = 오늘(한국 날짜)에서 30일·90일 전(쉬는 날이면 그 전 거래일) 종가와 비교. 위 기간 버튼으로 차트 기간을 바꿀 수 있어요(전체 = S&amp;P500·나스닥100 1985년~, 반도체 1994년~, 다우 2020년~). 200일선 = 최근 200거래일 종가 평균, 이격도 = 종가 ÷ 200일선 − 1, 고점 대비 = 종가 ÷ 자료 기간 중 가장 높은 종가 − 1(둘 다 이 화면에서 계산). 아이디어: user: 사용자가 보낸 '시장지수 상승 추세 판단' 그림(26.11.6).</p>
+    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance(S&amp;P500 ^GSPC·나스닥100 ^NDX·필라델피아 반도체 ^SOX·다우 ^DJI·러셀2000 ^RUT 지수 종가), 매일 갱신. 토스증권과 같은 방식: 5일 = 5거래일 전 종가, 1개월·3개월 = 오늘(한국 날짜)에서 30일·90일 전(쉬는 날이면 그 전 거래일) 종가와 비교. 위 기간 버튼으로 차트 기간을 바꿀 수 있어요(전체 = S&amp;P500·나스닥100 1985년~, 러셀2000 1987년~, 반도체 1994년~, 다우 2020년~). 200일선 = 최근 200거래일 종가 평균, 이격도 = 종가 ÷ 200일선 − 1, 고점 대비 = 종가 ÷ 자료 기간 중 가장 높은 종가 − 1(둘 다 이 화면에서 계산). 아이디어: user: 사용자가 보낸 '시장지수 상승 추세 판단' 그림(26.11.6).</p>
   </div>
-
-  <h2 id="sec-usdrop">📉 나스닥100 · 반도체 지수 — 하루에 얼마나 빠졌나</h2>
-  <div class="glossary">
-    <div><b>일간 변동률</b> = 하루 동안 지수가 몇 % 오르고 내렸는지예요. 아래 칸 빨간 막대가 길게 내려갈수록 그날 사람들이 겁을 먹고 많이 팔았다는 뜻이에요. <b>파란 선(200일선)</b> = 최근 200거래일(약 10달) 종가 평균이에요. 지수가 이 선 아래로 내려가면 긴 흐름도 약해졌다는 뜻이에요.</div>
-  </div>
-  <div class="card"><h3><span>나스닥100 지수 (^NDX)</span><span class="small" id="dropdate-ndx"></span></h3>
-    <div class="nowline" id="dropsig-ndx"></div>
-    <div id="drop-ndx" class="plot" style="height:380px"></div></div>
-  <div class="card"><h3><span>반도체 지수 (^SOX)</span><span class="small" id="dropdate-sox"></span></h3>
-    <div class="nowline" id="dropsig-sox"></div>
-    <div id="drop-sox" class="plot" style="height:380px"></div></div>
-  <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance 매일 종가(나스닥100 ^NDX 1985-10~, 필라델피아 반도체 지수 ^SOX 1994-05~). 하루 변동률 = 그날 종가 ÷ 전날 종가 − 1, 200일선 = 최근 200거래일 종가 평균(둘 다 이 화면에서 계산). 빨간 점선 = 보이는 기간에서 가장 크게 빠진 날(마지막 날도 내렸으면 그날도). 🚨·⚠️ 단계 = 이 대시보드의 규칙: 최근 20거래일 중 가장 크게 빠진 날이 그 지수의 모든 날 가운데 하락 폭 하위 0.5% 안이면 🚨 엄청난 공포, 2% 안이면 ⚠️ 큰 공포. 맨 위 기간 버튼을 누르면 같이 바뀌고, 10년은 여기 버튼에만 있어요. 비교: 사용자 제공 그림(26.11.06, user:)의 −6.4%·−12.3%(11/5), 코로나 −12.2%·−15.9%(20.03.16), 파란 선 27,976·10,824와 같은 숫자예요(여기는 소수 둘째 자리까지: −6.36%·−12.25%).</p>
 
   <h2 id="sec-etfdd">📉 고점 대비 하락률 — AI 인프라 · 주요 지수 ETF</h2>
   <div class="glossary">
@@ -528,6 +514,13 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div class="fgtop"><div class="fgscore" id="wtiscore">–</div><div><div class="fgrating" id="wtirating"></div><div class="small" id="wtiprev"></div></div></div>
     <div id="wtiplot" class="plot" style="height:240px"></div>
     <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance(WTI 원유 근월물 선물, CL=F), 매일 갱신. 2020년 4월엔 코로나로 기름이 남아돌아 하루 동안 마이너스(−37.63달러)가 된 적도 있어요. 위 기간 버튼으로 길게 볼 수 있어요(전체 = Yahoo에 자료가 있는 2000년 8월~).</p>
+  </div>
+  <div class="card">
+    <div class="glossary" style="margin:0 0 10px">
+      <div><b>금</b> = 금 1온스(약 31g) 가격, <b>비트코인</b> = 비트코인 1개 가격이에요(둘 다 달러). 불안하면 금, 기대가 크면 비트코인 쪽으로 돈이 가는 일이 많아요.</div>
+    </div>
+    <div id="mkt-gb"></div>
+    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance 일별 종가(금 = 금 선물 GC=F, 금 현물 시세와 조금 달라요 · 비트코인 = BTC-USD, 24시간 거래라 하루 = 세계 표준시 0시~24시), 매일 갱신. 전일·1주 전·1달 전 = 그날 종가와 비교. 위 기간 버튼으로 길게 볼 수 있어요(전체 = 금 2000년 8월~, 비트코인 2014년 9월~).</p>
   </div>
 
   <div class="grp">⑤ 유동성</div>
@@ -3217,7 +3210,7 @@ function renderNpsStakes() {
     <p class="note" style="margin:6px 4px 2px">자료: OpenDART(금융감독원 전자공시) 주식등의대량보유상황보고서 — 보고자 국민연금공단(분기마다 몰아서 내는 '약식' 보고 포함). 지금 = 보고서의 보유비율, 직전 = 지금 − 직전 보고 대비 증감. 가장 최근 국민연금 공시일부터 92일 안의 공시 중 회사마다 가장 최근 것을 증감이 큰 순서로. 회사분할·합병으로 생긴 변화는 뺐어요(이번에 본 회사 ${N.n}곳). 기업 이름을 누르면 DART 공시로 가요. 매일 16시·20시 새 공시 확인. 신문 기사와 '직전' 숫자가 다른 곳이 있는데, 여기는 DART 보고서의 '직전 보고 대비 증감' 그대로예요.</p>`;
 }
 
-// 미국 탭 위쪽 — 오늘의 미국 증시(Yahoo 지수 5분 단위 · Finviz 종목 수), 고점 대비 하락률(ETF), 원유·금·비트코인, 국채 금리(미 재무부)
+// 미국 탭 위쪽 — 오늘의 미국 증시(Finviz 종목 수), 고점 대비 하락률(ETF), 원유·금·비트코인, 국채 금리(미 재무부)
 function renderUsToday() {
   const T = DATA.us_today;
   if (!T) return;
@@ -3225,30 +3218,18 @@ function renderUsToday() {
   const chg = o => `<b class="${cls(o.chg)}">${o.chg >= 0 ? '▲' : '▼'}${fmtNum(Math.abs(o.chg), 2)} (${o.pct >= 0 ? '+' : ''}${o.pct.toFixed(2)}%)</b>`;
   const lbl = (y, text) => ({xref: 'paper', yref: 'paper', x: 0, y, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: `<b>${text}</b>`, font: {size: 11, color: css('--ink2')}});
 
-  // 1) 지수 4개 + 미국 전체 종목 수(Finviz)
-  const IX = [['sp500', 'S&amp;P500'], ['nasdaq', '나스닥'], ['dow', '다우'], ['iwm', '러셀2000 <span class="small">IWM</span>']].filter(([k]) => T[k] && T[k].intraday);
+  // 1) 미국 전체 종목 수(Finviz) — 지수 4개 장중 작은 차트는 뺌(사용자 26.12.03 '봐도 모르겠다', 지수는 아래 '미국 지수' 칸에)
   const sp = T.sp500, B = T.breadth, bn = B ? B.date.length - 1 : -1;
   const bar = (l, lk, r, rk, mid) => { const lp = B[lk + '_pct'][bn], rp = B[rk + '_pct'][bn];
     return `<div class="small" style="display:flex;justify-content:space-between;gap:6px;margin:8px 4px 0"><span><b class="up">${l}</b> ${lp}% (${fmtNum(B[lk][bn])})</span>${mid ? `<b>${mid}</b>` : ''}<span>(${fmtNum(B[rk][bn])}) ${rp}% <b class="down">${r}</b></span></div>
       <div class="udbar" style="margin-top:3px"><span style="width:${lp}%;background:var(--good)"></span><span style="width:${Math.max(0, 100 - lp - rp)}%;background:var(--line)"></span><span style="width:${rp}%;background:var(--bad)"></span></div>`; };
   const BC = [['date', '날짜'], ['adv', '상승'], ['dec', '하락'], ['high', '신고가'], ['low', '신저가'], ['above50_pct', '50일선 위 %'], ['above200_pct', '200일선 위 %']];
-  document.getElementById('ustoday').innerHTML = !sp ? '<p class="small">아직 자료가 없어요.</p>' : `<div class="card"><h3><span>미국 지수</span><span class="small">${md(sp.date)} ${sp.status === 'OPEN' ? sp.time + ' 기준(장중, 미국 시간)' : '장마감'}</span></h3>
-    <div class="usgrid">${IX.map(([k, nm]) => `<div><div class="small"><b>${nm}</b></div><div style="font-size:19px;font-weight:800;font-variant-numeric:tabular-nums">${fmtNum(T[k].close, 2)}</div>
-      <div class="small">${chg(T[k])}</div><div id="ust-${k}" class="plot" style="height:90px"></div></div>`).join('')}</div>
-    ${!B ? '' : `<div class="small" style="margin:12px 4px 0"><b>미국 전체 종목</b> (뉴욕·나스닥·아멕스 · ${md(B.date[bn])} 마감)</div>
+  document.getElementById('ustoday').innerHTML = !B ? '<p class="small">아직 자료가 없어요.</p>' : `<div class="card"><h3><span>미국 전체 종목</span><span class="small">뉴욕·나스닥·아멕스 · ${md(B.date[bn])} 마감</span></h3>
       ${bar('상승', 'adv', '하락', 'dec')}${bar('신고가', 'high', '신저가', 'low')}${bar('위', 'above50', '아래', 'below50', '50일선')}${bar('위', 'above200', '아래', 'below200', '200일선')}
-      ${B.date[bn] === sp.date ? `<div class="small" style="margin:6px 4px 0;color:var(--ink)">S&amp;P500 ${fmtPct(sp.pct)} · ${breadthVerdict(sp.chg, B.adv[bn], B.dec[bn])}</div>` : ''}
+      ${sp && B.date[bn] === sp.date ? `<div class="small" style="margin:6px 4px 0;color:var(--ink)">S&amp;P500 ${fmtPct(sp.pct)} · ${breadthVerdict(sp.chg, B.adv[bn], B.dec[bn])}</div>` : ''}
       <details class="fold"><summary><b>📋 날짜별 기록</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary>
         <div class="tablebox" style="border:0"><table><thead><tr>${BC.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${B.date.map((_, i) =>
-          `<tr>${BC.map(([c]) => `<td>${c === 'date' ? md(B.date[i]) : fmtNum(B[c][i], c.endsWith('_pct') ? 1 : 0)}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div></details>`}</div>`;
-  IX.forEach(([k]) => {
-    const o = T[k], I = o.intraday, col = css(o.chg >= 0 ? '--good' : '--bad');
-    Plotly.react('ust-' + k, [{x: I.t.map(t => o.date + ' ' + t), y: I.y, type: 'scatter', mode: 'lines', line: {color: col, width: 1.4}, hovertemplate: '%{y:,.2f}<extra></extra>'}],
-      Object.assign(baseLayout(), {margin: {l: 4, r: 4, t: 4, b: 18},
-        xaxis: axis({type: 'date', tickformat: '%H시', hoverformat: '%Y-%m-%d %H:%M', nticks: 4, tickfont: {size: 9}}),
-        yaxis: axis({range: padRange(I.y.concat([o.prev])), showticklabels: false}),
-        shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: o.prev, y1: o.prev, line: {color: css('--muted'), width: 1, dash: 'dot'}}]}), CFG);
-  });
+          `<tr>${BC.map(([c]) => `<td>${c === 'date' ? md(B.date[i]) : fmtNum(B[c][i], c.endsWith('_pct') ? 1 : 0)}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div></details></div>`;
 
   // 2) 고점 대비 하락률 (ETF)
   const E = T.etf;
@@ -3427,7 +3408,8 @@ function renderUsmkt() {
   [['us10y', '미국채 10년물', '%', 2], ['dxy', '달러인덱스', 'pt', 2]].forEach(a => mktBlock('mkt-' + a[0], [a]));
   renderLiqWatch();
   // 나스닥·반도체도 S&P500처럼 지수(pt)로(사용자 요청 26.11.24, 전엔 ETF QQQ·SOXX 달러)
-  mktBlock('mkt-etf', [['sp500', 'S&amp;P500', 'pt', 2], ['ndx', '나스닥100', 'pt', 2], ['sox', '반도체 SOX', 'pt', 2], ['dow', '다우', 'pt', 2]]);
+  mktBlock('mkt-etf', [['sp500', 'S&amp;P500', 'pt', 2], ['ndx', '나스닥100', 'pt', 2], ['sox', '반도체 SOX', 'pt', 2], ['dow', '다우', 'pt', 2], ['rut', '러셀2000', 'pt', 2]]);
+  mktBlock('mkt-gb', [['gold', '금 (1온스)', '달러', 2], ['btc', '비트코인 (1개)', '달러', 2]]);  // 사용자 요청 26.12.03: 원유처럼 금·비트코인도 차트로
   mktBlock('fx', [['usdkrw', '원/달러 환율', '원', 2]]);
   mktBlock('mkt-kr', [['kospi', '코스피', 'pt', 2], ['kosdaq', '코스닥', 'pt', 2]]);
   renderUsToday();
@@ -3444,7 +3426,7 @@ function fxTrend(o) {
   return segs;
 }
 // 200일선·고점 대비(사용자 요청 26.11.07, 미국 지수 4개): 종가로 화면에서 계산
-const MA_DD = ['sp500', 'ndx', 'sox', 'dow', 'kospi', 'kosdaq'];
+const MA_DD = ['sp500', 'ndx', 'sox', 'dow', 'rut', 'kospi', 'kosdaq'];
 // 한국(26.11.07 사용자 요청): 빨간 구간 = −20% 아래, 고점 = 최근 1년(252거래일) 최고 종가(코스닥은 2000년 고점이 너무 높아 '자료 기간 최고'로 하면 26년 내내 빨강)
 const DD_CUT = {kospi: -20, kosdaq: -20}, DD_WIN = {kospi: 252, kosdaq: 252};
 // 지수 차트 아래 '고점 대비 하락률' 칸 + −20% 점선 + 하락기 바닥 동그라미(사용자 그림 '나스닥 −20%, 평균 2년에 한번'·'반도체 −30%~ 하락도 평균 2년에 한번' 26.11.23, S&P500도 같게 26.11.24)
@@ -3475,7 +3457,8 @@ function mktBlock(boxId, list) {
   box.innerHTML = items.map(([k, name, unit, d]) => {
     const o = U[k], T = k === 'usdkrw' ? fxTrend(o) : null, s = T && T[T.length - 1], kt = (DATA.kr_today || {})[k];
     // 코스피·코스닥: 같은 날 '오늘' 자료가 있으면 장중/장 마감을 같이 적음
-    const when = k === 'usdkrw' ? '' : k === 'kospi' || k === 'kosdaq' ? (kt && kt.date === o.last_date ? (kt.status === 'CLOSE' ? '장 마감 ' : '장중 ') : '') : '미국 장 마감 ';
+    // 금 선물·비트코인은 거의 24시간 거래라 '마감'이 아님
+    const when = ['usdkrw', 'gold', 'btc'].includes(k) ? '' : k === 'kospi' || k === 'kosdaq' ? (kt && kt.date === o.last_date ? (kt.status === 'CLOSE' ? '장 마감 ' : '장중 ') : '') : '미국 장 마감 ';
     const sq = v => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${css(v)};opacity:.35;vertical-align:-1px"></span>`;
     return `<div style="margin:4px 0 2px"><div class="fgtop"><div class="fgscore">${fmtNum(o.last, d)}<span class="small">${unit}</span></div>
       <div><div class="fgrating">${name}</div><div class="small">${o.last_date} ${when}기준</div></div></div>
@@ -3527,13 +3510,13 @@ function mktBlock(boxId, list) {
       y2 = axis({domain: [0, 0.34], range: [lo * 1.3, 3], ticksuffix: '%'});
     }
     Plotly.react('usmkt-' + k, (M ? [{x: o.x, y: M.ma, type: 'scatter', mode: 'lines', line: {color: css('--muted'), width: 1.3}, opacity: 0.6,
-        customdata: M.ma.map(v => v == null ? '' : fmtNum(v, 2)), hovertemplate: '200일선 %{customdata}<extra></extra>'}] : []).concat([{x: o.x, y: o.y, type: 'scatter', mode: 'lines', line: {color: css({sp500: '--g1', dow: '--g1', us10y: '--cds', usdkrw: '--g1', ndx: '--g1', sox: '--g1', kospi: '--g1', kosdaq: '--g1'}[k] || '--ink2'), width: lw},
+        customdata: M.ma.map(v => v == null ? '' : fmtNum(v, 2)), hovertemplate: '200일선 %{customdata}<extra></extra>'}] : []).concat([{x: o.x, y: o.y, type: 'scatter', mode: 'lines', line: {color: css({sp500: '--g1', dow: '--g1', us10y: '--cds', usdkrw: '--g1', ndx: '--g1', sox: '--g1', rut: '--g1', kospi: '--g1', kosdaq: '--g1', gold: '--price', btc: '--price'}[k] || '--ink2'), width: lw},
       hovertemplate: `%{y:,.2f}${unit === '%' ? '%' : unit === '원' ? '원' : ''}<extra></extra>`}],
       M ? [{x: o.x, y: o.y.map((v, i) => M.dd[i] <= cut || M.dd[i + 1] <= cut ? v : null), type: 'scatter', mode: 'lines', line: {color: css('--bad'), width: lw}, hoverinfo: 'skip'}] : [], extra),
       tagLast(Object.assign(baseLayout(), {showlegend: false, margin: {l: 44, r: 10, t: 6, b: 26}, shapes, annotations, ...(P ? {yaxis2: y2, hoversubplots: 'axis'} : {}),
         xaxis: axis({type: 'date', range: [xs, last], tickformat: TF(), hoverformat: '%Y-%m-%d', anchor: P ? 'y2' : 'y'}),
         yaxis: axis({range: yr, ticksuffix: unit === '%' ? '%' : '', domain: P ? [0.42, 1] : [0, 1]})}),
-        [[o.y, 'y', v => unit === '%' ? v.toFixed(2) + '%' : fmtNum(v, k === 'dxy' ? 1 : unit === '달러' ? 2 : 0), css('--ink')]].concat(P ? [[D, 'y2', v => v.toFixed(1) + '%', css('--bad')]] : [])), CFG);
+        [[o.y, 'y', v => unit === '%' ? v.toFixed(2) + '%' : fmtNum(v, k === 'dxy' ? 1 : unit === '달러' && k !== 'btc' ? 2 : 0), css('--ink')]].concat(P ? [[D, 'y2', v => v.toFixed(1) + '%', css('--bad')]] : [])), CFG);
   });
 }
 
@@ -3617,58 +3600,6 @@ function renderFut(k, nm) {
       {xref: 'paper', yref: 'paper', x: 0, y: 0.3, xanchor: 'left', yanchor: 'top', showarrow: false, text: `<b>RSI 14</b>  ${rl.toFixed(2)}`, font: {size: 11, color: css('--ink')}, bgcolor: css('--surface')},
       {xref: 'paper', x: 1, xanchor: 'left', xshift: 2, yref: 'y', y: C[C.length - 1], showarrow: false, text: `<b>${fmtNum(C[C.length - 1], 0)}</b>`, font: {size: 10, color: '#111'}, bgcolor: '#ffe600'},
       {xref: 'paper', x: 1, xanchor: 'left', xshift: 2, yref: 'y3', y: rl, showarrow: false, text: `<b>${rl.toFixed(2)}</b>`, font: {size: 10, color: '#fff'}, bgcolor: '#555'}]}), CFG);
-}
-
-// 나스닥100·반도체 지수: 위 = 지수 + 200일선, 아래 = 하루 변동률(사용자 요청 26.11.06). 변동률·200일선은 종가로 여기서 계산
-let DROP_PERIOD = '1y';
-function renderUsDrop() {
-  const U = DATA.usmkt;
-  if (!U) return;
-  const lbl = (y, text) => ({xref: 'paper', yref: 'paper', x: 0, y, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: `<b>${text}</b>`, font: {size: 11, color: css('--ink2')}});
-  const sg = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%', md = s => s.slice(2).replace(/-/g, '.');
-  [['ndx', '나스닥100'], ['sox', '반도체 지수']].forEach(([k, nm]) => {
-    const o = U[k];
-    if (!o) return;
-    const n = o.x.length, last = o.x[n - 1], y = o.y;
-    const pct = y.map((v, i) => i ? (v / y[i - 1] - 1) * 100 : null);
-    let s = 0;
-    const ma = y.map((v, i) => { s += v - (i >= 200 ? y[i - 200] : 0); return i >= 199 ? s / 200 : null; });
-    // 최근 20거래일 중 가장 크게 빠진 날 → 모든 날 중 몇 번째인지, 그보다 더 빠진 마지막 날
-    let r = n - 1;
-    for (let i = Math.max(1, n - 20); i < n; i++) if (pct[i] < pct[r]) r = i;
-    const all = pct.slice(1), rank = all.filter(v => v <= pct[r]).length, share = rank / all.length * 100;
-    let j = r - 1;
-    while (j >= 1 && pct[j] > pct[r]) j--;
-    const lv = pct[r] >= 0 ? null : share <= 0.5 ? ['🚨', '엄청난 공포', '--bad'] : share <= 2 ? ['⚠️', '큰 공포', '--g2'] : ['😐', '평소에 있는 하락', '--ink2'];
-    const gap = (y[n - 1] / ma[n - 1] - 1) * 100;
-    document.getElementById('dropdate-' + k).textContent = md(last) + ' 미국 장 마감';
-    document.getElementById('dropsig-' + k).innerHTML = (lv ? `<span><b style="color:${css(lv[2])}">${lv[0]} ${lv[1]}</b> — 최근 한 달 가장 크게 빠진 날 ${md(o.x[r])} <b style="color:${css('--bad')}">${sg(pct[r])}</b>: ${j >= 1 ? `${o.x[j]}(${sg(pct[j])}) 이후 가장 큰 하락` : `${o.x[0].slice(0, 4)}년 이후 가장 큰 하락`} · ${o.x[0].slice(0, 4)}년 이후 ${fmtNum(all.length, 0)}일 중 ${fmtNum(rank, 0)}번째</span>`
-      : '<span>😊 최근 한 달 동안 빠진 날이 없어요</span>') +
-      `<span>마지막 날 <b>${sg(pct[n - 1])}</b> · 200일선 ${fmtNum(ma[n - 1], 0)}보다 <b style="color:${css(gap >= 0 ? '--good' : '--bad')}">${sg(gap, 1).replace('%', '% ' + (gap >= 0 ? '위' : '아래'))}</b></span>`;
-    const mo = Object.assign({'10y': 120}, PM)[DROP_PERIOD], d = new Date(last);
-    if (mo) d.setMonth(d.getMonth() - mo);
-    const i0 = Math.max(1, o.x.findIndex(x => x >= (mo ? d.toISOString().slice(0, 10) : '')));  // 화면에 보이는 기간만 그림(폰에서 가볍게)
-    const X = o.x.slice(i0), Y = y.slice(i0), M = ma.slice(i0), P = pct.slice(i0);
-    let w = 0;
-    P.forEach((v, i) => { if (v < P[w]) w = i; });
-    const marks = [w, P.length - 1].filter((v, i, a) => a.indexOf(v) === i && P[v] < 0);
-    // 크게 빠진 날 = 빨간 점선(두 칸 모두) + 작은 글자(상자 없이, 막대 끝 바로 아래) — 사용자 요청 26.11.07
-    const ann = marks.filter(i => i < P.length - 1).map(i => ({x: X[i], y: P[i], xref: 'x', yref: 'y2', yanchor: 'top', yshift: -1, showarrow: false, text: `${md(X[i])} ${sg(P[i])}`,
-      xanchor: i / P.length > 0.6 ? 'right' : 'left', xshift: i / P.length > 0.6 ? -3 : 3, font: {size: 9.5, color: css('--bad')}}));
-    const vline = marks.map(i => ({type: 'line', xref: 'x', yref: 'paper', x0: X[i], x1: X[i], y0: 0, y1: 0.92, line: {color: css('--bad'), width: 1, dash: 'dot'}}));
-    const pr = [Math.min(...P), Math.max(...P)];
-    Plotly.react('drop-' + k, [
-      {x: X, y: Y, type: 'scatter', mode: 'lines', line: {color: css('--ink'), width: mo && mo <= 12 ? 1.6 : 1.1}, hovertemplate: `${nm} %{y:,.2f}<extra></extra>`},
-      {x: X, y: M, type: 'scatter', mode: 'lines', line: {color: css('--g1'), width: 1.4}, hovertemplate: '200일선 %{y:,.0f}<extra></extra>'},
-      {x: X, y: P, type: 'bar', yaxis: 'y2', marker: {color: P.map(v => css(v >= 0 ? '--good' : '--bad')), line: {width: 0}}, customdata: P.map(v => v == null ? '' : sg(v)), hovertemplate: '하루 %{customdata}<extra></extra>'},  // 소수 둘째 자리까지
-    ], tagLast(Object.assign(baseLayout(), {
-      bargap: 0, shapes: vline,
-      xaxis: axis({type: 'date', anchor: 'y2', range: [X[0], last], tickformat: !mo || mo > 36 ? '%Y' : '%y.%m'}),
-      yaxis: axis({domain: [0.44, 0.92], range: padRange(Y.concat(M.filter(v => v != null)), false)}),
-      yaxis2: axis({domain: [0, 0.36], range: [pr[0] * 1.3, Math.max(pr[1] * 1.15, 1)], ticksuffix: '%', zeroline: true, zerolinecolor: css('--line')}),
-      annotations: [lbl(0.93, `${nm} <span style="color:${css('--g1')}">━ 200일선</span>`), lbl(0.37, '하루 변동률')].concat(ann),
-    }), [[Y, 'y', v => fmtNum(v, 0), css('--ink')], [M, 'y', v => fmtNum(v, 0), css('--g1')], [P, 'y2', sg, css(P[P.length - 1] >= 0 ? '--good' : '--bad')]]), CFG);
-  });
 }
 
 function renderWti() {
@@ -4330,7 +4261,7 @@ function renderMonitor() {
   // 변화 칸: 위 = 전일(바로 전 기록) 대비, 아래 작게 = 1주(사용자 26.11.24: 1주만 있으니 큰 반등 날에도 빨강이라 갱신 안 된 줄 알았음)
   const c2 = (d, w) => `${d}<br><span class="small">1주 ${w}</span>`;
   const px = (k, nm, go, status = st()) => safe(() => { const v = U[k]; return row(nm, fmtNum(v.last, 2), v.last_date, c2(fmtPct(v.d1), fmtPct(v.w1)), status, go); });
-  const us = [grp('주식'), px('sp500', 'S&amp;P500', 'sec-sp500'), px('ndx', '나스닥100', 'sec-usdrop'), px('sox', '반도체 SOX', 'sec-usdrop'),
+  const us = [grp('주식'), px('sp500', 'S&amp;P500', 'sec-sp500'), px('ndx', '나스닥100', 'sec-sp500'), px('sox', '반도체 SOX', 'sec-sp500'),
     grp('심리 · 변동성'),
     safe(() => { const n = D.fg.now, kr = {'extreme fear': '극단적 공포', fear: '공포', neutral: '중립', greed: '탐욕', 'extreme greed': '극단적 탐욕'};
       return row('공포·탐욕', Math.round(n.score), n.timestamp.slice(0, 10), c2(dp(n.score - n.previous_close, 0, ''), dp(n.score - n.previous_1_week, 0, '')), st(kr[n.rating], /extreme/.test(n.rating) ? 'hot' : n.rating === 'neutral' ? '' : 'warm'), 'sec-fg'); }),
@@ -4369,19 +4300,19 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderUsDrop(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;
   document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x === b));
   try { localStorage.setItem('period', PERIOD); } catch (e) {}
   syncOwnBars(); renderAdr();
-  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderUsDrop(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderKofia(); renderReaders(); renderKrVal();
+  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderKofia(); renderReaders(); renderKrVal();
 });
 try { const p = localStorage.getItem('period'); if (p) { PERIOD = p; document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x.dataset.p === p)); } } catch (e) {}
-// 기간 버튼은 맨 위 하나만(26.11.09 사용자 요청으로 섹션별 버튼을 없앰) — 주변자금·ADR·급락·투자자도 이 기간을 따라감(투자자만 26.11.25 자체 버튼 다시 둠, 맨 위를 누르면 따라감)
+// 기간 버튼은 맨 위 하나만(26.11.09 사용자 요청으로 섹션별 버튼을 없앰) — 주변자금·ADR·투자자도 이 기간을 따라감(투자자만 26.11.25 자체 버튼 다시 둠, 맨 위를 누르면 따라감)
 function syncOwnBars() {
-  KOFIA_PERIOD = PERIOD; ADR_PERIOD = PERIOD; DROP_PERIOD = PERIOD; INV_P = PERIOD;
+  KOFIA_PERIOD = PERIOD; ADR_PERIOD = PERIOD; INV_P = PERIOD;
   document.querySelectorAll('#invp button').forEach(x => x.classList.toggle('on', x.dataset.ip === INV_P));
 }
 syncOwnBars();

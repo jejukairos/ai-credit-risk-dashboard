@@ -608,10 +608,11 @@ def fetch_wti():
 
 
 def fetch_usmkt():
-    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥100(^NDX)·필라델피아 반도체 지수(^SOX). S&P500은 fetch_prices가 sp500.csv로 받음
+    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥100(^NDX)·필라델피아 반도체 지수(^SOX)·러셀2000(^RUT)·금 선물(GC=F)·비트코인(BTC-USD). S&P500은 fetch_prices가 sp500.csv로 받음
     import yfinance as yf
     for sym, name, start in [("^TNX", "us10y", "1962-01-01"), ("DX-Y.NYB", "dxy", "2020-01-01"), ("KRW=X", "usdkrw", "2020-01-01"),
-                             ("^NDX", "ndx", "1985-01-01"), ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "2020-01-01")]:
+                             ("^NDX", "ndx", "1985-01-01"), ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "2020-01-01"),
+                             ("^RUT", "rut", "1987-01-01"), ("GC=F", "gold", "2000-01-01"), ("BTC-USD", "btc", "2014-01-01")]:
         v = yf.download(sym, start=start, progress=False, auto_adjust=False)["Close"].squeeze().dropna()
         if v.empty:
             raise RuntimeError(f"{sym} 데이터가 비어 있음")
@@ -685,13 +686,13 @@ def _yahoo_chart(sym, interval, rng):
     return r.json()["chart"]["result"][0]
 
 
-US_TODAY = [("^GSPC", "sp500"), ("^IXIC", "nasdaq"), ("^DJI", "dow"), ("IWM", "iwm"), ("CL=F", "oil"), ("GC=F", "gold"), ("BTC-USD", "btc"),
+US_TODAY = [("^GSPC", "sp500"), ("CL=F", "oil"), ("GC=F", "gold"), ("BTC-USD", "btc"),
             ("NQ=F", "nq"), ("ES=F", "es"), ("YM=F", "ym")]  # 지수선물 3개 = 지수 온도용
 
 
 def fetch_us_today():
-    # Yahoo Finance: 지수 4개(S&P500·나스닥·다우·러셀2000 ETF IWM)는 그날 5분 단위 + 종가, 원유·금·비트코인은 마지막 값.
-    # 전일 = 하루 전 일봉 종가. 그날 것만 보여 주므로 받을 때마다 덮어씀
+    # Yahoo Finance: S&P500은 그날 5분 단위에서 날짜·장중/마감(종목 수 판정용), 원유·금·비트코인·지수선물은 마지막 값.
+    # 전일 = 하루 전 일봉 종가. 그날 것만 보여 주므로 받을 때마다 덮어씀 (26.12.03 사용자 요청으로 지수 4개 장중 차트는 뺌)
     out = {}
     for sym, k in US_TODAY:
         d = _yahoo_chart(sym, "1d", "5d")
@@ -700,14 +701,12 @@ def fetch_us_today():
         o = {"close": round(close, 2), "prev": round(prev, 2), "chg": round(close - prev, 2), "pct": round((close / prev - 1) * 100, 2),
              "kst": datetime.fromtimestamp(m["regularMarketTime"], KST).strftime("%m/%d %H:%M"),
              "day": datetime.fromtimestamp(d["timestamp"][-1] + m["gmtoffset"], timezone.utc).strftime("%Y-%m-%d")}  # 마지막 일봉 날짜(거래소 시간)
-        if k in ("sp500", "nasdaq", "dow", "iwm"):
+        if k == "sp500":
             i = _yahoo_chart(sym, "5m", "1d")
             off, reg = i["meta"]["gmtoffset"], i["meta"]["currentTradingPeriod"]["regular"]
-            ts = [(t, c) for t, c in zip(i["timestamp"], i["indicators"]["quote"][0]["close"]) if c is not None]
-            et = lambda t: datetime.fromtimestamp(t + off, timezone.utc)  # noqa: E731  거래소(미국 동부) 시각
-            o.update(date=et(ts[-1][0]).strftime("%Y-%m-%d"), time=et(ts[-1][0]).strftime("%H:%M"),
-                     status="OPEN" if reg["start"] <= time.time() < reg["end"] else "CLOSE",
-                     intraday={"t": [et(t).strftime("%H:%M") for t, _ in ts], "y": [round(c, 2) for _, c in ts]})
+            ts = [t for t, c in zip(i["timestamp"], i["indicators"]["quote"][0]["close"]) if c is not None]
+            et = datetime.fromtimestamp(ts[-1] + off, timezone.utc)  # 거래소(미국 동부) 시각
+            o.update(date=et.strftime("%Y-%m-%d"), time=et.strftime("%H:%M"), status="OPEN" if reg["start"] <= time.time() < reg["end"] else "CLOSE")
         out[k] = o
     with open(os.path.join(DATA, "us_today.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
@@ -2653,7 +2652,8 @@ def build_usmkt():
     # 2020년~ 차트(화면 기간 버튼으로 자름) + 지금 값, 전일·1주 전·1달 전 대비 변화(금리는 %p 차이, 나머지는 %), 환율은 최고점 대비 하락률
     out = {}
     for fname, col in [("sp500.csv", "sp500"), ("dow.csv", "dow"), ("us10y.csv", "us10y"), ("dxy.csv", "dxy"), ("usdkrw.csv", "usdkrw"), ("us_etfs.csv", "QQQ"), ("us_etfs.csv", "SOXX"),
-                      ("kospi_long.csv", "kospi"), ("kosdaq_long.csv", "kosdaq"), ("ndx.csv", "ndx"), ("sox.csv", "sox")]:  # 코스피·코스닥 = 네이버 금융 일별 종가(1990·1996년~)
+                      ("kospi_long.csv", "kospi"), ("kosdaq_long.csv", "kosdaq"), ("ndx.csv", "ndx"), ("sox.csv", "sox"), ("rut.csv", "rut"),
+                      ("gold.csv", "gold"), ("btc.csv", "btc")]:  # 코스피·코스닥 = 네이버 금융 일별 종가(1990·1996년~)
         path = os.path.join(DATA, fname)
         if not os.path.exists(path):
             continue
@@ -2672,7 +2672,7 @@ def build_usmkt():
             return round(last - float(b.iloc[-1]), 3) if col == "us10y" else round((last / float(b.iloc[-1]) - 1) * 100, 2)
         o = {"x": list(s.index), "y": [round(float(a), 2) for a in s.values],"last": round(last, 3), "last_date": s.index[-1],
              "d1": chg(pd.to_datetime(s.index[-2])), "w1": chg(end - pd.DateOffset(weeks=1)), "m1": chg(end - pd.DateOffset(months=1))}
-        if col in ("sp500", "dow", "QQQ", "SOXX", "ndx", "sox", "kospi", "kosdaq"):  # 토스증권과 같게: 5일 = 5거래일 전 종가, 1·3개월 = 오늘(한국 날짜)에서 30·90일 전 그날(쉬는 날이면 그 전 거래일) 종가
+        if col in ("sp500", "dow", "QQQ", "SOXX", "ndx", "sox", "rut", "kospi", "kosdaq"):  # 토스증권과 같게: 5일 = 5거래일 전 종가, 1·3개월 = 오늘(한국 날짜)에서 30·90일 전 그날(쉬는 날이면 그 전 거래일) 종가
             today = pd.Timestamp(datetime.now(KST).date())
             o.update(d5=chg(pd.to_datetime(s.index[-6])), m1=chg(today - pd.Timedelta(days=30)), m3=chg(today - pd.Timedelta(days=90)))
         if col == "usdkrw":
