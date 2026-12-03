@@ -143,7 +143,13 @@ footer a{color:var(--ink2)}
 .bands div.on{border:2px solid var(--ink);color:var(--ink);font-weight:700}
 .bands b{display:block;font-size:11px}
 /* 🚦 시장 탭 (밸류 신호등에서 옮김, market.js) — 그쪽 style.css 를 #mktv 안에서만 쓰도록 */
-.tabs button[data-tab=mkt]{grid-column:span 2}
+.indgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
+.indc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 8px 4px;min-width:0}
+.indc.bad{border-color:var(--bad)}
+.indc .iv{font-size:19px;font-weight:800;color:var(--ink);margin:2px 0 0}
+.indc.bad .iv{color:var(--bad)}
+.indc .ip{height:105px;margin-top:2px}
+.indh{margin:16px 4px 0;font-size:14px;font-weight:800}
 #mktv{--surface-2:#f0efec;--good-bg:#e6f6e6;--warn-bg:#fff4dc;--bad-bg:#fbe7e7;--na-bg:#f0efec;--good-ink:#006300;--warn-ink:#8a5a00;--bad-ink:#a32020;word-break:keep-all;overflow-wrap:break-word}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #mktv{--surface-2:#262624;--good-bg:#12301a;--warn-bg:#3a2c08;--bad-bg:#3d1515;--na-bg:#262624;--good-ink:#5fd65f;--warn-ink:#ffc94d;--bad-ink:#ff8a8a}}
 :root[data-theme="dark"] #mktv{--surface-2:#262624;--good-bg:#12301a;--warn-bg:#3a2c08;--bad-bg:#3d1515;--na-bg:#262624;--good-ink:#5fd65f;--warn-ink:#ffc94d;--bad-ink:#ff8a8a}
@@ -222,7 +228,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="tabs" role="tablist" aria-label="미국·한국">
     <button data-tab="us" class="on">🇺🇸 미국</button><button data-tab="kr">🇰🇷 한국</button>
     <button data-tab="contra">🔄 역발상 판독기</button><button data-tab="chart">📈 미국시장<br>차트 판독기</button>
-    <button data-tab="mkt">🚦 시장 (금리 · 지수 밸류에이션)</button>
+    <button data-tab="mkt">🚦 시장<br>(금리 · 밸류에이션)</button><button data-tab="ind">📊 지표<br>(금리 · 돈 · 공포)</button>
   </div>
   <div class="sub" id="updated" style="margin-top:8px;line-height:1.55">불러오는 중…</div>
   <div id="banner"></div>
@@ -1020,6 +1026,16 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <p class="note" style="margin:6px 4px 2px" id="monthnote"></p>
   </div>
 
+  <h2 id="sec-ind">📊 지표 한눈에 — 금리 · 돈의 양 · 공포 지수</h2>
+  <div class="glossary">
+    <div>한국·미국의 중요한 지표를 <b>작은 그래프로 한 화면에</b> 모았어요. 칸마다 ① 지금 값 ② <b>한 달 전보다</b> 얼마나 변했는지 ③ <b>최근 1년 중 어디쯤</b>인지를 보여 줘요.</div>
+    <div><b>1년 중 어디쯤?</b> 최근 1년 동안의 값을 낮은 것부터 줄 세웠을 때 지금 값의 자리예요. 맨 아래 10% = 아주 낮은 편 · 아래쪽 1/3 = 낮은 편 · 가운데 = 중간쯤 · 위쪽 1/3 = 높은 편 · 맨 위 10% = 아주 높은 편.</div>
+    <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 연준 자산·순유동성은 낮을수록 위험 신호).</div>
+  </div>
+  <div class="card" id="ind-top" style="font-size:13px"></div>
+  <div id="ind"></div>
+  <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소. 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
+
   <h2 id="sec-contra">역발상 판독기 — 사람들 마음이 한쪽으로 쏠렸나?</h2>
   <div class="glossary">
     <div><b>역발상 판독기</b> 미국 투자자들의 <b>마음(심리)</b>을 보여주는 지표 5개에 1~5점을 매겨 평균을 내요. 모두가 겁먹으면 1점(공포), 모두가 들뜨면 5점(광기)에 가까워져요.</div>
@@ -1281,7 +1297,7 @@ function tabBasis() {
       .catch(() => { el.innerHTML = '📅 이 탭 자료: <b style="color:var(--bad)">시장 자료를 불러오지 못했어요</b>'; });
     return;
   }
-  const b = t === 'kr' ? kr : t === 'contra' ? [us, kr].filter(Boolean).join(' · ') : us;
+  const b = t === 'kr' ? kr : t === 'contra' || t === 'ind' ? [us, kr].filter(Boolean).join(' · ') : us;
   el.innerHTML = b ? `📅 이 탭 자료: ${b} 기준` : '';
 }
 function renderBanner() {
@@ -1424,7 +1440,7 @@ const isHidden = name => ((DATA && DATA.hidden) || []).includes(name);
 // 숨김 설정된 섹션: 제목(h2)부터 다음 제목 전까지, 또는 지정한 요소를 감춤
 // 미국·한국 탭: 섹션 제목(h2) id로 나눔. id 없는 h2는 바로 앞 섹션을 따라감
 const TAB_OF = {'sec-usmon': 'us', 'sec-krmon': 'kr', 'sec-ustoday': 'us','sec-etfdd': 'us', 'sec-usprice': 'us', 'sec-usyield': 'us', 'sec-usmargin': 'us', 'sec-liq': 'us', 'sec-trade': 'kr', 'sec-month': 'kr', 'sec-krearn': 'kr', 'sec-fg': 'us', 'sec-vix': 'us', 'sec-vkospi': 'kr','sec-move': 'us', 'sec-hy': 'us', 'sec-sp500': 'us', 'sec-us10y': 'us', 'sec-dxy': 'us', 'sec-supply': 'us', 'sec-credit': 'us', 'sec-gpu': 'us', 'sec-ai': 'us', 'sec-today': 'kr', 'sec-investor': 'kr', 'sec-fx': 'kr',
-                'sec-dram': 'kr', 'sec-ism': 'kr','sec-adr': 'kr', 'sec-kofia': 'kr', 'sec-mdd': 'kr','sec-nps': 'kr', 'sec-contra': 'contra', 'sec-chart': 'chart', 'sec-valmkt': 'mkt'};
+                'sec-dram': 'kr', 'sec-ism': 'kr','sec-adr': 'kr', 'sec-kofia': 'kr', 'sec-mdd': 'kr','sec-nps': 'kr', 'sec-ind': 'ind', 'sec-contra': 'contra', 'sec-chart': 'chart', 'sec-valmkt': 'mkt'};
 function setupTabs() {
   let cur = null;
   for (const el of document.querySelector('.wrap').children) {
@@ -4241,6 +4257,63 @@ function renderReaders() {
   readerPlot(pe);
 }
 
+// 📊 지표 탭(사용자 요청 26.12.03, user: 사용자 제공 그림 '유동성·신용 모니터' 참고): 작은 그래프 11개를 한 화면에.
+// 칸마다 지금 값 · 1달 전(30일 전 또는 그 전 마지막 기록) 대비 · 최근 1년 중 위치(지금보다 낮았던 날 비율). 🔴 = 1년 중 위험한 쪽 끝 10%
+const indPos = (s, n) => { const from = new Date(new Date(s.x[n]) - 365 * 864e5).toISOString().slice(0, 10), v = s.y[n];
+  const yr = s.y.filter((a, i) => s.x[i] > from && a != null); return Math.round(yr.filter(a => a < v).length / Math.max(1, yr.length - 1) * 100); };
+console.assert(indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [1, 2, 3]}, 2) === 100 && indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [3, 2, 1]}, 2) === 0
+  && indPos({x: ['2024-01-01', '2026-06-01', '2026-12-01'], y: [9, 1, 2]}, 2) === 100, 'indPos');
+function renderInd() {
+  const box = document.getElementById('ind');
+  if (!box || !DATA) return;
+  const I = DATA.ind || {}, md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
+  const usd = b => { const e = Math.abs(b) * 10, r = e < 100 ? Math.round(e * 10) / 10 : Math.round(e);  // 십억 달러 → '6조 7,320억 달러'
+    return r >= 1e4 ? `${Math.floor(r / 1e4)}조 ${fmtNum(r % 1e4)}억 달러` : `${fmtNum(r, e < 100 ? 1 : 0)}억 달러`; };
+  const rate = {val: v => v.toFixed(2) + '%', chg: d => sg(d) + Math.abs(d).toFixed(2) + '%p', cs: 1, cu: '%', hf: '.2f'};
+  const money = (cs, cu, hf) => ({val: usd, chg: d => sg(d) + usd(d), cs, cu, hf});
+  const fear = {val: v => v.toFixed(1), chg: d => sg(d) + Math.abs(d).toFixed(1), cs: 1, cu: '', hf: '.1f'};
+  const G = [['🇰🇷 한국 금리', [
+      ['kr3y', '국고채 3년', '나라가 3년 동안 돈을 빌릴 때 내는 이자', I.kr3y, 'hi', rate],
+      ['kr10y', '국고채 10년', '나라가 10년 동안 돈을 빌릴 때 내는 이자', I.kr10y, 'hi', rate]]],
+    ['🇺🇸 미국 돈의 양 — 연준 자산 − 재무부 통장 − 역레포 = 순유동성', [
+      ['fed', '연준 자산', '미국 중앙은행이 가진 재산 — 늘면 시장에 돈이 풀려요', I.fed, 'lo', money(1e-3, '조 달러', '.2f')],
+      ['tga', '재무부 통장 (TGA)', '미국 정부 통장 잔고 — 쌓이면 시장 돈이 빠져요', DATA.liquidity && DATA.liquidity.tga, 'hi', money(10, '억 달러', ',.0f')],
+      ['rrp', '역레포', '금융회사가 연준에 하룻밤 맡긴 돈 — 많으면 시장 밖에 묶여요', I.rrp, 'hi', money(10, '억 달러', ',.1f')],
+      ['netliq', '순유동성', '위 셋으로 계산한 "시장에 실제로 도는 돈"', I.netliq, 'lo', money(1e-3, '조 달러', '.2f')]]],
+    ['🇺🇸 미국 금리', [
+      ['us10y', '미국 국채 10년', '전 세계 금리의 기준 — 오르면 주식에 부담', I.us10y, 'hi', rate],
+      ['us2y', '미국 국채 2년', '앞으로 기준금리가 어떻게 될지 미리 보여 줘요', I.us2y, 'hi', rate]]],
+    ['😨 공포 지수 — 앞으로 한 달 얼마나 출렁일지', [
+      ['vix', 'VIX', '미국 주식', DATA.vix, 'hi', fear],
+      ['move', 'MOVE', '미국 국채 금리', DATA.move, 'hi', fear],
+      ['vkospi', 'VKOSPI', '한국 주식(코스피200)', DATA.vkospi, 'hi', fear]]]];
+  const words = p => p >= 90 ? '아주 높은 편' : p >= 67 ? '높은 편' : p > 33 ? '중간쯤' : p > 10 ? '낮은 편' : '아주 낮은 편';
+  const red = {}, bad = [];
+  box.innerHTML = G.map(([title, items]) => `<div class="indh">${title}</div><div class="indgrid">${items.map(([k, nm, desc, s, dir, f]) => {
+    if (!s || !s.x || !s.x.length) return `<div class="indc"><b>${nm}</b><div class="small">아직 자료가 없어요.</div></div>`;
+    const n = s.x.length - 1, v = s.y[n], m1d = new Date(new Date(s.x[n]) - 30 * 864e5).toISOString().slice(0, 10), m1 = s.x.findLastIndex(x => x <= m1d);
+    const p = indPos(s, n);
+    red[k] = dir === 'hi' ? p >= 90 : p <= 10;
+    if (red[k]) bad.push(nm);
+    return `<div class="indc${red[k] ? ' bad' : ''}"><b>${red[k] ? '🔴 ' : ''}${nm}</b><div class="small">${desc}</div>
+      <div class="iv">${f.val(v)}</div>
+      <div class="small">${m1 >= 0 ? `1달 전보다 <b>${f.chg(v - s.y[m1])}</b><br>` : ''}1년 중 <b>${words(p)}</b></div>
+      <div class="ip" id="ip-${k}"></div>
+      <div class="small" style="color:var(--muted)">${md(s.x[n])} · ${dir === 'hi' ? '높을수록' : '낮을수록'} 위험 신호</div></div>`; }).join('')}</div>`).join('');
+  document.getElementById('ind-top').innerHTML = bad.length ? `🔴 지금 1년 중 <b>위험한 쪽 끝(10%)</b>에 있는 지표 <b>${bad.length}개</b>: ${bad.join(', ')}`
+    : '✅ 지금 1년 중 위험한 쪽 끝(10%)에 있는 지표는 없어요';
+  G.forEach(([, items]) => items.forEach(([k, , , s, , f]) => {
+    if (!s || !s.x || !s.x.length) return;
+    const n = s.x.length - 1, xs = xStartFor(s.x[n], s.x[0]), col = css(red[k] ? '--bad' : '--ink2'), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
+    const ys = s.y.map(v => v == null ? null : v * f.cs), vis = ys.filter((v, i) => v != null && s.x[i] >= xs);
+    Plotly.react('ip-' + k, [{x: s.x, y: ys, type: 'scatter', mode: 'lines', line: {color: col, width: 1.5}, hovertemplate: `%{y:${f.hf}}${f.cu}<extra></extra>`},
+      {x: [s.x[n]], y: [ys[n]], type: 'scatter', mode: 'markers', marker: {color: col, size: 6}, hoverinfo: 'skip'}],
+      Object.assign(baseLayout(), {margin: {l: 34, r: 4, t: 4, b: 18}, font: {color: css('--ink2'), size: 9, family: 'inherit'},
+        xaxis: axis({type: 'date', range: [xs, s.x[n]], tickformat: mo <= 2 ? '%m.%d' : mo > 36 ? '%Y' : '%y.%m', dtick: mo <= 2 ? 14 * 864e5 : 'M' + Math.max(1, Math.ceil(mo / 3))}),
+        yaxis: axis({range: padRange(vis), nticks: 4, tickformat: ',~g'})}), CFG);
+  }));
+}
+
 // 다른 탭에 있는 칸으로 이동(한눈에 보기 표·역발상 탭 링크)
 function goTo(id) {
   const el = document.getElementById(id), tab = el && el.closest('[data-tab]')?.dataset.tab;
@@ -4300,14 +4373,14 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;
   document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x === b));
   try { localStorage.setItem('period', PERIOD); } catch (e) {}
   syncOwnBars(); renderAdr();
-  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderKofia(); renderReaders(); renderKrVal();
+  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderKofia(); renderReaders(); renderKrVal(); renderInd();
 });
 try { const p = localStorage.getItem('period'); if (p) { PERIOD = p; document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x.dataset.p === p)); } } catch (e) {}
 // 기간 버튼은 맨 위 하나만(26.11.09 사용자 요청으로 섹션별 버튼을 없앰) — 주변자금·ADR·투자자도 이 기간을 따라감(투자자만 26.11.25 자체 버튼 다시 둠, 맨 위를 누르면 따라감)

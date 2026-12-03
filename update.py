@@ -1657,6 +1657,33 @@ def fetch_liquidity():
     (fred_series("MMMFFAQ027S", start="1974-01-01") / 1e5).rename("mmf").rename_axis("date").round(1).to_csv(os.path.join(DATA, "mmf_fed_q.csv"))
     # 재무부 통장(TGA) 주간 평균(FRED WTREGEN, 연준 H.4.1, 백만 달러 → 십억 달러), 2006년부터
     (fred_series("WTREGEN", start="2006-01-01") / 1e5).rename("tga").rename_axis("date").round(1).to_csv(os.path.join(DATA, "tga.csv"))
+    # 지표 탭 순유동성용(26.12.03): 연준 총자산 매주 수요일(FRED WALCL, 백만 → 십억 달러) · 역레포 매일(FRED RRPONTSYD, 십억 달러 —
+    # 매일 열린 건 2013-09-23부터, 그 전엔 몇 달씩 빈 곳이 있어 뺌)
+    (fred_series("WALCL", start="2006-01-01") / 1e5).rename("fed").rename_axis("date").round(1).to_csv(os.path.join(DATA, "walcl.csv"))
+    (fred_series("RRPONTSYD", start="2013-09-23") / 100).rename("rrp").rename_axis("date").round(3).to_csv(os.path.join(DATA, "rrp.csv"))
+
+
+def fetch_kr_bond():
+    # 국고채 3년·10년 금리(%, 그날 마지막 값): 네이버 증권 시장지표(m.stock.naver.com/marketindex/bond/KR3YT=RR · KR10YT=RR).
+    # 한 번에 60일치 — 처음엔 있는 만큼(2023-12~) 받고, 그 뒤엔 최근 60일만 다시 받아 덮음(장중 값이 마감 값으로 바뀌게)
+    path = os.path.join(DATA, "kr_bond.csv")
+    old = pd.read_csv(path, dtype={"date": str}) if os.path.exists(path) else None
+    cols = {}
+    for code, col in (("KR3YT=RR", "kr3y"), ("KR10YT=RR", "kr10y")):
+        rows = {}
+        for page in range(1, 2 if old is not None else 40):
+            res = get("https://m.stock.naver.com/front-api/marketIndex/prices", timeout=20,
+                      params={"category": "bond", "reutersCode": code, "page": page, "pageSize": 60}).json().get("result") or []
+            rows.update({x["localTradedAt"][:10]: float(x["closePrice"]) for x in res})
+            if len(res) < 60:
+                break
+        if not rows:
+            raise RuntimeError(f"네이버 국고채 금리가 비어 있음 ({code})")
+        cols[col] = pd.Series(rows)
+    df = pd.DataFrame(cols).rename_axis("date").reset_index()
+    if old is not None:
+        df = pd.concat([old, df]).drop_duplicates("date", keep="last")
+    df.sort_values("date").to_csv(path, index=False)
 
 
 def fetch_ici_mmf():
@@ -1705,6 +1732,25 @@ def build_liquidity():
     return out or None
 
 
+def build_ind():
+    # 지표 탭(사용자 요청 26.12.03): 국고채 3년·10년, 연준 자산·역레포(십억 달러), 순유동성 = 연준 자산 − TGA − 역레포(매주 수요일,
+    # 역레포는 그 수요일 값 — 미국 휴일이면 바로 전 영업일 값), 미국 10년·2년(FRED DGS10·DGS2, %). TGA는 liquidity.tga, VIX·MOVE·VKOSPI는 원래 자료를 씀
+    out = {}
+    for f, c in (("kr_bond.csv", "kr3y"), ("kr_bond.csv", "kr10y"), ("rate_us10y.csv", "us10y"), ("rate_us2y.csv", "us2y")):
+        s = _csv_series(f, c)
+        if s is not None:
+            out[c] = {"x": list(s.index), "y": [round(float(v), 3) for v in s]}
+    fed, tga, rrp = _csv_series("walcl.csv", "fed"), _csv_series("tga.csv", "tga"), _csv_series("rrp.csv", "rrp")
+    for k, s in (("fed", fed), ("rrp", rrp)):
+        if s is not None:
+            out[k] = {"x": list(s.index), "y": [round(float(v), 3) for v in s]}
+    if fed is not None and tga is not None and rrp is not None:
+        r = rrp.reindex(sorted(set(rrp.index) | set(fed.index))).ffill().reindex(fed.index)
+        n = (fed - tga.reindex(fed.index) - r).dropna()
+        out["netliq"] = {"x": list(n.index), "y": [round(float(v), 1) for v in n]}
+    return out or None
+
+
 def fetch_hy():
     # ICE BofA US High Yield Index Option-Adjusted Spread (블룸버그 하이일드 스프레드와 같은 계열의 무료 데이터, 단위 %)
     h = fred_series("BAMLH0A0HYM2") / 100
@@ -1726,7 +1772,8 @@ BROWSER_UA ={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 
 RATE_SERIES = {"us10y": "DGS10", "fedfunds": "DFF", "kr10y": "IRLTLT01KRM156N",  # 미국 10년물·실효 기준금리(일별), 한국 10년물(월별)
                "fedupper": "DFEDTARU", "fedlower": "DFEDTARL",  # 미국 기준금리 목표 범위 위·아래(일별)
-               "t10y2y": "T10Y2Y"}  # 미국 장단기 금리차(10년 − 2년, %p) — 주식 4계 카드의 '임계 수준' 확인용
+               "t10y2y": "T10Y2Y",  # 미국 장단기 금리차(10년 − 2년, %p) — 주식 4계 카드의 '임계 수준' 확인용
+               "us2y": "DGS2"}  # 미국 2년물(일별) — 지표 탭(26.12.03)
 
 
 REAL10Y = {"nominal": "DGS10", "real": "DFII10", "bei": "T10YIE"}  # 미국 10년 명목·실질(TIPS)·기대 인플레이션(FRED가 10년물 − 실질로 발표). 실질은 2003-01-02부터
@@ -3239,6 +3286,7 @@ def build():
     out["cds_board"] = build_cds_board(cds)
     out["credit_growth"] = build_credit_growth()
     out["liquidity"] = build_liquidity()
+    out["ind"] = build_ind()
     out["nps_stakes"] = build_nps_stakes()
     out["bubble"] = build_bubble()
     out["kr_semi_share"] = build_kr_semi_share()
@@ -3303,7 +3351,7 @@ def main():
              ("GPU 임대가격(Price of Compute)", fetch_gpu), ("GPU·LLM 토큰 지수(Silicon Data)", fetch_silicon),
              ("GPU 현물가격(네비우스)", fetch_nebius), ("D램 현물가격(TrendForce)", fetch_dram),
              ("미수금·반대매매(금융투자협회)", fetch_kofia), ("ADR 등락비율(adrinfo)", fetch_adr), ("공포·탐욕 지수(CNN)", fetch_fear_greed),
-             ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2(FRED)", fetch_liquidity), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
+             ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2·TGA·연준 자산·역레포(FRED)", fetch_liquidity), ("한국 국고채 3년·10년(네이버 증권)", fetch_kr_bond), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
              ("투자자 심리 설문(AAII)", fetch_aaii), ("풋/콜 비율(CBOE)", fetch_putcall), ("신용잔고(FINRA)", fetch_margin),
              ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("금리(FRED)", fetch_rates),
              ("화면 데이터 만들기", build)]
