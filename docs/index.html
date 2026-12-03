@@ -228,7 +228,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="tabs" role="tablist" aria-label="미국·한국">
     <button data-tab="us" class="on">🇺🇸 미국</button><button data-tab="kr">🇰🇷 한국</button>
     <button data-tab="contra">🔄 역발상 판독기</button><button data-tab="chart">📈 미국시장<br>차트 판독기</button>
-    <button data-tab="mkt">🚦 시장<br>(금리 · 밸류에이션)</button><button data-tab="ind">📊 지표<br>(금리 · 돈 · 공포)</button>
+    <button data-tab="mkt">🚦 시장<br>(금리 · 밸류에이션)</button><button data-tab="ind">📊 지표<br>(한눈에 보기)</button>
   </div>
   <div class="sub" id="updated" style="margin-top:8px;line-height:1.55">불러오는 중…</div>
   <div id="banner"></div>
@@ -1026,15 +1026,16 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <p class="note" style="margin:6px 4px 2px" id="monthnote"></p>
   </div>
 
-  <h2 id="sec-ind">📊 지표 한눈에 — 금리 · 돈의 양 · 공포 지수</h2>
+  <h2 id="sec-ind">📊 지표 한눈에 — 금리 · 돈 · 신용 · 심리 · 지수 · 환율 · 경기</h2>
   <div class="glossary">
     <div>한국·미국의 중요한 지표를 <b>작은 그래프로 한 화면에</b> 모았어요. 칸마다 ① 지금 값 ② <b>한 달 전보다</b> 얼마나 변했는지 ③ <b>최근 1년 중 어디쯤</b>인지를 보여 줘요.</div>
     <div><b>1년 중 어디쯤?</b> 최근 1년 동안의 값을 낮은 것부터 줄 세웠을 때 지금 값의 자리예요. 맨 아래 10% = 아주 낮은 편 · 아래쪽 1/3 = 낮은 편 · 가운데 = 중간쯤 · 위쪽 1/3 = 높은 편 · 맨 위 10% = 아주 높은 편.</div>
-    <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 연준 자산·순유동성은 낮을수록 위험 신호).</div>
+    <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 주가 지수·순유동성은 낮을수록 위험 신호). 기준금리·금·비트코인처럼 어느 쪽이 위험한지 정하기 어려운 칸은 빨간 표시를 안 해요.</div>
+    <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요.</div>
   </div>
   <div class="card" id="ind-top" style="font-size:13px"></div>
   <div id="ind"></div>
-  <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소. 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
+  <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · 한국 기준금리 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 미국 기준금리 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>·DFEDTARL(목표 범위 위·아래) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소 · <b>그 밖의 칸은 미국·한국·역발상 탭의 같은 이름 칸과 같은 자료</b>(출처는 그 칸 아래에 있어요). 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
 
   <h2 id="sec-contra">역발상 판독기 — 사람들 마음이 한쪽으로 쏠렸나?</h2>
   <div class="glossary">
@@ -1462,6 +1463,7 @@ function showTab(t) {
   document.querySelectorAll('[data-tab]').forEach(el => { if (el.parentElement.className !== 'tabs') el.classList.toggle('offtab', el.dataset.tab !== t); });
   document.querySelectorAll('.js-plotly-plot').forEach(p => { if (p.offsetParent) Plotly.Plots.resize(p); });
   tabBasis();
+  if (t === 'ind') renderInd();  // 지표 탭 그래프는 탭을 열 때 그림
 }
 
 function applyHidden() {
@@ -4265,52 +4267,105 @@ console.assert(indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [1, 2, 
   && indPos({x: ['2024-01-01', '2026-06-01', '2026-12-01'], y: [9, 1, 2]}, 2) === 100, 'indPos');
 function renderInd() {
   const box = document.getElementById('ind');
-  if (!box || !DATA) return;
-  const I = DATA.ind || {}, md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
+  if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
+  const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {};
+  const md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
+  // 자료 꼴 맞추기: 빈 값(null)은 빼고 {x, y}로. 자료가 없거나 꼴이 다르면 null → '아직 자료가 없어요'
+  const S = (x, y) => { const o = {x: [], y: []}; (x && y ? x : []).forEach((d, i) => { if (y[i] != null) { o.x.push(d); o.y.push(y[i]); } }); return o.x.length ? o : null; };
+  const safe = f => { try { return f(); } catch (e) { return null; } }, O = o => o ? S(o.x, o.y) : null;
+  const rd = k => safe(() => { const it = D.readers.contra.items.concat(D.readers.chart.items).find(x => x.key === k); return S(it.x, it.y); });
+  const hist = h => safe(() => S(h.map(a => a[0]), h.map(a => a[1])));
+  const cds = safe(() => D.cds_board.rows.filter(r => r.x).sort((a, b) => b.bp - a.bp).slice(0, 2)) || [];
   const usd = b => { const e = Math.abs(b) * 10, r = e < 100 ? Math.round(e * 10) / 10 : Math.round(e);  // 십억 달러 → '6조 7,320억 달러'
-    return r >= 1e4 ? `${Math.floor(r / 1e4)}조 ${fmtNum(r % 1e4)}억 달러` : `${fmtNum(r, e < 100 ? 1 : 0)}억 달러`; };
-  const rate = {val: v => v.toFixed(2) + '%', chg: d => sg(d) + Math.abs(d).toFixed(2) + '%p', cs: 1, cu: '%', hf: '.2f'};
-  const money = (cs, cu, hf) => ({val: usd, chg: d => sg(d) + usd(d), cs, cu, hf});
-  const fear = {val: v => v.toFixed(1), chg: d => sg(d) + Math.abs(d).toFixed(1), cs: 1, cu: '', hf: '.1f'};
-  const G = [['🇰🇷 한국 금리', [
-      ['kr3y', '국고채 3년', '나라가 3년 동안 돈을 빌릴 때 내는 이자', I.kr3y, 'hi', rate],
-      ['kr10y', '국고채 10년', '나라가 10년 동안 돈을 빌릴 때 내는 이자', I.kr10y, 'hi', rate]]],
-    ['🇺🇸 미국 돈의 양 — 연준 자산 − 재무부 통장 − 역레포 = 순유동성', [
-      ['fed', '연준 자산', '미국 중앙은행이 가진 재산 — 늘면 시장에 돈이 풀려요', I.fed, 'lo', money(1e-3, '조 달러', '.2f')],
-      ['tga', '재무부 통장 (TGA)', '미국 정부 통장 잔고 — 쌓이면 시장 돈이 빠져요', DATA.liquidity && DATA.liquidity.tga, 'hi', money(10, '억 달러', ',.0f')],
-      ['rrp', '역레포', '금융회사가 연준에 하룻밤 맡긴 돈 — 많으면 시장 밖에 묶여요', I.rrp, 'hi', money(10, '억 달러', ',.1f')],
-      ['netliq', '순유동성', '위 셋으로 계산한 "시장에 실제로 도는 돈"', I.netliq, 'lo', money(1e-3, '조 달러', '.2f')]]],
+    return r >= 1e5 ? `${(r / 1e4).toFixed(2)}조 달러` : r >= 1e4 ? `${Math.floor(r / 1e4)}조 ${fmtNum(r % 1e4)}억 달러` : `${fmtNum(r, e < 100 ? 1 : 0)}억 달러`; };
+  // 숫자 꼴: N(소수 자리, 단위, 1달 전 대비를 '차이'로 볼지 — 아니면 %, 앞 글자)
+  const N = (dec, u = '', diff = false, pre = '') => ({val: v => pre + fmtNum(v, dec) + u, cs: 1, cu: u, pre, hf: `,.${dec}f`,
+    chg: (v, p) => diff ? sg(v - p) + fmtNum(Math.abs(v - p), dec) + (u === '%' ? '%p' : u) : sg(v - p) + Math.abs((v / p - 1) * 100).toFixed(1) + '%'});
+  const money = (cs, cu, hf) => ({val: usd, chg: (v, p) => sg(v - p) + usd(v - p), cs, cu, pre: '', hf});
+  const rate = N(2, '%', true), idx = N(2), p1 = N(1, '%', true), jo = money(1e-3, '조 달러', '.2f');
+  // [id, 이름, 설명, 자료, 위험한 쪽('hi' 높을수록 · 'lo' 낮을수록 · null 안 정함), 숫자 꼴, 옵션]
+  const G = [
+    ['🇰🇷 한국 금리', [
+      ['kr3y', '국고채 3년', '나라가 3년 동안 돈을 빌릴 때 내는 이자', O(I.kr3y), 'hi', rate],
+      ['kr10y', '국고채 10년', '나라가 10년 동안 돈을 빌릴 때 내는 이자', O(I.kr10y), 'hi', rate],
+      ['krbase', '한국 기준금리', '한국은행이 정하는 금리 — 모든 금리의 출발점', hist(P.kr && P.kr.hist), null, rate, {step: 1}]]],
     ['🇺🇸 미국 금리', [
-      ['us10y', '미국 국채 10년', '전 세계 금리의 기준 — 오르면 주식에 부담', I.us10y, 'hi', rate],
-      ['us2y', '미국 국채 2년', '앞으로 기준금리가 어떻게 될지 미리 보여 줘요', I.us2y, 'hi', rate]]],
-    ['😨 공포 지수 — 앞으로 한 달 얼마나 출렁일지', [
-      ['vix', 'VIX', '미국 주식', DATA.vix, 'hi', fear],
-      ['move', 'MOVE', '미국 국채 금리', DATA.move, 'hi', fear],
-      ['vkospi', 'VKOSPI', '한국 주식(코스피200)', DATA.vkospi, 'hi', fear]]]];
+      ['us10y', '미국 국채 10년', '전 세계 금리의 기준 — 오르면 주식에 부담', O(I.us10y), 'hi', rate],
+      ['us2y', '미국 국채 2년', '앞으로 기준금리가 어떻게 될지 미리 보여 줘요', O(I.us2y), 'hi', rate],
+      ['usbase', '미국 기준금리', '연준이 정하는 금리(범위) — 그래프는 범위의 위쪽 값', hist(P.us && P.us.hist), null, rate,
+        {step: 1, val: () => `${P.us.lower.toFixed(2)}~${P.us.latest.toFixed(2)}%`}],
+      ['real10y', '미국 실질금리 10년', '10년 금리에서 물가 예상을 뺀 "진짜" 이자', safe(() => S(D.real10y.x, D.real10y.real)), 'hi', rate]]],
+    ['🇺🇸 미국 돈의 양 — 연준 자산 − 재무부 통장 − 역레포 = 순유동성', [
+      ['fed', '연준 자산', '미국 중앙은행이 가진 재산 — 늘면 시장에 돈이 풀려요', O(I.fed), 'lo', jo],
+      ['tga', '재무부 통장 (TGA)', '미국 정부 통장 잔고 — 쌓이면 시장 돈이 빠져요', O(L.tga), 'hi', money(10, '억 달러', ',.0f')],
+      ['rrp', '역레포', '금융회사가 연준에 하룻밤 맡긴 돈 — 많으면 시장 밖에 묶여요', O(I.rrp), 'hi', money(10, '억 달러', ',.1f')],
+      ['netliq', '순유동성', '위 셋으로 계산한 "시장에 실제로 도는 돈"', O(I.netliq), 'lo', jo],
+      ['m2', 'M2 (통화량)', '미국에 풀려 있는 돈 전체(매달)', O(L.m2), 'lo', jo],
+      ['mmf', 'MMF 잔고', '잠깐 쉬어 가는 대기 자금(매주)', safe(() => S(L.mmf.x, L.mmf.total)), null, jo]]],
+    ['💳 신용 · 빚', [
+      ['hy', '하이일드 스프레드', '빚 많은 회사가 더 내는 이자 — 벌어지면 돈줄이 마르는 신호', O(D.hy), 'hi', rate],
+      ...cds.map((r, i) => ['cds' + i, `CDS ${r.name}`, '회사가 망할 때를 대비한 보험료(뉴스에 나온 날만 기록)', S(r.x, r.y), 'hi', N(0, 'bp', true)]),
+      ['usmargin', '미국 신용잔고 증가율', '빚내서 주식 산 돈이 1년 전보다 얼마나 늘었나(매달)', safe(() => S(D.credit_growth.us.x, D.credit_growth.us.yoy)), 'hi', p1],
+      ['krcredit', '한국 신용융자 잔고', '한국에서 빚내서 주식 산 돈', S(K.x, K.credit), 'hi', N(2, '조원')],
+      ['forced', '반대매매', '빚을 못 갚아 강제로 팔린 금액(하루)', S(K.x, K.forced), 'hi', N(0, '억원', true)],
+      ['deposit', '고객예탁금', '주식 사려고 증권사에 넣어 둔 돈', S(K.x, K.deposit), null, N(1, '조원')]]],
+    ['😨 심리 · 공포', [
+      ['vix', 'VIX', '미국 주식이 앞으로 한 달 얼마나 출렁일지', O(D.vix), 'hi', N(1, '', true)],
+      ['move', 'MOVE', '미국 국채 금리가 얼마나 출렁일지', O(D.move), 'hi', N(1, '', true)],
+      ['vkospi', 'VKOSPI', '한국 주식(코스피200)이 얼마나 출렁일지', O(D.vkospi), 'hi', N(1, '', true)],
+      ['fg', '공포·탐욕 지수', 'CNN — 0 = 극단적 공포 · 100 = 극단적 탐욕', O(D.fg), 'lo', N(0, '', true)],
+      ['putcall', '풋/콜 비율', '하락에 거는 돈 ÷ 상승에 거는 돈', rd('putcall'), 'hi', N(2, '', true)],
+      ['aaii', 'AAII 강세 − 약세', '미국 개인 투자자 설문(매주)', rd('aaii'), 'lo', N(1, '%p', true)]]],
+    ['📈 주가 지수', [
+      ['sp500', 'S&amp;P500', '미국 큰 회사 500곳', O(U.sp500), 'lo', idx],
+      ['ndx', '나스닥100', '미국 기술주 100곳', O(U.ndx), 'lo', idx],
+      ['sox', '반도체 SOX', '미국 반도체 회사 30곳', O(U.sox), 'lo', idx],
+      ['dow', '다우', '미국 대표 회사 30곳', O(U.dow), 'lo', idx],
+      ['rut', '러셀2000', '미국 작은 회사 2,000곳', O(U.rut), 'lo', idx],
+      ['kospi', '코스피', '한국 큰 시장', O(U.kospi), 'lo', idx],
+      ['kosdaq', '코스닥', '한국 중소·기술주 시장', O(U.kosdaq), 'lo', idx],
+      ['mdd', '코스피 고점 대비', '가장 높았던 때보다 얼마나 내려와 있나(매주)', O(D.mdd), 'lo', p1]]],
+    ['🌡️ 시장 체력 — 오르는 종목이 많은가', [
+      ['us200', 'S&amp;P500 200일선 위', '200일 평균보다 위에 있는 종목 비율', rd('above200'), 'lo', p1],
+      ['kr200', '코스피 200일선 위', '200일 평균보다 위에 있는 종목 비율', safe(() => S(D.kr_thermo.kospi.above200.x, D.kr_thermo.kospi.above200.pct)), 'lo', p1],
+      ['adrk', 'ADR 코스피', '오른 종목 ÷ 내린 종목 — 120 위 과열 · 80 아래 과매도', safe(() => O(D.adr.kospi)), 'lo', p1],
+      ['adrq', 'ADR 코스닥', '오른 종목 ÷ 내린 종목 — 120 위 과열 · 80 아래 과매도', safe(() => O(D.adr.kosdaq)), 'lo', p1]]],
+    ['💱 환율 · 원자재', [
+      ['dxy', '달러인덱스', '달러의 힘 — 오르면 주식에 부담', O(U.dxy), 'hi', N(2)],
+      ['usdkrw', '원/달러 환율', '1달러를 사는 데 드는 원화', O(U.usdkrw), 'hi', N(1, '원')],
+      ['wti', 'WTI 유가', '미국 원유 1배럴 가격', O(D.wti), 'hi', N(2, '', false, '$')],
+      ['gold', '금', '1온스(약 31g) 가격', O(U.gold), null, N(0, '', false, '$')],
+      ['btc', '비트코인', '1개 가격', O(U.btc), null, N(0, '', false, '$')]]],
+    ['🏭 경기 · 반도체 · AI', [
+      ['ism', 'ISM 제조업지수', '미국 공장 경기 — 50 위면 좋아지는 중(매달)', safe(() => S(D.ism.x, D.ism.pmi)), 'lo', N(1, '', true)],
+      ['export', '한국 수출', '한 달 수출액(매달)', safe(() => S(D.trade.x, D.trade.ex)), 'lo', N(1, '억 달러')],
+      ['dram', 'D램 현물 (DDR5 16Gb)', '메모리 반도체 가격', safe(() => O(D.dram.find(d => d.item === 'DDR5 16Gb'))), null, N(2, '', false, '$')],
+      ['gpu', 'GPU H100 임대료', 'AI 칩을 1시간 빌리는 값', safe(() => O(D.silicon.find(s => s.name === 'H100'))), null, N(2, '', false, '$')],
+      ['semi', '반도체 두 회사 비중', '삼성전자 + SK하이닉스 ÷ 코스피 전체 시가총액', safe(() => S(D.kr_semi_share.d, D.kr_semi_share.v)), null, p1]]]];
   const words = p => p >= 90 ? '아주 높은 편' : p >= 67 ? '높은 편' : p > 33 ? '중간쯤' : p > 10 ? '낮은 편' : '아주 낮은 편';
   const red = {}, bad = [];
-  box.innerHTML = G.map(([title, items]) => `<div class="indh">${title}</div><div class="indgrid">${items.map(([k, nm, desc, s, dir, f]) => {
-    if (!s || !s.x || !s.x.length) return `<div class="indc"><b>${nm}</b><div class="small">아직 자료가 없어요.</div></div>`;
+  box.innerHTML = G.map(([title, items]) => `<div class="indh">${title}</div><div class="indgrid">${items.map(([k, nm, desc, s, dir, f, o = {}]) => {
+    if (!s) return `<div class="indc"><b>${nm}</b><div class="small">아직 자료가 없어요.</div></div>`;
     const n = s.x.length - 1, v = s.y[n], m1d = new Date(new Date(s.x[n]) - 30 * 864e5).toISOString().slice(0, 10), m1 = s.x.findLastIndex(x => x <= m1d);
-    const p = indPos(s, n);
-    red[k] = dir === 'hi' ? p >= 90 : p <= 10;
+    const p = indPos(s, n), last = s.y.findLastIndex(a => a !== v);  // last + 1 = 지금 값이 시작된 날(기준금리 '마지막 변경')
+    red[k] = dir === 'hi' ? p >= 90 : dir === 'lo' ? p <= 10 : false;
     if (red[k]) bad.push(nm);
     return `<div class="indc${red[k] ? ' bad' : ''}"><b>${red[k] ? '🔴 ' : ''}${nm}</b><div class="small">${desc}</div>
-      <div class="iv">${f.val(v)}</div>
-      <div class="small">${m1 >= 0 ? `1달 전보다 <b>${f.chg(v - s.y[m1])}</b><br>` : ''}1년 중 <b>${words(p)}</b></div>
+      <div class="iv">${o.val ? o.val() : f.val(v)}</div>
+      <div class="small">${m1 < 0 ? '' : s.y[m1] === v ? '1달 전과 같아요<br>' : `1달 전보다 <b>${f.chg(v, s.y[m1])}</b><br>`}${o.step ? (last >= 0 ? `마지막 변경 <b>${md(s.x[last + 1])}</b>` : '') : `1년 중 <b>${words(p)}</b>`}</div>
       <div class="ip" id="ip-${k}"></div>
-      <div class="small" style="color:var(--muted)">${md(s.x[n])} · ${dir === 'hi' ? '높을수록' : '낮을수록'} 위험 신호</div></div>`; }).join('')}</div>`).join('');
+      <div class="small" style="color:var(--muted)">${md(s.x[n])}${dir ? ` · ${dir === 'hi' ? '높을수록' : '낮을수록'} 위험 신호` : ''}</div></div>`; }).join('')}</div>`).join('');
   document.getElementById('ind-top').innerHTML = bad.length ? `🔴 지금 1년 중 <b>위험한 쪽 끝(10%)</b>에 있는 지표 <b>${bad.length}개</b>: ${bad.join(', ')}`
     : '✅ 지금 1년 중 위험한 쪽 끝(10%)에 있는 지표는 없어요';
   G.forEach(([, items]) => items.forEach(([k, , , s, , f]) => {
-    if (!s || !s.x || !s.x.length) return;
+    if (!s) return;
     const n = s.x.length - 1, xs = xStartFor(s.x[n], s.x[0]), col = css(red[k] ? '--bad' : '--ink2'), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
-    const ys = s.y.map(v => v == null ? null : v * f.cs), vis = ys.filter((v, i) => v != null && s.x[i] >= xs);
-    Plotly.react('ip-' + k, [{x: s.x, y: ys, type: 'scatter', mode: 'lines', line: {color: col, width: 1.5}, hovertemplate: `%{y:${f.hf}}${f.cu}<extra></extra>`},
-      {x: [s.x[n]], y: [ys[n]], type: 'scatter', mode: 'markers', marker: {color: col, size: 6}, hoverinfo: 'skip'}],
-      Object.assign(baseLayout(), {margin: {l: 34, r: 4, t: 4, b: 18}, font: {color: css('--ink2'), size: 9, family: 'inherit'},
+    const i0 = Math.max(0, s.x.findIndex(x => x >= xs) - 1), xv = s.x.slice(i0), yv = s.y.slice(i0).map(v => v * f.cs);  // 보이는 기간만(+ 바로 앞 1개: 선이 왼쪽 끝부터 이어지게)
+    Plotly.react('ip-' + k, [{x: xv, y: yv, type: 'scatter', mode: 'lines', line: {color: col, width: 1.5}, hovertemplate: `${f.pre}%{y:${f.hf}}${f.cu}<extra></extra>`},
+      {x: [s.x[n]], y: [yv[yv.length - 1]], type: 'scatter', mode: 'markers', marker: {color: col, size: 6}, hoverinfo: 'skip'}],
+      Object.assign(baseLayout(), {margin: {l: 36, r: 4, t: 4, b: 18}, font: {color: css('--ink2'), size: 9, family: 'inherit'},
         xaxis: axis({type: 'date', range: [xs, s.x[n]], tickformat: mo <= 2 ? '%m.%d' : mo > 36 ? '%Y' : '%y.%m', dtick: mo <= 2 ? 14 * 864e5 : 'M' + Math.max(1, Math.ceil(mo / 3))}),
-        yaxis: axis({range: padRange(vis), nticks: 4, tickformat: ',~g'})}), CFG);
+        yaxis: axis({range: padRange(yv.filter((_, i) => xv[i] >= xs)), nticks: 4, tickformat: ',~g'})}), CFG);
   }));
 }
 
