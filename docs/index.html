@@ -145,7 +145,7 @@ footer a{color:var(--ink2)}
 /* 🚦 시장 탭 (밸류 신호등에서 옮김, market.js) — 그쪽 style.css 를 #mktv 안에서만 쓰도록 */
 .indgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
 .indc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 8px 4px;min-width:0}
-.indc.bad{border-color:var(--bad)}
+.indc.bad{border-color:var(--bad)} .indc.hot{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
 .indc .iv{font-size:19px;font-weight:800;color:var(--ink);margin:2px 0 0}
 .indc.bad .iv{color:var(--bad)}
 .indc .ip{height:105px;margin-top:2px}
@@ -1031,6 +1031,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div>한국·미국의 중요한 지표를 <b>작은 그래프로 한 화면에</b> 모았어요. 칸마다 ① 지금 값 ② <b>한 달 전보다</b> 얼마나 변했는지 ③ <b>최근 1년 중 어디쯤</b>인지를 보여 줘요.</div>
     <div><b>1년 중 어디쯤?</b> 최근 1년 동안의 값을 낮은 것부터 줄 세웠을 때 지금 값의 자리예요. 맨 아래 10% = 아주 낮은 편 · 아래쪽 1/3 = 낮은 편 · 가운데 = 중간쯤 · 위쪽 1/3 = 높은 편 · 맨 위 10% = 아주 높은 편.</div>
     <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 주가 지수·순유동성은 낮을수록 위험 신호). 기준금리·금·비트코인처럼 어느 쪽이 위험한지 정하기 어려운 칸은 빨간 표시를 안 해요.</div>
+    <div><b>⭐ 고객예탁금 — 계속 느는 중</b> 주식 사려고 증권사에 넣어 둔 대기 현금이 <b>최근 5거래일 중 4일 이상 늘고, 5거래일 전보다 3% 넘게</b> 늘면 노란 테두리와 ⭐로 강조해요. 주식을 살 돈이 계속 들어오고 있다는 뜻이에요. 🚦 시장 탭 코스피 칸 위에도 같은 표시가 나와요. <span class="small">(사용자 요청 26.12.04 · 금융투자협회, 하루 늦게 나와요)</span></div>
     <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요.</div>
   </div>
   <div class="card" id="ind-top" style="font-size:13px"></div>
@@ -1058,7 +1059,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div class="vm-bar" id="vm-bar" role="group" aria-label="기간"></div>
     <div class="vm-sec">1. 지수 밸류에이션</div>
     <div class="glossary"><div>지수 전체가 버는 돈(<b>PER</b>)·가진 재산(<b>PBR</b>)에 비해 얼마나 비싼지, 과거에 오르내린 범위(밴드)와 비교해요. 배수가 낮을수록 싼 편이에요.</div></div>
-    <h3 style="margin:14px 4px 0">🇰🇷 코스피</h3><div class="card" id="vm-kospiBand"></div>
+    <h3 style="margin:14px 4px 0">🇰🇷 코스피</h3><div id="dep-sig"></div><div class="card" id="vm-kospiBand"></div>
     <div class="memo" style="margin:8px 0 0">
       <b>📌 2027 코스피 전망</b>
       <div>· <b>키움 「기대에서 증명으로」</b>: 2027년 코스피 예상 범위 <b>5,100~8,100</b> = 선행 PBR <b>1.0~1.6배</b>. 상반기엔 미국 장기금리·AI 투자 부담·반도체 이익 둔화 우려로 출렁이고, 2분기 이후 금리·유가 진정과 빅테크 현금흐름 저점 통과로 할인이 풀릴 거라는 예상이에요. 채권은 금리가 내려가도 예전보다 높은 수준에서 머물고, 원/달러는 연초 1,300원 아래로 갈 수 있지만 이후 완만히 오를 거라고 봤어요.</div>
@@ -1880,7 +1881,7 @@ function renderKrCurve() {
   let kfLine = '';
   if (KF && KF.last) {
     const L = KF.last, n = KF.credit.length - 1, i30 = KF.credit.map((v, i) => v >= 30 ? i : -1).filter(i => i >= 0).pop();
-    kfLine = `<div>· <b>📉 지금 신호(자동)</b>: 투자자예탁금 <b>${L.deposit.toFixed(1)}조</b>(${md2(L.deposit_peak.date)} 고점 ${L.deposit_peak.value}조보다 <b class="down">${L.deposit_peak.chg}%</b>) · 신용융자 <b>${L.credit.toFixed(1)}조</b>(${md2(L.credit_peak.date)} 고점 ${L.credit_peak.value}조보다 <b class="down">${L.credit_peak.chg}%</b>)${KF.credit[n] < 30 && i30 != null && i30 < n ? `. 신용은 <b>${md2(KF.x[i30 + 1])}부터 30조 아래</b>(${n - i30}거래일째)` : ''}. 사람들이 주식 계좌에 넣어 둔 돈과 빚투가 같이 줄면 '외면' 쪽 신호예요. <span class="small">${L.date} · 금융투자협회</span></div>`;
+    kfLine = `<div>· <b>📉 지금 신호(자동)</b>: 투자자예탁금 <b>${L.deposit.toFixed(1)}조</b>(${md2(L.deposit_peak.date)} 고점 ${L.deposit_peak.value}조보다 <b class="down">${L.deposit_peak.chg}%</b>) · 신용융자 <b>${L.credit.toFixed(1)}조</b>(${md2(L.credit_peak.date)} 고점 ${L.credit_peak.value}조보다 <b class="down">${L.credit_peak.chg}%</b>)${KF.credit[n] < 30 && i30 != null && i30 < n ? `. 신용은 <b>${md2(KF.x[i30 + 1])}부터 30조 아래</b>(${n - i30}거래일째)` : ''}. 사람들이 주식 계좌에 넣어 둔 돈과 빚투가 같이 줄면 '외면' 쪽 신호예요.${depUp() && depUp().on ? ` <b>⭐ 다만 예탁금은 최근 다시 늘고 있어요</b>(5거래일 전보다 ${depPc(depUp().pct)}%).` : ''} <span class="small">${L.date} · 금융투자협회</span></div>`;
   }
   // 서학개미 자동 줄: 예탁결제원 결제일 기준 미국 주식 순매수(억 달러, update.py build_seibro_us). 마지막 달이 지금(한국 시간) 달이면 '지금까지'
   const SB = DATA.seibro_us;
@@ -4259,6 +4260,31 @@ function renderReaders() {
   readerPlot(pe);
 }
 
+// ⭐ 고객예탁금이 계속 느는지(사용자 요청 26.12.04): 최근 5거래일 중 4일 이상 전날보다 늘고 + 5거래일 전보다 3% 넘게 늘면 on
+// (2015년부터 전체 날의 약 10%에서 켜짐 — README). 지표 탭 예탁금 칸·맨 위 줄, 🚦 시장 탭 코스피 칸 위, 광기·외면 곡선 '지금 신호' 줄이 같이 씀
+const depUpOf = (x, y) => { const n = y.length - 1; if (n < 7) return null;
+  let ups = 0, run = 0; for (let i = n - 4; i <= n; i++) if (y[i] > y[i - 1]) ups++;
+  while (run < n && y[n - run] > y[n - run - 1]) run++;
+  const pct = (y[n] / y[n - 5] - 1) * 100;
+  return {on: ups >= 4 && pct > 3, ups, run, pct, v: y[n], date: x[n], from: [x[n - 5], y[n - 5]], rows: [0, 1, 2, 3, 4, 5, 6].map(j => [x[n - j], y[n - j], y[n - j] - y[n - j - 1]])}; };
+console.assert(depUpOf([1, 2, 3, 4, 5, 6, 7, 8], [99, 100, 101, 103, 105, 107, 109, 108]).on && !depUpOf([1, 2, 3, 4, 5, 6, 7, 8], [99, 100, 101, 103, 105, 107, 106, 105]).on
+  && depUpOf([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]).run === 7 && !depUpOf([1, 2, 3, 4, 5, 6, 7, 8], [100, 100.1, 100.2, 100.3, 100.4, 100.5, 100.6, 100.7]).on, 'depUpOf');
+function depUp() { const k = DATA && DATA.kofia; if (!k || !k.deposit) return null;
+  const x = [], y = []; k.deposit.forEach((v, i) => { if (v != null) { x.push(k.x[i]); y.push(v); } }); return depUpOf(x, y); }
+const depMd = s => s.slice(5).replace('-', '/'), depSg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2), depPc = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+const depUpTxt = u => `⭐ <b>중요 · 고객예탁금이 계속 늘고 있어요</b> — ${depMd(u.from[0])} ${u.from[1].toFixed(2)}조 → ${depMd(u.date)} <b>${u.v.toFixed(2)}조</b> (5거래일 동안 ${depSg(u.v - u.from[1])}조, ${depPc(u.pct)}%) · 최근 5거래일 중 <b>${u.ups}일</b> 늘었어요${u.run >= 2 ? ` · <b>${u.run}거래일 연속</b> 증가 중` : ''}`;
+function renderDepSig() {
+  const el = document.getElementById('dep-sig'), u = depUp();
+  if (!el || !u) return;
+  el.innerHTML = `<div class="${u.on ? 'warnbox' : 'memo'}">${u.on ? depUpTxt(u) : `고객예탁금 <b>${u.v.toFixed(2)}조</b> (${depMd(u.date)}) — 최근 5거래일 중 ${u.ups}일 늘었고, 5거래일 전보다 ${depPc(u.pct)}%예요. 지금은 '계속 느는 중' 표시가 아니에요.`}
+    <details class="more" style="margin-top:4px"><summary>최근 7거래일 · 표시 기준 보기</summary>
+    <div class="tbl-wrap"><table class="compact"><thead><tr><th>날짜</th><th>잔액</th><th>전날보다</th></tr></thead><tbody>${u.rows.map(([d, v, c]) =>
+      `<tr><td>${depMd(d)}</td><td>${v.toFixed(2)}조</td><td class="${c >= 0 ? 'up' : 'down'}">${c >= 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(2)}조 (${depPc(c / (v - c) * 100)}%)</td></tr>`).join('')}</tbody></table></div>
+    <div class="src">· 고객예탁금 = 주식 사려고 증권사 계좌에 넣어 둔 대기 현금. 계속 늘면 주식을 살 돈이 들어오고 있다는 뜻이에요.
+      <br>· ⭐ 표시 기준: 최근 5거래일 중 <b>4일 이상</b> 늘고, 5거래일 전보다 <b>3% 넘게</b> 늘었을 때(하루 쉬어도 꺼지지 않아요). 매일 자동.
+      <br>· 긴 그래프는 <a href="#sec-kofia" onclick="goTo('sec-kofia');return false">한국 탭 주변자금 칸</a> · 자료: 금융투자협회 FreeSIS(하루 늦게 나와요) · 사용자 요청(26.12.04)</div></details></div>`;
+}
+
 // 📊 지표 탭(사용자 요청 26.12.03, user: 사용자 제공 그림 '유동성·신용 모니터' 참고): 작은 그래프 11개를 한 화면에.
 // 칸마다 지금 값 · 1달 전(30일 전 또는 그 전 마지막 기록) 대비 · 최근 1년 중 위치(지금보다 낮았던 날 비율). 🔴 = 1년 중 위험한 쪽 끝 10%
 const indPos = (s, n) => { const from = new Date(new Date(s.x[n]) - 365 * 864e5).toISOString().slice(0, 10), v = s.y[n];
@@ -4268,7 +4294,7 @@ console.assert(indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [1, 2, 
 function renderInd() {
   const box = document.getElementById('ind');
   if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
-  const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {};
+  const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {}, du = depUp();
   const md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
   // 자료 꼴 맞추기: 빈 값(null)은 빼고 {x, y}로. 자료가 없거나 꼴이 다르면 null → '아직 자료가 없어요'
   const S = (x, y) => { const o = {x: [], y: []}; (x && y ? x : []).forEach((d, i) => { if (y[i] != null) { o.x.push(d); o.y.push(y[i]); } }); return o.x.length ? o : null; };
@@ -4308,7 +4334,8 @@ function renderInd() {
       ['usmargin', '미국 신용잔고 증가율', '빚내서 주식 산 돈이 1년 전보다 얼마나 늘었나(매달)', safe(() => S(D.credit_growth.us.x, D.credit_growth.us.yoy)), 'hi', p1],
       ['krcredit', '한국 신용융자 잔고', '한국에서 빚내서 주식 산 돈', S(K.x, K.credit), 'hi', N(2, '조원')],
       ['forced', '반대매매', '빚을 못 갚아 강제로 팔린 금액(하루)', S(K.x, K.forced), 'hi', N(0, '억원', true)],
-      ['deposit', '고객예탁금', '주식 사려고 증권사에 넣어 둔 돈', S(K.x, K.deposit), null, N(1, '조원')]]],
+      ['deposit', '고객예탁금', '주식 사려고 증권사에 넣어 둔 돈 — 계속 늘면 ⭐', S(K.x, K.deposit), null, N(1, '조원'),
+        du ? {hot: du.on, note: du.on ? `<b>⭐ 계속 느는 중</b> · 5거래일 ${depPc(du.pct)}%` : `최근 5거래일 중 ${du.ups}일 늘었어요`} : {}]]],
     ['😨 심리 · 공포', [
       ['vix', 'VIX', '미국 주식이 앞으로 한 달 얼마나 출렁일지', O(D.vix), 'hi', N(1, '', true)],
       ['move', 'MOVE', '미국 국채 금리가 얼마나 출렁일지', O(D.move), 'hi', N(1, '', true)],
@@ -4350,13 +4377,13 @@ function renderInd() {
     const p = indPos(s, n), last = s.y.findLastIndex(a => a !== v);  // last + 1 = 지금 값이 시작된 날(기준금리 '마지막 변경')
     red[k] = dir === 'hi' ? p >= 90 : dir === 'lo' ? p <= 10 : false;
     if (red[k]) bad.push(nm);
-    return `<div class="indc${red[k] ? ' bad' : ''}"><b>${red[k] ? '🔴 ' : ''}${nm}</b><div class="small">${desc}</div>
+    return `<div class="indc${red[k] ? ' bad' : o.hot ? ' hot' : ''}"><b>${red[k] ? '🔴 ' : o.hot ? '⭐ ' : ''}${nm}</b><div class="small">${desc}</div>
       <div class="iv">${o.val ? o.val() : f.val(v)}</div>
-      <div class="small">${m1 < 0 ? '' : s.y[m1] === v ? '1달 전과 같아요<br>' : `1달 전보다 <b>${f.chg(v, s.y[m1])}</b><br>`}${o.step ? (last >= 0 ? `마지막 변경 <b>${md(s.x[last + 1])}</b>` : '') : `1년 중 <b>${words(p)}</b>`}</div>
+      <div class="small">${m1 < 0 ? '' : s.y[m1] === v ? '1달 전과 같아요<br>' : `1달 전보다 <b>${f.chg(v, s.y[m1])}</b><br>`}${o.step ? (last >= 0 ? `마지막 변경 <b>${md(s.x[last + 1])}</b>` : '') : `1년 중 <b>${words(p)}</b>`}${o.note ? '<br>' + o.note : ''}</div>
       <div class="ip" id="ip-${k}"></div>
       <div class="small" style="color:var(--muted)">${md(s.x[n])}${dir ? ` · ${dir === 'hi' ? '높을수록' : '낮을수록'} 위험 신호` : ''}</div></div>`; }).join('')}</div>`).join('');
-  document.getElementById('ind-top').innerHTML = bad.length ? `🔴 지금 1년 중 <b>위험한 쪽 끝(10%)</b>에 있는 지표 <b>${bad.length}개</b>: ${bad.join(', ')}`
-    : '✅ 지금 1년 중 위험한 쪽 끝(10%)에 있는 지표는 없어요';
+  document.getElementById('ind-top').innerHTML = (bad.length ? `🔴 지금 1년 중 <b>위험한 쪽 끝(10%)</b>에 있는 지표 <b>${bad.length}개</b>: ${bad.join(', ')}`
+    : '✅ 지금 1년 중 위험한 쪽 끝(10%)에 있는 지표는 없어요') + (du && du.on ? `<div style="margin-top:6px">${depUpTxt(du)}</div>` : '');
   G.forEach(([, items]) => items.forEach(([k, , , s, , f]) => {
     if (!s) return;
     const n = s.x.length - 1, xs = xStartFor(s.x[n], s.x[0]), col = css(red[k] ? '--bad' : '--ink2'), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
@@ -4428,7 +4455,7 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;
