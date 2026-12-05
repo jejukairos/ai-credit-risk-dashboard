@@ -108,8 +108,8 @@ CRWV,2026-12-01,AGRAWAL NITIN,Chief Financial Officer,5221,267679.0,Sale at pric
 CRWV,2026-11-20,AGRAWAL NITIN,Chief Financial Officer,10550,446090.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,BAKER JEFFREY R,Officer,1318,55730.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,MCVEETY KRISTEN J,General Counsel,4173,176450.0,Sale at price 42.28 per share.,D,sale
-CRWV,2026-11-20,MCBEE BRANNIN,Officer,3864,163378.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,VENTURO BRIAN M,Officer and Director,6187,261612.0,Sale at price 42.28 per share.,D,sale
+CRWV,2026-11-20,MCBEE BRANNIN,Officer,3864,163378.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,GOLDBERG CHEN,Officer,9053,382794.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,INTRATOR MICHAEL N,Chief Executive Officer,13753,581514.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,JAIN SACHIN,Chief Operating Officer,7655,323679.0,Sale at price 42.28 per share.,D,sale
@@ -200,13 +200,13 @@ CRWV,2026-08-05,GOLDBERG CHEN,Officer,25605,2348442.0,Sale at price 90.00 - 92.2
 CRWV,2026-08-05,GOLDBERG CHEN,Officer,37500,,,D,other
 CRWV,2026-08-04,INTRATOR MICHAEL N,Chief Executive Officer,307692,28245814.0,Sale at price 86.44 - 94.01 per share.,D/I,sale
 CRWV,2026-08-04,INTRATOR MICHAEL N,Chief Executive Officer,107692,,,I,other
+CRWV,2026-08-03,MCBEE BRANNIN,Officer,161684,13294970.0,Sale at price 70.53 - 85.62 per share.,D/I,sale
 CRWV,2026-08-03,MCBEE BRANNIN,Officer,33216,2754776.0,Sale at price 70.53 - 85.62 per share.,I,sale
 CRWV,2026-08-03,MCBEE BRANNIN,Officer,44564,3661076.0,Sale at price 70.53 - 85.62 per share.,I,sale
 CRWV,2026-08-03,MCBEE BRANNIN,Officer,10536,881123.0,Sale at price 70.56 - 85.76 per share.,I,sale
-CRWV,2026-08-03,MCBEE BRANNIN,Officer,161684,13294970.0,Sale at price 70.53 - 85.62 per share.,D/I,sale
+CRWV,2026-08-03,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-08-03,MCBEE BRANNIN,Officer,144000,,,D/I,other
 CRWV,2026-08-03,MCBEE BRANNIN,Officer,28000,,,I,other
-CRWV,2026-08-03,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-07-29,BAKER JEFFREY R,Officer,6455,429315.0,Sale at price 66.34 - 66.51 per share.,D,sale
 CRWV,2026-07-29,BAKER JEFFREY R,Officer,12500,,,D,other
 CRWV,2026-07-28,INTRATOR MICHAEL N,Chief Executive Officer,307692,20497641.0,Sale at price 65.34 - 69.00 per share.,D/I,sale
@@ -249,12 +249,12 @@ CRWV,2026-06-30,GOLDBERG CHEN,Officer,4,383.0,Sale at price 95.69 per share.,D,s
 CRWV,2026-06-30,MCBEE BRANNIN,Officer,57207,5473451.0,Sale at price 90.23 - 98.31 per share.,D/I,sale
 CRWV,2026-06-30,JAIN SACHIN,Chief Operating Officer,3,287.0,Sale at price 95.69 per share.,D,sale
 CRWV,2026-06-30,GOLDBERG CHEN,Officer,7,,,D,other
-CRWV,2026-06-30,AGRAWAL NITIN,Chief Financial Officer,7,,,D,other
 CRWV,2026-06-30,MCVEETY KRISTEN J,General Counsel,7,,,D,other
 CRWV,2026-06-30,JAIN SACHIN,Chief Operating Officer,7,,,D,other
 CRWV,2026-06-30,MCBEE BRANNIN,Officer,121118,,,D,other
-CRWV,2026-06-30,BAKER JEFFREY R,Officer,7,,,D,other
 CRWV,2026-06-30,INTRATOR MICHAEL N,Chief Executive Officer,248049,,,D/I,other
+CRWV,2026-06-30,AGRAWAL NITIN,Chief Financial Officer,7,,,D,other
+CRWV,2026-06-30,BAKER JEFFREY R,Officer,7,,,D,other
 CRWV,2026-06-29,MCBEE BRANNIN,Officer,194000,,,D/I,other
 CRWV,2026-06-29,MCBEE BRANNIN,Officer,55500,,,I,other
 CRWV,2026-06-29,MCBEE BRANNIN,Officer,194000,18298925.0,Sale at price 90.24 - 98.31 per share.,D/I,sale
