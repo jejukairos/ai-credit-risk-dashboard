@@ -1032,8 +1032,11 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div><b>1년 중 어디쯤?</b> 최근 1년 동안의 값을 낮은 것부터 줄 세웠을 때 지금 값의 자리예요. 맨 아래 10% = 아주 낮은 편 · 아래쪽 1/3 = 낮은 편 · 가운데 = 중간쯤 · 위쪽 1/3 = 높은 편 · 맨 위 10% = 아주 높은 편.</div>
     <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 주가 지수·순유동성은 낮을수록 위험 신호). 기준금리·금·비트코인처럼 어느 쪽이 위험한지 정하기 어려운 칸은 빨간 표시를 안 해요.</div>
     <div><b>⭐ 고객예탁금 — 계속 느는 중</b> 주식 사려고 증권사에 넣어 둔 대기 현금이 <b>최근 5거래일 중 4일 이상 늘고, 5거래일 전보다 3% 넘게</b> 늘면 노란 테두리와 ⭐로 강조해요. 주식을 살 돈이 계속 들어오고 있다는 뜻이에요. 🚦 시장 탭 코스피 칸 위에도 같은 표시가 나와요. <span class="small">(사용자 요청 26.12.04 · 금융투자협회, 하루 늦게 나와요)</span></div>
+    <div><b>맨 위 두 칸</b> ① <b>시장지수 상승 추세 판단</b>: 미국 지수 4개가 200일선 위인지 아래인지 신호등으로 ② <b>FOMC</b>: 다음 미국 기준금리 확률 표와 미국·한국·유럽·일본 기준금리 그래프.</div>
     <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요.</div>
   </div>
+  <div class="card" id="ind-trend"></div>
+  <div class="card" id="ind-fomc"></div>
   <div class="card" id="ind-top" style="font-size:13px"></div>
   <div id="ind"></div>
   <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · 한국 기준금리 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 미국 기준금리 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>·DFEDTARL(목표 범위 위·아래) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소 · <b>그 밖의 칸은 미국·한국·역발상 탭의 같은 이름 칸과 같은 자료</b>(출처는 그 칸 아래에 있어요). 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
@@ -3999,6 +4002,7 @@ const nextMemo = () => { const L = DATA.kofia && DATA.kofia.last;
 // o: mk([[시장 이름, idx_temp 줄], …]), title, intro, fold, memo
 function renderCurve(id, o) {
   const el = document.getElementById(id), st = o.mk.map(([, r]) => r.stage);
+  const pin = (DATA.generated_at || '') < '2027-01-05';  // shortcut: 그림(26.12.05) 자리는 한 달만 보여 줌, 새 그림을 받으면 날짜·자리 바꾸기
   const pts = CURVE.map(([n, x, y, s, pos]) => {
     const hit = st.find(v => stagePts(v).includes(n)), on = !!hit, col = hit ? css(`--lv${STAGE_LV[hit]}`) : s ? css(`--lv${s}`) : css('--muted');
     const [dx, dy, anc] = {t: [0, -9, 'middle'], b: [0, 16, 'middle'], l: [-8, 4, 'end'], r: [8, 4, 'start']}[pos];
@@ -4014,7 +4018,8 @@ function renderCurve(id, o) {
     <svg viewBox="0 0 340 186" role="img" aria-label="광기 외면 곡선" style="width:100%;max-width:440px;display:block;margin:0 auto">
       <path d="M8 142 C60 128 98 20 125 20 C152 20 160 134 235 150 C272 158 300 140 334 100" fill="none" stroke="${css('--line')}" stroke-width="3"/>
       <text x="100" y="32" text-anchor="end" font-size="9.5" fill="${css('--bad')}">위험이 가장 큰 구간 →</text>
-      <text x="235" y="183" text-anchor="middle" font-size="9.5" fill="${css('--g1')}">↑ 기회가 가장 큰 구간</text>${pts}</svg>
+      <text x="235" y="183" text-anchor="middle" font-size="9.5" fill="${css('--g1')}">↑ 기회가 가장 큰 구간</text>${pts}${pin ? `<circle cx="214" cy="143" r="12" fill="none" stroke="${css('--good')}" stroke-width="3"/><text x="200" y="168" text-anchor="end" font-size="9.5" font-weight="700" fill="${css('--good')}">그림(12/05) 미국 ↗</text>` : ''}</svg>
+    ${pin ? `<div class="small" style="margin:2px 4px"><b style="color:var(--good)">◯ 초록 동그라미</b> = 사용자 제공 그림(26.12.05)이 본 <b>미국</b> 자리(분노 → 외면 사이). 그 그림은 글쓴이가 직접 고른 자리라 자동으로 따라가지 못해요. <b>색칠된 큰 점과 위 칩</b>은 지수 온도로 <b>매일 자동</b> 판정한 자리예요. <span style="color:var(--muted)">(user: 사용자 제공 그림 '광기 &amp; 외면 곡선')</span></div>` : ''}
     ${row(STAGE_UP, true)}${row(STAGE_DN, false)}
     <div class="memo">${o.fold ? `<details class="more"><summary>${o.fold}</summary>${o.memo}</details>` : o.memo}</div>
     <div class="memo">${nextMemo()}</div>
@@ -4260,6 +4265,68 @@ function renderReaders() {
   readerPlot(pe);
 }
 
+// 지표 탭 맨 위(사용자 요청 26.12.05, user: 사용자 제공 그림 '시장지수 상승 추세 판단'·'12월 FOMC' 참고해 우리 자료로 다시 그림)
+// ① 추세: 200일 평균(ma) · 1년(250거래일) 종가 최고점 대비(dd, %) — 신호등(이 대시보드 규칙): 🟢 200일선 위 + −10% 안 · 🔴 200일선 아래 + −10% 넘게 하락 · 🟡 그 사이
+const trendOf = (y, w = 200, hw = 250) => { const n = y.length, ma = Array(n).fill(null), dd = Array(n).fill(null), hiAt = Array(n).fill(0); let sum = 0;
+  for (let i = 0; i < n; i++) { sum += y[i]; if (i >= w) sum -= y[i - w]; if (i >= w - 1) ma[i] = sum / w;
+    let h = i; for (let j = Math.max(0, i - hw + 1); j < i; j++) if (y[j] > y[h]) h = j; hiAt[i] = h; dd[i] = (y[i] / y[h] - 1) * 100; }
+  return {ma, dd, hiAt}; };
+const trendLight = (dd, disp) => disp >= 0 && dd > -10 ? '🟢' : disp < 0 && dd <= -10 ? '🔴' : '🟡';
+console.assert(trendOf([1, 2, 3, 4, 2], 2, 3).ma[4] === 3 && trendOf([1, 2, 3, 4, 2], 2, 3).dd[4] === -50 && trendOf([5, 1, 1, 1, 2], 2, 3).dd[4] === 0
+  && trendLight(-3, 1) === '🟢' && trendLight(-14, -4) === '🔴' && trendLight(-7, -1) === '🟡' && trendLight(-12, 2) === '🟡', 'trendOf');
+const TREND = [['qqq', '나스닥100', 'QQQ'], ['sp500', 'S&amp;P500', '지수'], ['soxx', '반도체', 'SOXX'], ['dow', '다우', '지수']];
+const WORLD = [['us', '🇺🇸 미국', '--ink'], ['kr', '🇰🇷 한국', '--cds'], ['eu', '🇪🇺 유럽', '--g1'], ['jp', '🇯🇵 일본', '--g7']];
+function renderIndTop() {
+  const U = DATA.usmkt || {}, md = s => s.slice(5).replace('-', '/'), pc = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+  // ① 시장지수 상승 추세 판단
+  const tEl = document.getElementById('ind-trend'), T = TREND.filter(([k]) => U[k] && U[k].y.length > 260).map(([k, nm, sub]) => {
+    const s = U[k], n = s.y.length - 1, t = trendOf(s.y), disp = i => (s.y[i] / t.ma[i] - 1) * 100;
+    return {k, nm, sub, s, n, t, dd: t.dd[n], disp: disp(n), now: trendLight(t.dd[n], disp(n)), prev: trendLight(t.dd[n - 1], disp(n - 1))}; });
+  if (tEl && T.length) {
+    tEl.innerHTML = `<h3><span>🚦 시장지수 상승 추세 판단 — 200일선</span><span class="small">${md(T[0].s.x[T[0].n])} 종가</span></h3>
+      <div class="small" style="margin:2px 4px 6px"><b style="color:var(--g1)">파란 선 = 200일 평균(200일선)</b>이에요. 주가가 이 선 위에 있으면 오르는 흐름, 아래면 꺾인 흐름으로 봐요. <b style="color:var(--bad)">빨간 구간</b> = 1년 최고점보다 10% 넘게 내려와 있던 때. <b>이격도</b> = 지금 주가가 200일선보다 몇 % 위·아래인지.</div>
+      <div class="indgrid">${T.map(o => `<div class="indc${o.now === '🔴' ? ' bad' : ''}"><b>${o.nm} ${o.prev !== o.now ? o.prev + '→' : ''}${o.now}</b>
+        <div class="iv">${pc(o.dd)}</div>
+        <div class="small">1년 최고(${md(o.s.x[o.t.hiAt[o.n]])}) 대비<br>이격도 <b class="${o.disp >= 0 ? 'up' : 'down'}">${pc(o.disp)}</b> · 200일선 ${o.disp >= 0 ? '위' : '아래'}</div>
+        <div class="ip" id="tr-${o.k}" style="height:130px"></div>
+        <div class="small" style="color:var(--muted)">${o.sub} ${fmtNum(o.s.y[o.n], 2)} · 200일선 ${fmtNum(o.t.ma[o.n], 2)}</div></div>`).join('')}</div>
+      <div class="small" style="margin:4px">신호등(이 대시보드 규칙): 🟢 200일선 위 + 고점 대비 −10% 안쪽 · 🔴 200일선 아래 + 10% 넘게 하락 · 🟡 그 사이. 화살표(🟡→🔴)는 전 거래일에서 바뀐 날에만 나와요. 매일 자동.</div>
+      <p class="note" style="margin:4px">자료: Yahoo Finance(QQQ · SOXX ETF, S&amp;P500 · 다우 지수) 종가로 이 대시보드가 계산 — 최고점은 최근 250거래일 종가 기준이라 장중 고점을 쓰는 그림과 0.5%p쯤 다를 수 있어요. 그래프 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림 '시장지수 상승 추세 판단'(26.12.05)을 참고해 우리 자료로 다시 그림.</p>`;
+    T.forEach(o => { const s = o.s, n = o.n, xs = xStartFor(s.x[n], s.x[0]), i0 = Math.max(0, s.x.findIndex(x => x >= xs) - 1), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
+      const xv = s.x.slice(i0), yv = s.y.slice(i0), mv = o.t.ma.slice(i0), rv = yv.map((v, i) => o.t.dd[i0 + i] <= -10 ? v : null);
+      Plotly.react('tr-' + o.k, [{x: xv, y: yv, type: 'scatter', mode: 'lines', name: '주가', line: {color: css('--ink2'), width: 1.6}, hovertemplate: '주가 %{y:,.2f}<extra></extra>'},
+        {x: xv, y: rv, type: 'scatter', mode: 'lines', connectgaps: false, line: {color: css('--bad'), width: 2.4}, hoverinfo: 'skip'},
+        {x: xv, y: mv, type: 'scatter', mode: 'lines', name: '200일선', line: {color: css('--g1'), width: 1.8}, hovertemplate: '200일선 %{y:,.2f}<extra></extra>'}],
+        Object.assign(baseLayout(), {showlegend: false, margin: {l: 36, r: 4, t: 4, b: 18}, font: {color: css('--ink2'), size: 9, family: 'inherit'},
+          xaxis: axis({type: 'date', range: [xs, s.x[n]], hoverformat: '%Y-%m-%d', tickformat: mo <= 2 ? '%m.%d' : mo > 36 ? '%Y' : '%y.%m', dtick: mo <= 2 ? 14 * 864e5 : 'M' + Math.max(1, Math.ceil(mo / 3))}),
+          yaxis: axis({range: padRange(yv.concat(mv).filter((v, i) => v != null && xv[i % xv.length] >= xs)), nticks: 4, tickformat: ',~g'})}), CFG); });
+  }
+  // ② FOMC 확률 표 + 나라별 기준금리
+  const fEl = document.getElementById('ind-fomc'), F = DATA.fedwatch, P = DATA.policy || {};
+  if (!fEl) return;
+  const W = WORLD.filter(([k]) => P[k] && P[k].hist && P[k].hist.length);
+  let tbl = '';
+  if (F && F.table && F.table.length) {
+    const r0 = F.table[0], top = r0.p.indexOf(Math.max(...r0.p)), hikes = (F.table[F.table.length - 1].exp - F.upper) / 0.25;
+    tbl = `<div class="small" style="margin:2px 4px 6px">지금 미국 기준금리 <b>${P.us ? P.us.lower.toFixed(2) + '~' : ''}${F.upper.toFixed(2)}%</b>. 다음 회의(${md(r0.date)})에 <b>${F.levels[top].toFixed(2)}%</b>가 될 확률을 시장은 <b>${r0.p[top].toFixed(1)}%</b>로 봐요. ${md(F.table[F.table.length - 1].date)} 회의까지 0.25%p <b>${hikes >= 0 ? '인상' : '인하'} 약 ${Math.abs(hikes).toFixed(1)}번</b>만큼이 가격에 들어 있어요.</div>
+      <div class="tablebox"><table><thead><tr><th>회의</th>${F.levels.map(l => `<th>${l.toFixed(2)}%</th>`).join('')}</tr></thead><tbody>${F.table.map(r => { const mx = Math.max(...r.p);
+        return `<tr><td>${r.date.slice(2).replace(/-/g, '.')}</td>${r.p.map(v => `<td${v === mx ? ' style="background:color-mix(in srgb,var(--warn) 75%,transparent);color:#111;font-weight:700"' : v >= 20 ? ' style="background:color-mix(in srgb,var(--warn) 25%,transparent)"' : ''}>${v.toFixed(1)}%</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+      <div class="small" style="margin:4px">표 읽는 법: 줄 = 회의 날짜, 칸 = 그 회의 뒤 기준금리(범위의 위쪽 값)가 그 숫자일 확률. <b>진한 노랑 = 가장 가능성 높은 칸</b>, 연한 노랑 = 20% 이상. ${F.date.slice(2).replace(/-/g, '.')} 선물 가격 기준.</div>`;
+  }
+  fEl.innerHTML = `<h3><span>🏦 FOMC — 다음 기준금리 확률 · 나라별 기준금리</span></h3>${tbl || '<div class="small" style="margin:4px">확률 자료를 아직 받지 못했어요.</div>'}
+    <div style="margin:10px 4px 0"><b>나라별 기준금리</b> <span class="small">${W.map(([k, nm]) => `${nm} <b>${k === 'us' ? P.us.lower.toFixed(2) + '~' : ''}${P[k].latest.toFixed(2)}%</b>`).join(' · ')}</span></div>
+    <div id="ind-world" class="plot" style="height:250px"></div>
+    <p class="note" style="margin:4px">확률 = 30일 연방기금 선물(CBOT) 가격으로 CME FedWatch와 같은 방식으로 이 대시보드가 계산(CME 화면 숫자와 조금 다를 수 있어요) · 기준금리: 미국 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>(범위 위쪽) · 한국 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 유럽 = FRED <a href="https://fred.stlouisfed.org/series/ECBDFR" target="_blank" rel="noopener">ECBDFR</a>(유럽중앙은행 예금금리) · 일본 = <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS 정책금리 통계</a>(며칠 늦게 나와요). 그래프는 2022년부터 고정. 화면 구성: user: 사용자 제공 그림 '12월 FOMC'(26.12.05)를 참고해 우리 자료로 다시 그림.</p>`;
+  if (!W.length) return;
+  const end = W.map(([k]) => P[k].hist[P[k].hist.length - 1][0]).sort().pop();
+  Plotly.react('ind-world', W.map(([k, nm, c]) => { const h = P[k].hist.concat([[end, P[k].latest]]);
+    return {x: h.map(a => a[0]), y: h.map(a => a[1]), type: 'scatter', mode: 'lines', name: nm.slice(-2), line: {color: css(c), width: k === 'kr' ? 3 : 2}, hovertemplate: `${nm.slice(-2)} %{y:.2f}%<extra></extra>`}; }),
+    Object.assign(baseLayout(), {showlegend: true, legend: {orientation: 'h', x: 0, y: -0.12, yanchor: 'top', font: {size: 11}}, margin: {l: 34, r: 40, t: 8, b: 40},
+      xaxis: axis({type: 'date', range: ['2022-01-01', end], tickformat: '%Y', dtick: 'M12', hoverformat: '%Y-%m-%d'}),
+      yaxis: axis({ticksuffix: '%', nticks: 7, zeroline: true}),
+      annotations: W.map(([k, , c]) => ({xref: 'paper', x: 1, xanchor: 'left', yref: 'y', y: P[k].latest, text: `<b>${P[k].latest.toFixed(2)}</b>`, showarrow: false, font: {size: 11, color: css(c)}}))}), CFG);
+}
+
 // ⭐ 고객예탁금이 계속 느는지(사용자 요청 26.12.04): 최근 5거래일 중 4일 이상 전날보다 늘고 + 5거래일 전보다 3% 넘게 늘면 on
 // (2015년부터 전체 날의 약 10%에서 켜짐 — README). 지표 탭 예탁금 칸·맨 위 줄, 🚦 시장 탭 코스피 칸 위, 광기·외면 곡선 '지금 신호' 줄이 같이 씀
 const depUpOf = (x, y) => { const n = y.length - 1; if (n < 7) return null;
@@ -4295,6 +4362,7 @@ function renderInd() {
   const box = document.getElementById('ind');
   if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
   const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {}, du = depUp();
+  try { renderIndTop(); } catch (e) { console.error('renderIndTop', e); }  // 맨 위 두 칸이 실패해도 아래 칸은 그림
   const md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
   // 자료 꼴 맞추기: 빈 값(null)은 빼고 {x, y}로. 자료가 없거나 꼴이 다르면 null → '아직 자료가 없어요'
   const S = (x, y) => { const o = {x: [], y: []}; (x && y ? x : []).forEach((d, i) => { if (y[i] != null) { o.x.push(d); o.y.push(y[i]); } }); return o.x.length ? o : null; };
