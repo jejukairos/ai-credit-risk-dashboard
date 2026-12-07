@@ -46,3 +46,7 @@ date,ticker,bp,source_url,note
 2026-11-25,CRWV,1314,https://www.newspim.com/news/view/20261125001299,"뉴스핌(26.11.25) — 로이터(25일 현지시간)가 S&P글로벌마켓인텔리전스 자료 인용, 5년물 사상 최고(한 달 전 1,167bp). 한국경제(26.11.25)도 같은 숫자. 기준 시각 미표기 - 기사 날짜로 기록"
 2026-11-25,ORCL,356,https://www.newspim.com/news/view/20261125001299,"뉴스핌(26.11.25) — 로이터(25일 현지시간)가 S&P글로벌마켓인텔리전스 자료 인용, 5년물 사상 최고. 한국경제(26.11.25)도 같은 숫자. 기준 시각 미표기 - 기사 날짜로 기록"
 2026-11-25,9984.T,501,https://www.newspim.com/news/view/20261125001299,"뉴스핌(26.11.25) — 5년물 '이날' 501bp, 2022년 10월 이후 최고. 한국경제(26.11.25)도 같은 숫자. 데이터 제공처 미표기"
+2026-11-26,9984.T,516,https://www.newsbytesapp.com/news/business/softbank-s-credit-risk-jumps-above-500-basis-points/story,"Bloomberg 집계 5년물, 도쿄 오전 6:30 기준(장중) 2022년 10월 이후 최고. The Edge(26.11.27)도 같은 숫자. 원문 확인 못함 - 검색 요약 2곳 일치"
+2026-11-26,9984.T,534.6,https://www.rootdata.com/news/845994,"로이터 인용 5년물, 20bp 넘게 올라 4년 만의 최고(부도확률 34.8%). 데이터 제공처·시각 미표기, 같은 날 Bloomberg 516bp와 차이. 원문 확인 못함 - 검색 요약 2곳 일치(alpha-maven)"
+2026-11-30,ORCL,371,https://coinalertnews.com/news/2026/12/01/oracle-debt-insurance-costs-record,"5년물 당시 사상 최고. roic.ai(12/04, Markit 기사)도 '11/30 371bp'로 적음. 데이터 제공처 미표기. 원문 확인 못함 - 검색 요약 2곳 일치"
+2026-12-04,ORCL,384.87,https://www.thestar.com.my/tech/tech-news/2026/12/05/oracle039s-five-year-cds-widens-to-new-peak-bond-yield-hits-record-high,"로이터(The Star 게재) Markit 데이터 5년물, 21.27bp 올라 사상 최고. 2031년물 금리도 8.47% 최고. roic.ai(12/04)도 같은 숫자. 원문 확인 못함 - 검색 요약 2곳 일치"
