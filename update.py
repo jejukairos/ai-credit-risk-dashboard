@@ -848,6 +848,13 @@ def build_us_today():
             base = float(before.iloc[-1]) if len(before) else float(c.iloc[0])
             etf[t] = {"last": float(c.iloc[-1]), "ytd": round((c.iloc[-1] / base - 1) * 100, 1), "new": not len(before),
                       "high": float(hi.max()), "high_date": hi.idxmax(), "dd": round((c.iloc[-1] / hi.max() - 1) * 100, 1)}
+        sp = os.path.join(DATA, "sox.csv")
+        if os.path.exists(sp):  # 필라델피아 반도체지수(^SOX): SOXX ETF 대신 막대에 씀(사용자 요청 26.12.10). 종가만 있어 고점 = 2020년 이후 최고 종가
+            c = pd.read_csv(sp, dtype={"date": str}).set_index("date").sort_index()["sox"].dropna()
+            c = c[c.index >= "2020-01-01"]
+            base = float(c[c.index < yr].iloc[-1])
+            etf["SOX"] = {"last": float(c.iloc[-1]), "ytd": round((c.iloc[-1] / base - 1) * 100, 1), "new": False,
+                          "high": float(c.max()), "high_date": c.idxmax(), "dd": round((c.iloc[-1] / c.max() - 1) * 100, 1)}
         out["etf"] = etf
     return out or None
 
@@ -1740,6 +1747,14 @@ def build_ind():
         s = _csv_series(f, c)
         if s is not None:
             out[c] = {"x": list(s.index), "y": [round(float(v), 3) for v in s]}
+    uy = os.path.join(DATA, "us_yields.csv")
+    if os.path.exists(uy):  # FRED(DGS10·DGS2)는 하루 늦게 나옴 → 그 원본인 미 재무부 일별 금리로 최근 날짜를 먼저 채움(사용자 요청 26.12.10)
+        y = pd.read_csv(uy, dtype={"date": str}).set_index("date").sort_index()
+        for c, col in (("us10y", "y10"), ("us2y", "y2")):
+            if c in out:
+                for d, v in y[col].dropna()[lambda s: s.index > out[c]["x"][-1]].items():
+                    out[c]["x"].append(d)
+                    out[c]["y"].append(round(float(v), 3))
     fed, tga, rrp = _csv_series("walcl.csv", "fed"), _csv_series("tga.csv", "tga"), _csv_series("rrp.csv", "rrp")
     for k, s in (("fed", fed), ("rrp", rrp)):
         if s is not None:
@@ -1788,6 +1803,38 @@ def fetch_boj():
 
 
 REAL10Y = {"nominal": "DGS10", "real": "DFII10", "bei": "T10YIE"}  # 미국 10년 명목·실질(TIPS)·기대 인플레이션(FRED가 10년물 − 실질로 발표). 실질은 2003-01-02부터
+
+
+def _fomc_range(text):
+    # 연준 발표문에서 목표 범위(아래, 위 %) 읽기: "... to 4 to 4-1/4 percent"(바꿈) · "... at 3-3/4 to 4 percent"(그대로)
+    m = re.search(r"target range for the federal funds rate (?:by [^.]{0,60}? )?(?:to|at) (\d+(?:-\d/\d)?) to (\d+(?:-\d/\d)?) percent", text)
+    if not m:
+        return None
+    f = lambda s: float(s.split("-")[0]) + (eval(s.split("-")[1]) if "-" in s else 0)  # '4-1/4' → 4.25 (정규식이 숫자·/만 통과시킴)
+    return f(m.group(1)), f(m.group(2))
+
+
+assert _fomc_range("decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent, in") == (4.0, 4.25)
+assert _fomc_range("decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent.") == (3.75, 4.0)
+
+
+def fetch_fomc():
+    # FRED 목표 범위(DFEDTARU·L)는 FOMC 결정 다음 날(적용일)이 지나야 새 값이 나옴 → 그 사이(하루쯤)만 연준 발표문으로 먼저 채움(사용자 요청 26.12.10).
+    # 적용일 = 회의 다음 날. FRED가 따라오면 fetch_rates가 같은 값으로 덮어씀
+    past = [d for d in config.FOMC_DATES if d < datetime.now(KST).strftime("%Y-%m-%d")]
+    up = _csv_series("rate_fedupper.csv", "fedupper")
+    if not past or up is None:
+        return
+    eff = (pd.Timestamp(past[-1]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    if up.index[-1] >= eff:
+        return
+    r = get(f"https://www.federalreserve.gov/newsevents/pressreleases/monetary{past[-1].replace('-', '')}a.htm", timeout=30)
+    rng = _fomc_range(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text)))
+    if not rng:
+        raise RuntimeError(f"연준 발표문({past[-1]})에서 목표 범위를 읽지 못했어요")
+    for name, v in (("fedlower", rng[0]), ("fedupper", rng[1])):
+        with open(os.path.join(DATA, f"rate_{name}.csv"), "a", encoding="utf-8", newline="") as fh:
+            fh.write(f"{eff},{v}\n")
 
 
 def fetch_rates():
@@ -2709,7 +2756,7 @@ def build_wti():
 def build_usmkt():
     # 2020년~ 차트(화면 기간 버튼으로 자름) + 지금 값, 전일·1주 전·1달 전 대비 변화(금리는 %p 차이, 나머지는 %), 환율은 최고점 대비 하락률
     out = {}
-    for fname, col in [("sp500.csv", "sp500"), ("dow.csv", "dow"), ("us10y.csv", "us10y"), ("dxy.csv", "dxy"), ("usdkrw.csv", "usdkrw"), ("us_etfs.csv", "QQQ"), ("us_etfs.csv", "SOXX"),
+    for fname, col in [("sp500.csv", "sp500"), ("dow.csv", "dow"), ("us10y.csv", "us10y"), ("dxy.csv", "dxy"), ("usdkrw.csv", "usdkrw"),
                       ("kospi_long.csv", "kospi"), ("kosdaq_long.csv", "kosdaq"), ("nasdaq.csv", "nasdaq"), ("sox.csv", "sox"), ("rut.csv", "rut"),
                       ("gold.csv", "gold"), ("btc.csv", "btc")]:  # 코스피·코스닥 = 네이버 금융 일별 종가(1990·1996년~)
         path = os.path.join(DATA, fname)
@@ -2908,7 +2955,9 @@ def build_fedwatch():
     dates = sorted(by)
 
     def at(t):
-        return _fw_chain(by[t], t, float(effr[effr.index <= t].iloc[-1]), float(up[up.index <= t].iloc[-1]))
+        # 회의 날 선물 종가는 결정이 나온 뒤 값 → 출발 금리는 다음 날(적용일) 목표 범위. 실효금리(EFFR)는 하루 늦게 나오니 목표가 바뀐 만큼 같이 움직였다고 봄
+        u0, u1 = float(up[up.index <= t].iloc[-1]), float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1])
+        return _fw_chain(by[t], t, float(effr[effr.index <= t].iloc[-1]) + u1 - u0, u1)
 
     def mean(dist):
         return round(sum(l * q for l, q in dist.items()), 3)
@@ -2932,7 +2981,7 @@ def build_fedwatch():
         if len(g):
             lines.append({"month": ym, "x": list(g["date"]), "y": [round(100 - p, 3) for p in g["price"]]})
     e = effr[effr.index >= dates[0]]
-    return {"date": t, "upper": round(float(up[up.index <= t].iloc[-1]), 2), "effr": round(float(effr[effr.index <= t].iloc[-1]), 2),
+    return {"date": t, "upper": round(float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1]), 2), "effr": round(float(effr[effr.index <= t].iloc[-1]), 2),
             "levels": levels, "table": [{"date": d, "p": [round(dist.get(l, 0) * 100, 1) for l in levels], "exp": mean(dist)} for d, dist in now],
             "paths": paths, "lines": lines, "effr_hist": {"x": list(e.index), "y": [round(float(v), 2) for v in e.values]}}
 
@@ -3368,7 +3417,7 @@ def main():
              ("미수금·반대매매(금융투자협회)", fetch_kofia), ("ADR 등락비율(adrinfo)", fetch_adr), ("공포·탐욕 지수(CNN)", fetch_fear_greed),
              ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2·TGA·연준 자산·역레포(FRED)", fetch_liquidity), ("한국 국고채 3년·10년(네이버 증권)", fetch_kr_bond), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
              ("투자자 심리 설문(AAII)", fetch_aaii), ("풋/콜 비율(CBOE)", fetch_putcall), ("신용잔고(FINRA)", fetch_margin),
-             ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("금리(FRED)", fetch_rates), ("일본 기준금리(BIS)", fetch_boj),
+             ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("금리(FRED)", fetch_rates), ("미국 기준금리 발표(연준)", fetch_fomc), ("일본 기준금리(BIS)", fetch_boj),
              ("화면 데이터 만들기", build)]
     morning = os.environ.get("US_CLOSE") == "1"  # 아침(미국 마감 뒤) 갱신: 밤사이 안 바뀌는 한국 이익 전망(약 9분)은 16시·20시에만 → 7:30 전에 끝나게(26.11.24 사용자 요청)
     for name, fn in steps:

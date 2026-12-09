@@ -3262,12 +3262,12 @@ function renderUsToday() {
   // 2) 고점 대비 하락률 (ETF)
   const E = T.etf;
   if (E) {
-    const AI = [['DRAM', '메모리'], ['SOXX', '반도체'], ['AIPO', '전력'], ['LYTE', '광통신'], ['NCLD', '데이터센터']];
-    const IDX = [['DIA', '다우30'], ['SPY', 'S&P500'], ['QQQ', '나스닥100'], ['MAGS', '빅7'], ['SOXX', '반도체']];
+    const AI = [['DRAM', '메모리'], ['SOX', '필라델피아<br>반도체'], ['AIPO', '전력'], ['LYTE', '광통신'], ['NCLD', '데이터센터']];
+    const IDX = [['DIA', '다우30'], ['SPY', 'S&P500'], ['QQQ', '나스닥100'], ['MAGS', '빅7'], ['SOX', '필라델피아<br>반도체']];
     const bars = (L, key, ax, color) => ({type: 'bar', x: L.map(([t, nm]) => `${nm}<br>${t}${E[t].new ? '*' : ''}`), y: L.map(([t]) => E[t][key]), yaxis: ax,
       marker: {color: L.map(([t]) => css(color || (E[t][key] >= 0 ? '--good' : '--bad')))}, text: L.map(([t]) => (E[t][key] > 0 ? '+' : '') + E[t][key].toFixed(1) + '%'),
       textposition: 'outside', cliponaxis: false, constraintext: 'none', textfont: {size: 11, color: css('--ink')},
-      customdata: L.map(([t]) => `고점 $${fmtNum(E[t].high, 2)} (${E[t].high_date.slice(2).replace(/-/g, '.')}) → 지금 $${fmtNum(E[t].last, 2)}`), hovertemplate: '%{customdata}<extra></extra>'});
+      customdata: L.map(([t]) => `고점 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].high, 2)} (${E[t].high_date.slice(2).replace(/-/g, '.')}) → 지금 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].last, 2)}`), hovertemplate: '%{customdata}<extra></extra>'});
     const rng = v => { const lo = Math.min(0, ...v), hi = Math.max(0, ...v), p = (hi - lo) * 0.28 || 5; return [lo < 0 ? lo - p : 0, hi > 0 ? hi + p : p * 0.3]; };
     const zl = {zeroline: true, zerolinecolor: css('--ink2'), ticksuffix: '%'};
     const BL = () => Object.assign(baseLayout(), {hovermode: 'closest', margin: {l: 40, r: 6, t: 8, b: 40}, bargap: 0.35});
@@ -3280,7 +3280,7 @@ function renderUsToday() {
     two('etfai', AI);
     two('etfidx', IDX);
     document.getElementById('etfdate').textContent = `${md(E.date)} 미국 마감 · 매일 갱신`;
-    document.getElementById('etfnote').innerHTML = `자료: Yahoo Finance 일별 종가·장중 최고가(${E.date} 기준, 배당 빼고 가격만), 매일 자동 갱신. 올해 수익률 = 종가 ÷ 작년 마지막 종가 − 1(* 올해 상장 = 상장 첫날 종가부터). 고점 = 2020년(또는 상장) 이후 장중 최고가. 막대를 누르면 고점 날짜·가격이 보여요. 묶음 이름(메모리·전력·광통신·데이터센터·빅7)은 사용자 제공 그림 기준이에요.`;
+    document.getElementById('etfnote').innerHTML = `자료: Yahoo Finance 일별 종가·장중 최고가(${E.date} 기준, 배당 빼고 가격만), 매일 자동 갱신. 올해 수익률 = 종가 ÷ 작년 마지막 종가 − 1(* 올해 상장 = 상장 첫날 종가부터). 고점 = 2020년(또는 상장) 이후 장중 최고가. 반도체만 ETF(SOXX)가 아니라 필라델피아 반도체지수(^SOX, 사용자 요청 26.12.10)이고, 지수는 종가만 있어 고점 = 2020년 이후 최고 종가예요. 막대를 누르면 고점 날짜·가격이 보여요. 묶음 이름(메모리·전력·광통신·데이터센터·빅7)은 사용자 제공 그림 기준이에요.`;
   }
 
   // 4) 원유·금·비트코인
@@ -4280,7 +4280,7 @@ const trendOf = (y, w = 200, hw = 250) => { const n = y.length, ma = Array(n).fi
 const trendLight = (dd, disp) => disp >= 0 && dd > -10 ? '🟢' : disp < 0 && dd <= -10 ? '🔴' : '🟡';
 console.assert(trendOf([1, 2, 3, 4, 2], 2, 3).ma[4] === 3 && trendOf([1, 2, 3, 4, 2], 2, 3).dd[4] === -50 && trendOf([5, 1, 1, 1, 2], 2, 3).dd[4] === 0
   && trendLight(-3, 1) === '🟢' && trendLight(-14, -4) === '🔴' && trendLight(-7, -1) === '🟡' && trendLight(-12, 2) === '🟡', 'trendOf');
-const TREND = [['qqq', '나스닥100', 'QQQ'], ['sp500', 'S&amp;P500', '지수'], ['sox', '필라델피아 반도체', '지수'], ['dow', '다우', '지수']];
+const TREND = [['nasdaq', '나스닥 종합', '지수'], ['sp500', 'S&amp;P500', '지수'], ['sox', '필라델피아 반도체', '지수'], ['dow', '다우', '지수']];
 const WORLD = [['us', '🇺🇸 미국', '--ink'], ['kr', '🇰🇷 한국', '--cds'], ['eu', '🇪🇺 유럽', '--g1'], ['jp', '🇯🇵 일본', '--g7']];
 function renderIndTop() {
   const U = DATA.usmkt || {}, md = s => s.slice(5).replace('-', '/'), pc = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
@@ -4297,7 +4297,7 @@ function renderIndTop() {
         <div class="ip" id="tr-${o.k}" style="height:130px"></div>
         <div class="small" style="color:var(--muted)">${o.sub} ${fmtNum(o.s.y[o.n], 2)} · 200일선 ${fmtNum(o.t.ma[o.n], 2)}</div></div>`).join('')}</div>
       <div class="small" style="margin:4px">신호등(이 대시보드 규칙): 🟢 200일선 위 + 고점 대비 −10% 안쪽 · 🔴 200일선 아래 + 10% 넘게 하락 · 🟡 그 사이. 화살표(🟡→🔴)는 전 거래일에서 바뀐 날에만 나와요. 매일 자동.</div>
-      <p class="note" style="margin:4px">자료: Yahoo Finance(QQQ ETF, S&amp;P500 · 필라델피아 반도체(^SOX, 26.12.10 사용자 요청으로 SOXX ETF 대신) · 다우 지수) 종가로 이 대시보드가 계산 — 최고점은 최근 250거래일 종가 기준이라 장중 고점을 쓰는 그림과 0.5%p쯤 다를 수 있어요. 그래프 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림 '시장지수 상승 추세 판단'(26.12.05)을 참고해 우리 자료로 다시 그림.</p>`;
+      <p class="note" style="margin:4px">자료: Yahoo Finance(나스닥 종합 ^IXIC · S&amp;P500 · 필라델피아 반도체 ^SOX · 다우 지수 — 26.12.10 사용자 요청으로 QQQ · SOXX ETF 대신 지수) 종가로 이 대시보드가 계산 — 최고점은 최근 250거래일 종가 기준이라 장중 고점을 쓰는 그림과 0.5%p쯤 다를 수 있어요. 그래프 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림 '시장지수 상승 추세 판단'(26.12.05)을 참고해 우리 자료로 다시 그림.</p>`;
     T.forEach(o => { const s = o.s, n = o.n, xs = xStartFor(s.x[n], s.x[0]), i0 = Math.max(0, s.x.findIndex(x => x >= xs) - 1), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
       const xv = s.x.slice(i0), yv = s.y.slice(i0), mv = o.t.ma.slice(i0), rv = yv.map((v, i) => o.t.dd[i0 + i] <= -10 ? v : null);
       Plotly.react('tr-' + o.k, [{x: xv, y: yv, type: 'scatter', mode: 'lines', name: '주가', line: {color: css('--ink2'), width: 1.6}, hovertemplate: '주가 %{y:,.2f}<extra></extra>'},
@@ -4322,7 +4322,7 @@ function renderIndTop() {
   fEl.innerHTML = `<h3><span>🏦 FOMC — 다음 기준금리 확률 · 나라별 기준금리</span></h3>${tbl || '<div class="small" style="margin:4px">확률 자료를 아직 받지 못했어요.</div>'}
     <div style="margin:10px 4px 0"><b>나라별 기준금리</b> <span class="small">${W.map(([k, nm]) => `${nm} <b>${k === 'us' ? P.us.lower.toFixed(2) + '~' : ''}${P[k].latest.toFixed(2)}%</b>`).join(' · ')}</span></div>
     <div id="ind-world" class="plot" style="height:250px"></div>
-    <p class="note" style="margin:4px">확률 = 30일 연방기금 선물(CBOT) 가격으로 CME FedWatch와 같은 방식으로 이 대시보드가 계산(CME 화면 숫자와 조금 다를 수 있어요) · 기준금리: 미국 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>(범위 위쪽) · 한국 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 유럽 = FRED <a href="https://fred.stlouisfed.org/series/ECBDFR" target="_blank" rel="noopener">ECBDFR</a>(유럽중앙은행 예금금리) · 일본 = <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS 정책금리 통계</a>(며칠 늦게 나와요). 그래프는 2022년부터 고정. 화면 구성: user: 사용자 제공 그림 '12월 FOMC'(26.12.05)를 참고해 우리 자료로 다시 그림.</p>`;
+    <p class="note" style="margin:4px">확률 = 30일 연방기금 선물(CBOT) 가격으로 CME FedWatch와 같은 방식으로 이 대시보드가 계산(CME 화면 숫자와 조금 다를 수 있어요) · 기준금리: 미국 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>(범위 위쪽 — FOMC 다음 날 아침엔 FRED가 아직 안 바뀌어서 <a href="https://www.federalreserve.gov/newsevents/pressreleases.htm" target="_blank" rel="noopener">연준 발표문</a>으로 먼저 바꿔요) · 한국 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 유럽 = FRED <a href="https://fred.stlouisfed.org/series/ECBDFR" target="_blank" rel="noopener">ECBDFR</a>(유럽중앙은행 예금금리) · 일본 = <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS 정책금리 통계</a>(며칠 늦게 나와요). 그래프는 2022년부터 고정. 화면 구성: user: 사용자 제공 그림 '12월 FOMC'(26.12.05)를 참고해 우리 자료로 다시 그림.</p>`;
   if (!W.length) return;
   const end = W.map(([k]) => P[k].hist[P[k].hist.length - 1][0]).sort().pop();
   Plotly.react('ind-world', W.map(([k, nm, c]) => { const h = P[k].hist.concat([[end, P[k].latest]]);
