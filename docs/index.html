@@ -257,7 +257,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <h2 id="sec-sp500">📈 미국 지수 — S&amp;P500 · 나스닥 종합 · 반도체 · 다우 · 러셀2000</h2>
   <div class="card">
     <div class="glossary" style="margin:0 0 10px">
-      <div><b>S&amp;P500</b>은 미국 대표 회사 500곳, <b>나스닥 종합</b>은 나스닥 시장에 있는 모든 회사(3,000곳 넘음), <b>반도체 SOX</b>는 미국 반도체 회사들, <b>다우</b>는 30곳, <b>러셀2000</b>은 미국 작은 회사 2,000곳의 주가를 모은 지수예요. 모두 같은 단위(pt, 포인트)예요.</div>
+      <div><b>S&amp;P500</b>은 미국 대표 회사 500곳, <b>나스닥 종합</b>은 나스닥 시장에 있는 모든 회사(3,000곳 넘음), <b>필라델피아 반도체지수</b>는 미국 반도체 회사들, <b>다우</b>는 30곳, <b>러셀2000</b>은 미국 작은 회사 2,000곳의 주가를 모은 지수예요. 모두 같은 단위(pt, 포인트)예요.</div>
       <div>차트의 <b>연한 회색 선</b> = 200일선(최근 200거래일 평균 가격)이에요. 가격이 이 선 위면 긴 흐름이 오르는 중이에요. <b style="color:var(--bad)">빨간 구간</b> = 가장 비쌌던 날보다 10% 넘게 빠진 때예요.</div>
     </div>
     <div id="mkt-etf"></div>
@@ -3436,7 +3436,7 @@ function renderUsmkt() {
   [['us10y', '미국채 10년물', '%', 2], ['dxy', '달러인덱스', 'pt', 2]].forEach(a => mktBlock('mkt-' + a[0], [a]));
   renderLiqWatch();
   // 나스닥·반도체도 S&P500처럼 지수(pt)로(사용자 요청 26.11.24, 전엔 ETF QQQ·SOXX 달러)
-  mktBlock('mkt-etf', [['sp500', 'S&amp;P500', 'pt', 2], ['nasdaq', '나스닥 종합', 'pt', 2], ['sox', '반도체 SOX', 'pt', 2], ['dow', '다우', 'pt', 2], ['rut', '러셀2000', 'pt', 2]]);
+  mktBlock('mkt-etf', [['sp500', 'S&amp;P500', 'pt', 2], ['nasdaq', '나스닥 종합', 'pt', 2], ['sox', '필라델피아 반도체지수', 'pt', 2], ['dow', '다우', 'pt', 2], ['rut', '러셀2000', 'pt', 2]]);
   mktBlock('mkt-gb', [['gold', '금 (1온스)', '달러', 2], ['btc', '비트코인 (1개)', '달러', 2]]);  // 사용자 요청 26.12.03: 원유처럼 금·비트코인도 차트로
   mktBlock('fx', [['usdkrw', '원/달러 환율', '원', 2]]);
   mktBlock('mkt-kr', [['kospi', '코스피', 'pt', 2], ['kosdaq', '코스닥', 'pt', 2]]);
@@ -4280,7 +4280,7 @@ const trendOf = (y, w = 200, hw = 250) => { const n = y.length, ma = Array(n).fi
 const trendLight = (dd, disp) => disp >= 0 && dd > -10 ? '🟢' : disp < 0 && dd <= -10 ? '🔴' : '🟡';
 console.assert(trendOf([1, 2, 3, 4, 2], 2, 3).ma[4] === 3 && trendOf([1, 2, 3, 4, 2], 2, 3).dd[4] === -50 && trendOf([5, 1, 1, 1, 2], 2, 3).dd[4] === 0
   && trendLight(-3, 1) === '🟢' && trendLight(-14, -4) === '🔴' && trendLight(-7, -1) === '🟡' && trendLight(-12, 2) === '🟡', 'trendOf');
-const TREND = [['qqq', '나스닥100', 'QQQ'], ['sp500', 'S&amp;P500', '지수'], ['soxx', '반도체', 'SOXX'], ['dow', '다우', '지수']];
+const TREND = [['qqq', '나스닥100', 'QQQ'], ['sp500', 'S&amp;P500', '지수'], ['sox', '필라델피아 반도체', '지수'], ['dow', '다우', '지수']];
 const WORLD = [['us', '🇺🇸 미국', '--ink'], ['kr', '🇰🇷 한국', '--cds'], ['eu', '🇪🇺 유럽', '--g1'], ['jp', '🇯🇵 일본', '--g7']];
 function renderIndTop() {
   const U = DATA.usmkt || {}, md = s => s.slice(5).replace('-', '/'), pc = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
@@ -4297,7 +4297,7 @@ function renderIndTop() {
         <div class="ip" id="tr-${o.k}" style="height:130px"></div>
         <div class="small" style="color:var(--muted)">${o.sub} ${fmtNum(o.s.y[o.n], 2)} · 200일선 ${fmtNum(o.t.ma[o.n], 2)}</div></div>`).join('')}</div>
       <div class="small" style="margin:4px">신호등(이 대시보드 규칙): 🟢 200일선 위 + 고점 대비 −10% 안쪽 · 🔴 200일선 아래 + 10% 넘게 하락 · 🟡 그 사이. 화살표(🟡→🔴)는 전 거래일에서 바뀐 날에만 나와요. 매일 자동.</div>
-      <p class="note" style="margin:4px">자료: Yahoo Finance(QQQ · SOXX ETF, S&amp;P500 · 다우 지수) 종가로 이 대시보드가 계산 — 최고점은 최근 250거래일 종가 기준이라 장중 고점을 쓰는 그림과 0.5%p쯤 다를 수 있어요. 그래프 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림 '시장지수 상승 추세 판단'(26.12.05)을 참고해 우리 자료로 다시 그림.</p>`;
+      <p class="note" style="margin:4px">자료: Yahoo Finance(QQQ ETF, S&amp;P500 · 필라델피아 반도체(^SOX, 26.12.10 사용자 요청으로 SOXX ETF 대신) · 다우 지수) 종가로 이 대시보드가 계산 — 최고점은 최근 250거래일 종가 기준이라 장중 고점을 쓰는 그림과 0.5%p쯤 다를 수 있어요. 그래프 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림 '시장지수 상승 추세 판단'(26.12.05)을 참고해 우리 자료로 다시 그림.</p>`;
     T.forEach(o => { const s = o.s, n = o.n, xs = xStartFor(s.x[n], s.x[0]), i0 = Math.max(0, s.x.findIndex(x => x >= xs) - 1), mo = (new Date(s.x[n]) - new Date(xs)) / 2.63e9;
       const xv = s.x.slice(i0), yv = s.y.slice(i0), mv = o.t.ma.slice(i0), rv = yv.map((v, i) => o.t.dd[i0 + i] <= -10 ? v : null);
       Plotly.react('tr-' + o.k, [{x: xv, y: yv, type: 'scatter', mode: 'lines', name: '주가', line: {color: css('--ink2'), width: 1.6}, hovertemplate: '주가 %{y:,.2f}<extra></extra>'},
@@ -4455,7 +4455,7 @@ function renderInd() {
     ['📈 주가 지수', [
       ['sp500', 'S&amp;P500', '미국 큰 회사 500곳', O(U.sp500), 'lo', idx],
       ['nasdaq', '나스닥 종합', '나스닥 시장 전체 회사', O(U.nasdaq), 'lo', idx],
-      ['sox', '반도체 SOX', '미국 반도체 회사 30곳', O(U.sox), 'lo', idx],
+      ['sox', '필라델피아 반도체지수', '미국 반도체 회사 30곳', O(U.sox), 'lo', idx],
       ['dow', '다우', '미국 대표 회사 30곳', O(U.dow), 'lo', idx],
       ['rut', '러셀2000', '미국 작은 회사 2,000곳', O(U.rut), 'lo', idx],
       ['kospi', '코스피', '한국 큰 시장', O(U.kospi), 'lo', idx],
@@ -4525,7 +4525,7 @@ function renderMonitor() {
   // 변화 칸: 위 = 전일(바로 전 기록) 대비, 아래 작게 = 1주(사용자 26.11.24: 1주만 있으니 큰 반등 날에도 빨강이라 갱신 안 된 줄 알았음)
   const c2 = (d, w) => `${d}<br><span class="small">1주 ${w}</span>`;
   const px = (k, nm, go, status = st()) => safe(() => { const v = U[k]; return row(nm, fmtNum(v.last, 2), v.last_date, c2(fmtPct(v.d1), fmtPct(v.w1)), status, go); });
-  const us = [grp('주식'), px('sp500', 'S&amp;P500', 'sec-sp500'), px('nasdaq', '나스닥 종합', 'sec-sp500'), px('sox', '반도체 SOX', 'sec-sp500'),
+  const us = [grp('주식'), px('sp500', 'S&amp;P500', 'sec-sp500'), px('nasdaq', '나스닥 종합', 'sec-sp500'), px('sox', '필라델피아<br>반도체지수', 'sec-sp500'),
     grp('심리 · 변동성'),
     safe(() => { const n = D.fg.now, kr = {'extreme fear': '극단적 공포', fear: '공포', neutral: '중립', greed: '탐욕', 'extreme greed': '극단적 탐욕'};
       return row('공포·탐욕', Math.round(n.score), n.timestamp.slice(0, 10), c2(dp(n.score - n.previous_close, 0, ''), dp(n.score - n.previous_1_week, 0, '')), st(kr[n.rating], /extreme/.test(n.rating) ? 'hot' : n.rating === 'neutral' ? '' : 'warm'), 'sec-fg'); }),
