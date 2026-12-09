@@ -608,10 +608,10 @@ def fetch_wti():
 
 
 def fetch_usmkt():
-    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥100(^NDX)·필라델피아 반도체 지수(^SOX)·러셀2000(^RUT)·금 선물(GC=F)·비트코인(BTC-USD). S&P500은 fetch_prices가 sp500.csv로 받음
+    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥 종합(^IXIC, 26.12.10 사용자 요청으로 나스닥100 ^NDX 대신)·필라델피아 반도체 지수(^SOX)·러셀2000(^RUT)·금 선물(GC=F)·비트코인(BTC-USD). S&P500은 fetch_prices가 sp500.csv로 받음
     import yfinance as yf
     for sym, name, start in [("^TNX", "us10y", "1962-01-01"), ("DX-Y.NYB", "dxy", "2020-01-01"), ("KRW=X", "usdkrw", "2020-01-01"),
-                             ("^NDX", "ndx", "1985-01-01"), ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "2020-01-01"),
+                             ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "1985-01-01"),
                              ("^RUT", "rut", "1987-01-01"), ("GC=F", "gold", "2000-01-01"), ("BTC-USD", "btc", "2014-01-01")]:
         v = yf.download(sym, start=start, progress=False, auto_adjust=False)["Close"].squeeze().dropna()
         if v.empty:
@@ -2710,14 +2710,14 @@ def build_usmkt():
     # 2020년~ 차트(화면 기간 버튼으로 자름) + 지금 값, 전일·1주 전·1달 전 대비 변화(금리는 %p 차이, 나머지는 %), 환율은 최고점 대비 하락률
     out = {}
     for fname, col in [("sp500.csv", "sp500"), ("dow.csv", "dow"), ("us10y.csv", "us10y"), ("dxy.csv", "dxy"), ("usdkrw.csv", "usdkrw"), ("us_etfs.csv", "QQQ"), ("us_etfs.csv", "SOXX"),
-                      ("kospi_long.csv", "kospi"), ("kosdaq_long.csv", "kosdaq"), ("ndx.csv", "ndx"), ("sox.csv", "sox"), ("rut.csv", "rut"),
+                      ("kospi_long.csv", "kospi"), ("kosdaq_long.csv", "kosdaq"), ("nasdaq.csv", "nasdaq"), ("sox.csv", "sox"), ("rut.csv", "rut"),
                       ("gold.csv", "gold"), ("btc.csv", "btc")]:  # 코스피·코스닥 = 네이버 금융 일별 종가(1990·1996년~)
         path = os.path.join(DATA, fname)
         if not os.path.exists(path):
             continue
         s = pd.read_csv(path, dtype={"date": str}).sort_values("date").set_index("date")[col].dropna()
         hp = os.path.join(DATA, "sp500_1950.csv")
-        if col == "sp500" and os.path.exists(hp):  # 고점 대비 하락률 칸의 '자료 전체'용: 1985년~(나스닥100과 같은 출발, 26.11.24 사용자 요청)
+        if col == "sp500" and os.path.exists(hp):  # 고점 대비 하락률 칸의 '자료 전체'용: 1985년~(나스닥과 같은 출발, 26.11.24 사용자 요청)
             h = pd.read_csv(hp, dtype={"date": str}).set_index("date")["sp500"].dropna()
             s = pd.concat([h[(h.index >= "1985-01-01") & (h.index < s.index[0])], s])
         di, end = pd.to_datetime(s.index), pd.to_datetime(s.index[-1])
@@ -2730,7 +2730,7 @@ def build_usmkt():
             return round(last - float(b.iloc[-1]), 3) if col == "us10y" else round((last / float(b.iloc[-1]) - 1) * 100, 2)
         o = {"x": list(s.index), "y": [round(float(a), 2) for a in s.values],"last": round(last, 3), "last_date": s.index[-1],
              "d1": chg(pd.to_datetime(s.index[-2])), "w1": chg(end - pd.DateOffset(weeks=1)), "m1": chg(end - pd.DateOffset(months=1))}
-        if col in ("sp500", "dow", "QQQ", "SOXX", "ndx", "sox", "rut", "kospi", "kosdaq"):  # 토스증권과 같게: 5일 = 5거래일 전 종가, 1·3개월 = 오늘(한국 날짜)에서 30·90일 전 그날(쉬는 날이면 그 전 거래일) 종가
+        if col in ("sp500", "dow", "QQQ", "SOXX", "nasdaq", "sox", "rut", "kospi", "kosdaq"):  # 토스증권과 같게: 5일 = 5거래일 전 종가, 1·3개월 = 오늘(한국 날짜)에서 30·90일 전 그날(쉬는 날이면 그 전 거래일) 종가
             today = pd.Timestamp(datetime.now(KST).date())
             o.update(d5=chg(pd.to_datetime(s.index[-6])), m1=chg(today - pd.Timedelta(days=30)), m3=chg(today - pd.Timedelta(days=90)))
         if col == "usdkrw":
