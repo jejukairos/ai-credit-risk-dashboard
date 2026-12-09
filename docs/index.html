@@ -1037,11 +1037,12 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div><b>1년 중 어디쯤?</b> 최근 1년 동안의 값을 낮은 것부터 줄 세웠을 때 지금 값의 자리예요. 맨 아래 10% = 아주 낮은 편 · 아래쪽 1/3 = 낮은 편 · 가운데 = 중간쯤 · 위쪽 1/3 = 높은 편 · 맨 위 10% = 아주 높은 편.</div>
     <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 주가 지수·순유동성은 낮을수록 위험 신호). 기준금리·금·비트코인처럼 어느 쪽이 위험한지 정하기 어려운 칸은 빨간 표시를 안 해요.</div>
     <div><b>⭐ 고객예탁금 — 계속 느는 중</b> 주식 사려고 증권사에 넣어 둔 대기 현금이 <b>최근 5거래일 중 4일 이상 늘고, 5거래일 전보다 3% 넘게</b> 늘면 노란 테두리와 ⭐로 강조해요. 주식을 살 돈이 계속 들어오고 있다는 뜻이에요. 🚦 시장 탭 코스피 칸 위에도 같은 표시가 나와요. <span class="small">(사용자 요청 26.12.04 · 금융투자협회, 하루 늦게 나와요)</span></div>
-    <div><b>맨 위 두 칸</b> ① <b>시장지수 상승 추세 판단</b>: 미국 지수 4개가 200일선 위인지 아래인지 신호등으로 ② <b>FOMC</b>: 다음 미국 기준금리 확률 표와 미국·한국·유럽·일본 기준금리 그래프.</div>
+    <div><b>맨 위 두 칸</b> ① <b>시장지수 상승 추세 판단</b>: 미국 지수 4개가 200일선 위인지 아래인지 신호등으로 ② <b>FOMC</b>: 다음 미국 기준금리 확률 표와 미국·한국·유럽·일본 기준금리 그래프. ③ <b>🇰🇷 한눈에</b>: 코스피 · 신용 · 예탁금 · 신용÷예탁금을 한 줄로, 코스닥은 코스닥끼리.</div>
     <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요.</div>
   </div>
   <div class="card" id="ind-trend"></div>
   <div class="card" id="ind-fomc"></div>
+  <div class="card" id="ind-kr"></div>
   <div class="card" id="ind-top" style="font-size:13px"></div>
   <div id="ind"></div>
   <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · 한국 기준금리 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 미국 기준금리 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>·DFEDTARL(목표 범위 위·아래) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소 · <b>그 밖의 칸은 미국·한국·역발상 탭의 같은 이름 칸과 같은 자료</b>(출처는 그 칸 아래에 있어요). 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
@@ -4332,6 +4333,40 @@ function renderIndTop() {
       annotations: W.map(([k, , c]) => ({xref: 'paper', x: 1, xanchor: 'left', yref: 'y', y: P[k].latest, text: `<b>${P[k].latest.toFixed(2)}</b>`, showarrow: false, font: {size: 11, color: css(c)}}))}), CFG);
 }
 
+// 🇰🇷 한눈에(사용자 요청 26.12.09, user: 사용자 제공 그림 참고): 지수·신용·예탁금·신용÷예탁금을 날짜축 하나에 줄줄이 쌓아 그림. 코스닥은 코스닥끼리
+// rows: [이름, x, y, 색 변수, 소수 자리, 단위]
+function stackPlot(id, rows, xs) {
+  const el = document.getElementById(id), n = rows.length, gap = 28 / Math.max(100, el.offsetHeight - 40), h = (1 - gap * (n - 1)) / n;
+  const last = rows.map(r => r[1][r[1].length - 1]).sort().pop();
+  const lay = Object.assign(baseLayout(), {showlegend: false, hovermode: 'x unified', hoversubplots: 'axis', margin: {l: 40, r: 6, t: 18, b: 22}, annotations: [],
+    xaxis: axis({type: 'date', range: [xs, last], tickformat: '%y.%m', anchor: n > 1 ? 'y' + n : 'y'})});
+  Plotly.react(id, rows.map(([nm, x, y, c, dec, u], i) => { const top = 1 - i * (h + gap);
+    let L = y.length - 1; while (L > 0 && y[L] == null) L--;
+    lay['yaxis' + (i ? i + 1 : '')] = axis({domain: [Math.max(0, top - h), top], range: padRange(y.filter((v, j) => v != null && x[j] >= xs)), nticks: 4, tickformat: ',~g'});
+    lay.annotations.push({xref: 'paper', yref: 'paper', x: 0, y: top, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: `<b>${nm}</b>`, font: {size: 12, color: css(c)}},
+      {xref: 'paper', yref: 'paper', x: 1, y: top, xanchor: 'right', yanchor: 'bottom', showarrow: false, text: `${x[L].slice(5).replace('-', '/')} <b>${fmtNum(y[L], dec)}${u}</b>`, font: {size: 11, color: css('--ink2')}});
+    return {x, y, yaxis: i ? 'y' + (i + 1) : 'y', type: 'scatter', mode: 'lines', name: nm, line: {color: css(c), width: 1.8}, hovertemplate: `%{y:,.${dec}f}${u}`}; }), lay, CFG);
+}
+function renderIndKr() {
+  const el = document.getElementById('ind-kr'), K = DATA.kofia;
+  if (!el || !K || !K.deposit || !K.credit || !K.kospi || !K.kosdaq) return;
+  const xs = xStartFor(K.x[K.x.length - 1], K.x[0]), ratio = K.credit.map((c, i) => c != null && K.deposit[i] ? c / K.deposit[i] * 100 : null);
+  el.innerHTML = `<h3><span>🇰🇷 한눈에 — 지수 · 신용 · 예탁금</span></h3>
+    <div class="small" style="margin:2px 4px 6px">위에서부터 코스피 → 빚내서 산 돈(신용) → 대기 현금(예탁금) → 빚 ÷ 대기 현금. 날짜가 위아래로 똑같이 맞춰져 있어서 한 줄로 내려 보면 돼요.</div>
+    <div id="ik-all" class="plot" style="height:560px"></div>
+    <div style="margin:12px 4px 0"><b>코스피는 코스피끼리</b> <span class="small">코스피 지수와 코스피 종목 신용</span></div>
+    <div id="ik-kospi" class="plot" style="height:290px"></div>
+    <div style="margin:12px 4px 0"><b>코스닥은 코스닥끼리</b> <span class="small">코스닥 지수와 코스닥 종목 신용</span></div>
+    <div id="ik-kosdaq" class="plot" style="height:290px"></div>
+    <div class="small" style="margin:4px">· <b>신용거래융자</b> = 증권사에서 돈을 빌려 산 주식 금액. <b>투자자예탁금</b> = 주식 사려고 계좌에 넣어 둔 현금. <b>신용 ÷ 예탁금</b>이 높으면 대기 현금에 비해 빚이 많다는 뜻이에요.
+      <br>· 예탁금은 코스피·코스닥으로 나뉘어 나오지 않아서 '끼리' 그래프에는 지수와 신용만 있어요. 그래프를 누르면 그날 숫자가 한꺼번에 나와요.</div>
+    <p class="note" style="margin:4px">자료: <a href="https://freesis.kofia.or.kr" target="_blank" rel="noopener">금융투자협회 FreeSIS</a>(신용 · 예탁금, 하루 늦게 나와요) · 지수 네이버 금융. 신용 ÷ 예탁금 = 신용거래융자(코스피+코스닥) ÷ 투자자예탁금 × 100, 이 대시보드가 계산. 기간은 맨 위 기간 버튼을 따라가요. 화면 구성: user: 사용자 제공 그림(26.12.09)을 참고해 우리 자료로 다시 그림.</p>`;
+  stackPlot('ik-all', [['코스피', K.kospi.x, K.kospi.y, '--price', 0, ''], ['신용거래융자 (코스피+코스닥)', K.x, K.credit, '--bad', 2, '조'],
+    ['투자자예탁금', K.x, K.deposit, '--g1', 2, '조'], ['신용 ÷ 예탁금', K.x, ratio, '--g5', 1, '%']], xs);
+  stackPlot('ik-kospi', [['코스피', K.kospi.x, K.kospi.y, '--price', 0, ''], ['코스피 신용', K.x, K.credit_kospi, '--bad', 2, '조']], xs);
+  stackPlot('ik-kosdaq', [['코스닥', K.kosdaq.x, K.kosdaq.y, '--price', 2, ''], ['코스닥 신용', K.x, K.credit_kosdaq, '--bad', 2, '조']], xs);
+}
+
 // ⭐ 고객예탁금이 계속 느는지(사용자 요청 26.12.04): 최근 5거래일 중 4일 이상 전날보다 늘고 + 5거래일 전보다 3% 넘게 늘면 on
 // (2015년부터 전체 날의 약 10%에서 켜짐 — README). 지표 탭 예탁금 칸·맨 위 줄, 🚦 시장 탭 코스피 칸 위, 광기·외면 곡선 '지금 신호' 줄이 같이 씀
 const depUpOf = (x, y) => { const n = y.length - 1; if (n < 7) return null;
@@ -4367,7 +4402,8 @@ function renderInd() {
   const box = document.getElementById('ind');
   if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
   const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {}, du = depUp();
-  try { renderIndTop(); } catch (e) { console.error('renderIndTop', e); }  // 맨 위 두 칸이 실패해도 아래 칸은 그림
+  try { renderIndTop(); } catch (e) { console.error('renderIndTop', e); }
+  try { renderIndKr(); } catch (e) { console.error('renderIndKr', e); }  // 맨 위 두 칸이 실패해도 아래 칸은 그림
   const md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
   // 자료 꼴 맞추기: 빈 값(null)은 빼고 {x, y}로. 자료가 없거나 꼴이 다르면 null → '아직 자료가 없어요'
   const S = (x, y) => { const o = {x: [], y: []}; (x && y ? x : []).forEach((d, i) => { if (y[i] != null) { o.x.push(d); o.y.push(y[i]); } }); return o.x.length ? o : null; };
