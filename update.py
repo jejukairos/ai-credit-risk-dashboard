@@ -65,9 +65,10 @@ def fetch_prices():
     df.index = pd.to_datetime(df.index).strftime("%Y-%m-%d")
     df.index.name = "date"
     df.round(4).to_csv(os.path.join(DATA, "prices.csv"))
-    # 코스피(고객예탁금 비교용) · S&P500(공포탐욕지수 이후 수익률 계산용) · 다우(미국 지수 칸), 2020년부터
-    for sym, name in [("^KS11", "kospi"), ("^KQ11", "kosdaq"), ("^GSPC", "sp500"), ("^DJI", "dow")]:
-        k = yf.download(sym, start="2020-01-01", progress=False, auto_adjust=False)["Close"].squeeze().dropna()
+    # 코스피(고객예탁금 비교용) · S&P500(공포탐욕지수 이후 수익률 계산용) · 다우(미국 지수 칸), 2020년부터.
+    # 다우는 고점 대비 하락률 칸(사용자 요청 26.12.11)의 '자료 전체'용으로 Yahoo에 있는 처음(1992년)부터
+    for sym, name, start in [("^KS11", "kospi", "2020-01-01"), ("^KQ11", "kosdaq", "2020-01-01"), ("^GSPC", "sp500", "2020-01-01"), ("^DJI", "dow", "1992-01-01")]:
+        k = yf.download(sym, start=start, progress=False, auto_adjust=False)["Close"].squeeze().dropna()
         if not k.empty:
             k.index = pd.to_datetime(k.index).strftime("%Y-%m-%d")
             k.rename(name).rename_axis("date").round(2).to_csv(os.path.join(DATA, f"{name}.csv"))
