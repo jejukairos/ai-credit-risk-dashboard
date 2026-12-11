@@ -2956,9 +2956,11 @@ def build_fedwatch():
     dates = sorted(by)
 
     def at(t):
-        # 회의 날 선물 종가는 결정이 나온 뒤 값 → 출발 금리는 다음 날(적용일) 목표 범위. 실효금리(EFFR)는 하루 늦게 나오니 목표가 바뀐 만큼 같이 움직였다고 봄
-        u0, u1 = float(up[up.index <= t].iloc[-1]), float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1])
-        return _fw_chain(by[t], t, float(effr[effr.index <= t].iloc[-1]) + u1 - u0, u1)
+        # 회의 날 선물 종가는 결정이 나온 뒤 값 → 출발 금리는 다음 날(적용일) 목표 범위. 실효금리(EFFR)는 하루 늦게 나오니
+        # 'EFFR이 나온 날의 목표 범위'에서 지금 목표 범위까지 바뀐 만큼 같이 움직였다고 봄(26.12.11 고침: 전엔 t의 목표와 비교해 하루 늦은 EFFR이면 인상이 한 번 더 들어감)
+        e = effr[effr.index <= t]
+        u1 = float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1])
+        return _fw_chain(by[t], t, float(e.iloc[-1]) + u1 - float(up[up.index <= e.index[-1]].iloc[-1]), u1)
 
     def mean(dist):
         return round(sum(l * q for l, q in dist.items()), 3)

@@ -518,15 +518,16 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
       <div><b>왜 봐요?</b> 기름값이 오르면 물가가 오르고 → 금리를 내리기 어려워지고 → 빚 많은 회사들의 이자 부담이 커져요. 그래서 CDS·하이일드와 함께 보면 좋아요.</div>
     </div>
     <div class="fgtop"><div class="fgscore" id="wtiscore">–</div><div><div class="fgrating" id="wtirating"></div><div class="small" id="wtiprev"></div></div></div>
-    <div id="wtiplot" class="plot" style="height:240px"></div>
-    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance(WTI 원유 근월물 선물, CL=F), 매일 갱신. 2020년 4월엔 코로나로 기름이 남아돌아 하루 동안 마이너스(−37.63달러)가 된 적도 있어요. 위 기간 버튼으로 길게 볼 수 있어요(전체 = Yahoo에 자료가 있는 2000년 8월~).</p>
+    <div class="small" id="wtidd" style="margin:2px 4px 0;font-size:12px;color:var(--ink)"></div>
+    <div id="wtiplot" class="plot" style="height:300px"></div>
+    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance(WTI 원유 근월물 선물, CL=F), 매일 갱신. 2020년 4월엔 코로나로 기름이 남아돌아 하루 동안 마이너스(−37.63달러)가 된 적도 있어요(그날 고점 대비 −126%). 고점 대비 = 그날 종가 ÷ 2000년 8월부터 그날까지 가장 높은 종가 − 1(이 화면에서 계산). 위 기간 버튼으로 길게 볼 수 있어요(전체 = Yahoo에 자료가 있는 2000년 8월~).</p>
   </div>
   <div class="card">
     <div class="glossary" style="margin:0 0 10px">
       <div><b>금</b> = 금 1온스(약 31g) 가격, <b>비트코인</b> = 비트코인 1개 가격이에요(둘 다 달러). 불안하면 금, 기대가 크면 비트코인 쪽으로 돈이 가는 일이 많아요.</div>
     </div>
     <div id="mkt-gb"></div>
-    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance 일별 종가(금 = 금 선물 GC=F, 금 현물 시세와 조금 달라요 · 비트코인 = BTC-USD, 24시간 거래라 하루 = 세계 표준시 0시~24시), 매일 갱신. 전일·1주 전·1달 전 = 그날 종가와 비교. 위 기간 버튼으로 길게 볼 수 있어요(전체 = 금 2000년 8월~, 비트코인 2014년 9월~).</p>
+    <p class="note" style="margin:6px 4px 2px">자료: Yahoo Finance 일별 종가(금 = 금 선물 GC=F, 금 현물 시세와 조금 달라요 · 비트코인 = BTC-USD, 24시간 거래라 하루 = 세계 표준시 0시~24시), 매일 갱신. 전일·1주 전·1달 전 = 그날 종가와 비교. 위 기간 버튼으로 길게 볼 수 있어요(전체 = 금 2000년 8월~, 비트코인 2014년 9월~). 고점 대비 = 그날 종가 ÷ 자료 시작부터 그날까지 가장 높은 종가 − 1(이 화면에서 계산).</p>
     <div class="memo" style="margin-top:8px"><details class="more"><summary>📌 <b>오래 잠자던 비트코인 지갑이 움직였어요 — 12억 달러어치 (26.12.05)</b></summary>
       <div>· <b>무슨 일</b>: 목~토 사흘 동안 <b>7년 넘게 안 움직이던 지갑 1,200여 개</b>가 비트코인 약 <b>2.8만 개</b>(약 12억 달러)를 옮겼어요. 금요일 하루에만 1.44만 개로 가장 많았어요. 그중 약 9,000개는 비트코인이 처음 만들어지던 때('사토시 시절')의 코인이에요. <span class="small">(카이로스 리서치 집계)</span></div>
       <div>· <b>왜</b>: 미국 국가안보국(NSA)이 <b>암호를 더 강하게 바꾸라고 권고</b>한 뒤, 예전 방식이라 '공개키가 드러나 있는' 주소에서 코인을 빼는 움직임이라고 해요. 앞으로 양자컴퓨터가 옛 암호를 풀 수 있다는 걱정 때문이에요.</div>
@@ -3458,7 +3459,7 @@ const MA_DD = ['sp500', 'nasdaq', 'sox', 'dow', 'rut', 'kospi', 'kosdaq'];
 // 한국(26.11.07 사용자 요청): 빨간 구간 = −20% 아래, 고점 = 최근 1년(252거래일) 최고 종가(코스닥은 2000년 고점이 너무 높아 '자료 기간 최고'로 하면 26년 내내 빨강)
 const DD_CUT = {kospi: -20, kosdaq: -20}, DD_WIN = {kospi: 252, kosdaq: 252};
 // 지수 차트 아래 '고점 대비 하락률' 칸 + −20% 점선 + 하락기 바닥 동그라미(사용자 그림 '나스닥 −20%, 평균 2년에 한번'·'반도체 −30%~ 하락도 평균 2년에 한번' 26.11.23, S&P500도 같게 26.11.24)
-const DD_PANEL = ['sp500', 'nasdaq', 'sox', 'dow', 'rut'];  // 다우·러셀2000도(사용자 요청 26.12.11)
+const DD_PANEL = ['sp500', 'nasdaq', 'sox', 'dow', 'rut', 'gold', 'btc'];  // 다우·러셀2000도, 금·비트코인도(사용자 요청 26.12.11). WTI는 renderWti
 // 하락기(최고 종가 → 다음 최고 종가 전)마다 가장 깊은 날의 위치 — lim(%) 아래로 빠진 하락기만. 진행 중이면 지금까지 가장 깊은 날
 function ddTroughs(dd, lim) {
   const out = []; let b = -1;
@@ -3497,6 +3498,8 @@ function mktBlock(boxId, list) {
         let pi = W ? Math.max(0, n - W + 1) : 0;
         for (let i = pi; i <= n; i++) if (o.y[i] > o.y[pi]) pi = i;
         return `<div class="small" style="margin:-4px 4px 4px;font-size:12px;color:var(--ink)"><span style="white-space:nowrap">200일선(${fmtNum(T.ma[n], dp)})보다 <b class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}% ${g >= 0 ? '위' : '아래'}</b>${Math.abs(g) >= 10 ? ' <b class="down">⚠️ 많이 벌어졌어요</b>' : ''}</span> · <span style="white-space:nowrap">${W ? '1년 고점' : '고점'}(${md(o.x[pi])} ${fmtNum(o.y[pi], dp)}) 대비 <b${T.dd[n] <= cut ? ' class="down"' : ''}>${T.dd[n] > -0.05 ? '고점이에요' : '−' + Math.abs(T.dd[n]).toFixed(1) + '%'}</b></span></div>`; })() : ''}
+      ${DD_PANEL.includes(k) && !MA_DD.includes(k) ? (() => { const D = maDd(o.y).dd, n = o.y.length - 1, pi = o.y.indexOf(Math.max(...o.y));
+        return `<div class="small" style="margin:-4px 4px 4px;font-size:12px;color:var(--ink)">고점(${md(o.x[pi])} ${fmtNum(o.y[pi], d)}) 대비 <b${D[n] <= -20 ? ' class="down"' : ''}>${D[n] > -0.05 ? '고점이에요' : '−' + Math.abs(D[n]).toFixed(1) + '%'}</b></div>`; })() : ''}
       ${DD_WIN[k] ? (() => { const n = o.y.length;  // 이격도 = 지수 ÷ N일 평균 × 100 (사용자 요청 26.11.17: 100·120·200일)
         return `<div class="small" style="margin:-2px 4px 6px;font-size:12px;color:var(--ink)">이격도 ${[100, 120, 200].map(w => { const ma = o.y.slice(n - w).reduce((a, b) => a + b, 0) / w, r = o.y[n - 1] / ma * 100;
           return `<span style="white-space:nowrap">${w}일선 <b class="${r >= 100 ? 'up' : 'down'}">${r.toFixed(1)}</b>(${fmtNum(ma, 0)})</span>`; }).join(' · ')}
@@ -3641,12 +3644,19 @@ function renderWti() {
   const wGot = ((STATUS && STATUS.sources) || {})['WTI 유가(Yahoo)'];
   document.getElementById('wtiprev').innerHTML = `미국 ${w.last_date} 거래일${wGot && wGot.last_ok ? ` · <b>${wGot.last_ok.slice(5).replace('-', '/')}</b>(한국) 받은 값` : ''} · 전일 $${w.prev.toFixed(2)}<br>최근 1년 최고 $${w.max_1y.value.toFixed(2)} (${md(w.max_1y.date)}) · 최저 $${w.min_1y.value.toFixed(2)} (${md(w.min_1y.date)})`;
   const xs = xStartFor(last, w.x[0]);
-  Plotly.react('wtiplot', [{x: w.x, y: w.y, type: 'scatter', mode: 'lines', name: 'WTI', line: {color: css('--price'), width: 2}, hovertemplate: '$%{y:.2f}<extra></extra>'}],
-    Object.assign(baseLayout(), {
-      showlegend: false,
-      xaxis: axis({type: 'date', range: [xs, last], tickformat: TF(), hoverformat: '%Y-%m-%d'}),
-      yaxis: axis({range: padRange(w.y.filter((_, i) => w.x[i] >= xs), false), tickprefix: '$'}),
-    }), CFG);
+  // 고점 대비 하락률 칸(사용자 요청 26.12.11, 지수 칸과 같은 모양). 2008년 고점을 아직 못 넘어서 2008년 뒤가 모두 한 하락기라 동그라미·횟수는 안 씀
+  const D = maDd(w.y).dd, n = w.y.length - 1, pi = w.y.indexOf(Math.max(...w.y)), lo = Math.min(-25, ...D.filter((_, i) => w.x[i] >= xs));
+  document.getElementById('wtidd').innerHTML = `자료 전체 고점(${md(w.x[pi])} $${w.y[pi].toFixed(2)}) 대비 <b${D[n] <= -20 ? ' class="down"' : ''}>${D[n] > -0.05 ? '고점이에요' : '−' + Math.abs(D[n]).toFixed(1) + '%'}</b> · 최근 1년 최고 대비 <b>${fmtPct((w.last / w.max_1y.value - 1) * 100)}</b>`;
+  Plotly.react('wtiplot', [{x: w.x, y: w.y, type: 'scatter', mode: 'lines', name: 'WTI', line: {color: css('--price'), width: 2}, hovertemplate: '$%{y:.2f}<extra></extra>'},
+    {x: w.x, y: D, yaxis: 'y2', type: 'scatter', mode: 'lines', fill: 'tozeroy', line: {color: css('--bad'), width: 1}, fillcolor: 'rgba(208,59,59,0.22)', hovertemplate: '고점 대비 %{y:.1f}%<extra></extra>'}],
+    tagLast(Object.assign(baseLayout(), {
+      showlegend: false, hoversubplots: 'axis', margin: {l: 44, r: 10, t: 6, b: 26},
+      shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: -20, y1: -20, line: {color: css('--bad'), width: 1, dash: 'dash'}}],
+      annotations: [{xref: 'paper', yref: 'paper', x: 0, y: 0.35, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: '<b>고점 대비 하락률</b> (점선 −20%)', font: {size: 10, color: css('--ink2')}}],
+      xaxis: axis({type: 'date', range: [xs, last], tickformat: TF(), hoverformat: '%Y-%m-%d', anchor: 'y2'}),
+      yaxis: axis({range: padRange(w.y.filter((_, i) => w.x[i] >= xs), false), tickprefix: '$', domain: [0.42, 1]}),
+      yaxis2: axis({domain: [0, 0.34], range: [lo * 1.3, 3], ticksuffix: '%'}),
+    }), [[w.y, 'y', v => '$' + v.toFixed(2), css('--ink')], [D, 'y2', v => v.toFixed(1) + '%', css('--bad')]]), CFG);
 }
 
 function renderHy() {
