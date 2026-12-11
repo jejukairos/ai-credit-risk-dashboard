@@ -235,7 +235,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <nav class="jump" aria-label="섹션 바로가기">
     <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
-    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
+    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">S&amp;P닮은해</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
   </nav>
 
   <div class="bar p7" role="group" aria-label="기간">
@@ -1200,6 +1200,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
       <div class="note">👉 지금 시장 위치는 바로 위 <b>'마켓 사이클 심리'</b> 카드(매일 자동)에서 봐요. 비슷한 흐름을 월가 그림은 바닥 근처 <b>항복 → 분노 → 우울</b>로 그려요. 같이 볼 곳: 미국 탭 'CNN 공포·탐욕 지수' · 한국 탭 'VKOSPI' · '역발상 판독기' 탭.
         <div class="src">출처: user: 사용자가 보내 준 그림 「하락장, 개미가 겪는 감정 변화」(@going_tothe_moon, 26.11.17 받음) · 그림 대신 글로 옮김, 자동 갱신 안 됨</div></div></div>
     <div class="vm-sec">4. 증권사 · 블로그 그림 <span class="sub">전망 · 과거 비교 (참고)</span></div>
+    <div class="card" id="sppath"></div>
     <div class="card" id="mapath-mkt"></div>
     <div class="card" id="kwpath-mkt" style="padding:6px 14px"></div>
     <div class="card" id="eventcard"><h3><span>💥 이벤트는 촉매, 원인은 펀더멘털 (블로그 그림)</span></h3>
@@ -3015,6 +3016,29 @@ function renderMidterm() {
     <div class="src">출처: 주장 = user: 사용자 제공 방송 요약(26.11) · 그림 = user: 사용자 제공 그림 '미국 중간선거 뒤 S&amp;P지수 흐름'(@going_tothe_moon, 26.11.03) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가(1950~). 선거일 = 11월 첫 월요일 다음 화요일, 1·2·3·6·12개월 뒤(그날 쉬면 그 전 거래일) 종가 ÷ 선거일 종가 − 1, 배당 빼고 가격만.</div></details>`;
 }
 
+// S&P500 올해 길 vs 닮은 해 — 사용자 제공 그림 'S&P 500 Price Path: 2026 vs 2018'(26.12.11)을 우리 자료로 다시 그림(update.py build_path). 닮은 해는 매일 다시 고름
+function renderSpPath() {
+  const P = DATA.sp_path, el = document.getElementById('sppath');
+  if (!P || !P.an.length) { el.style.display = 'none'; return; }
+  const dot = s => s.slice(2).replace(/-/g, '.'), cols = [css('--bad'), css('--g1'), css('--g3')], seq = a => a.map((_, i) => i + 1), nm = a => `${a.y}→${a.y + 1}년`;
+  el.innerHTML = `<h3><span>S&amp;P500 올해 길 vs 닮은 해</span><span class="small">${dot(P.date)}</span></h3>
+    <div class="small" style="margin:2px 4px 6px">올해 첫날부터 주가가 걸어온 길(<b>검은 선</b>)을 옛날 해와 겹쳐 본 그림이에요. 닮은 해가 그 뒤 어떻게 갔는지 볼 수 있지만, <b>이번에도 똑같이 간다는 뜻은 아니에요</b>.</div>
+    <div class="small" style="margin:0 4px 2px;display:flex;flex-wrap:wrap;gap:4px 12px"><span><i style="color:${css('--ink')};font-style:normal">●</i> ${P.year}년(올해, ${P.n}번째 거래일) <b>${fmtPct(P.p[P.n - 1])}</b></span>${P.an.map((a, i) => `<span><i style="color:${cols[i]};font-style:normal">●</i> ${nm(a)}</span>`).join('')}</div>
+    <div id="sppathplot" style="height:300px"></div>
+    <div class="memo">${P.an.map((a, i) => `<div>· <b style="color:${cols[i]}">${nm(a)}</b> <span class="small">(${a.fixed ? '사용자 제공 그림이 고른 해' : '자동으로 찾은 가장 닮은 해'} · 닮은 정도 ${a.corr.toFixed(2)}, ${P.cands}개 해 중 ${a.rank}번째)</span>: 같은 ${P.n}번째 거래일(${dot(a.same)}) 뒤 그해 말까지 ${fmtPct(a.ye)} · 다음 해 말까지 ${fmtPct(a.ye2)} · 그 사이 가장 낮았던 날 ${dot(a.low.date)} ${fmtPct(a.low.chg)}</div>`).join('')}
+      <div class="small">닮은 해는 재는 방법에 따라 달라져요. 여기선 오르내린 <b>모양</b>이 닮았는지만 보고 매일 다시 골라요.</div></div>
+    <p class="note" style="margin:6px 4px 2px">가로 = 그해 몇 번째 거래일, 세로 = 전해 마지막 종가보다 몇 % 올랐나(종가 ÷ 전해 마지막 종가 − 1). 과거 해는 다음 해 말까지 이어 그렸어요. 닮은 정도 = 올해 지금까지와 같은 거래일끼리 견준 상관계수(1에 가까울수록 모양이 같음, ${P.first}년~재작년 ${P.cands}개 해). 매일 갱신. 자료: <a href="https://finance.yahoo.com/quote/%5EGSPC/history/" target="_blank" rel="noopener">Yahoo Finance</a> S&amp;P500(^GSPC) 일별 종가 · 아이디어: user: 사용자 제공 그림 'S&amp;P 500 Price Path: 2026 vs 2018'(26.12.11)</p>`;
+  const n1 = P.an[0].n1, vline = (x, c) => ({type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: {color: c, width: 1, dash: 'dot'}});
+  const note = (x, y, text, c) => ({x, yref: 'paper', y, text, showarrow: false, xanchor: 'left', xshift: 3, yanchor: y ? 'top' : 'bottom', font: {size: 10, color: c}});
+  Plotly.newPlot('sppathplot', [
+    ...P.an.map((a, i) => ({x: seq(a.p), y: a.p, customdata: a.d, type: 'scatter', mode: 'lines', name: nm(a), line: {color: cols[i], width: 1.6}, hovertemplate: `%{customdata}: %{y:+.1f}%<extra></extra>`})),
+    {x: seq(P.p), y: P.p, customdata: P.d, type: 'scatter', mode: 'lines', name: `${P.year}년`, line: {color: css('--ink'), width: 2.6}, hovertemplate: `<b>%{customdata}: %{y:+.1f}%</b><extra></extra>`}],
+    Object.assign(baseLayout(), {margin: {l: 44, r: 8, t: 8, b: 28},
+      xaxis: axis({ticksuffix: '일째', dtick: 100, range: [1, Math.max(...P.an.map(a => a.p.length)) + 4]}), yaxis: axis({ticksuffix: '%', zeroline: true, zerolinecolor: css('--muted')}),
+      shapes: [vline(P.n, css('--ink')), vline(n1 + 0.5, css('--muted'))],
+      annotations: [note(P.n, 0, `올해는 여기까지`, css('--ink')), note(n1 + 0.5, 1, '다음 해 →', css('--muted'))]}), CFG);
+}
+
 // S&P500 계절성 메모 — 사용자 제공 그림 3장(변동성 계절성·도이치방크·골드만삭스) + 우리 계산(1950~, 10/27 → 12/31, 달별 평균), 올해 10/27 뒤 자동
 function renderSanta() {
   const S = DATA.santa, el = document.getElementById('seasonmemo');
@@ -4015,10 +4039,32 @@ const nextMemo = () => { const L = DATA.kofia && DATA.kofia.last;
   <div>· 그런데 다들 <b>현금이 부족한 게</b> 문제 😭 — 바닥('외면')이 기회여도 살 돈이 있어야 잡을 수 있어요.${L && L.deposit_peak ? ` <span class="small">(자동: 고객예탁금 <b>${L.deposit.toFixed(1)}조</b>, ${L.deposit_peak.date.slice(2).replace(/-/g, '.')} 고점 ${L.deposit_peak.value}조보다 <b class="down">${L.deposit_peak.chg}%</b> · ${L.date.slice(2).replace(/-/g, '.')} 금융투자협회)</span>` : ''}</div>
   <div class="small">같이 보낸 그림 '주식 체감 곡선'은 위 곡선과 단계·순서가 같아서 따로 넣지 않았어요. 그 그림은 <b>분노 뒤 ~ 희망 앞(외면 바닥)</b>을 '진짜 기회를 잡을 수 있는 구간', 광기 쪽을 '위험 극대화 구간'이라고 적었어요.</div>
   <div class="src">사용자 제공 그림·글(26.11.27, user:)</div>`; };
+// 🐒 곡소리 → 무관심 자동 자리(update.py build_mute · mute_stage, 26.12.11) — 단계: [동그라미 x, y, 글자 x, y, 정렬]. 전엔 사용자 제공 그림(26.12.05) 자리를 손으로 옮겼음
+const MUTE_XY = {'곡소리': [185, 124, 168, 128, 'end'], '곡소리 → 무관심': [214, 143, 200, 168, 'end'], '무관심': [235, 150, 251, 170, 'start'], '관심 돌아옴': [266, 150, 266, 173, 'middle']};
+function muteParts() {
+  const M = DATA.mute || {}, mk = [['kr', '한국', '🇰🇷', '코스피', '거래대금', '조'], ['us', '미국', '🇺🇸', 'S&amp;P500', 'SPY 거래량', '백만 주']].filter(a => M[a[0]]);
+  const md2 = s => s.slice(5).replace('-', '/'), by = {}, lab = s => s === '-' ? '판정 안 함' : s;
+  mk.forEach(([k, nm]) => { const s = M[k].stage; if (MUTE_XY[s]) (by[s] = by[s] || []).push(nm); });
+  const svg = Object.entries(by).map(([s, ns]) => { const [x, y, lx, ly, anc] = MUTE_XY[s];
+    return `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${css('--good')}" stroke-width="3"/><text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="9.5" font-weight="700" fill="${css('--good')}">🐒${ns.join('·')}</text>`; }).join('');
+  const rows = mk.map(([k, nm, flag, idx, attNm, u]) => { const m = M[k];
+    return `<div style="margin-top:3px">· ${flag} ${nm}: ${m.stage === '-' ? `<b>판정 안 함</b> — ${idx}가 1년 고점보다 ${m.dd.toFixed(1)}%라 아직 큰 하락장(−10% 넘게)이 아니에요.` : `<b>${m.stage}</b>(${md2(m.hist[m.hist.length - 1][0])}부터) — ${idx}는 1년 고점보다 ${m.dd.toFixed(1)}%.`}
+      공포지수 ${m.fear_name} <b>${m.fear.toFixed(1)}</b> = 최근 3달 최고(${md2(m.fear_max.date)} ${m.fear_max.value.toFixed(1)})의 <b>${Math.round(m.f * 100)}%</b> · ${attNm} 5일 평균 <b>${m.att.toFixed(1)}${u}</b> = 1년 최고(${md2(m.att_max.date)} ${m.att_max.value.toFixed(1)}${u})의 <b>${Math.round(m.a * 100)}%</b>
+      ${m.hist.length > 1 ? `<br><span style="color:var(--muted)">바뀐 순서: ${m.hist.slice(-5).map(([d, s]) => `${lab(s)}(${md2(d)})`).join(' → ')}</span>` : ''}</div>`; }).join('');
+  return {svg, html: !rows ? '' : `<div class="small" style="margin:2px 4px"><b style="color:var(--good)">◯ 초록 동그라미 = 🐒 곡소리 → 무관심 (매일 자동)</b> — 크게 빠진 시장에서 사람들이 아직 <b>비명(곡소리)</b>을 지르는지, 아예 <b>관심을 끊었는지(무관심)</b>를 공포지수와 거래대금으로 봐요. 위 칩·색칠된 큰 점(지수 온도)과는 다른 잣대예요.
+    ${rows}
+    <details class="srcs"><summary><b>판정 규칙 · 자료</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary><div class="small" style="margin:4px">
+      · <b>곡소리</b> = 공포지수가 최근 3달(60거래일) 최고의 85% 이상
+      <br>· <b>무관심</b> = 공포지수는 그 아래로 가라앉았고, 거래대금 5일 평균이 최근 1년(250거래일) 최고의 절반 아래
+      <br>· 그 사이 = 거래대금이 20거래일 전보다 줄었으면 <b>곡소리 → 무관심</b>(가는 중), 늘었으면 <b>관심 돌아옴</b>
+      <br>· 지수가 1년 고점보다 10% 넘게 빠졌을 때만 판정해요. 이 대시보드가 정한 규칙이라 경계 근처에선 날마다 바뀔 수 있어요('바뀐 순서'엔 이틀 이상 머문 것만).
+      <br>· 사용자 제공 그림 '광기 &amp; 외면 곡선'(26.12.05·12.11, user:)은 글쓴이가 '곡소리 → 무관심으로 들어가는 중'이라고 직접 고른 자리였어요. 이제는 숫자로 자동으로 찾아요.
+      <br>· 자료: VKOSPI 한국거래소 · 거래대금(코스피+코스닥) 다음 금융 · VIX·SPY 거래량·S&amp;P500 Yahoo Finance</div></details></div>`};
+}
 // o: mk([[시장 이름, idx_temp 줄], …]), title, intro, fold, memo
 function renderCurve(id, o) {
   const el = document.getElementById(id), st = o.mk.map(([, r]) => r.stage);
-  const pin = (DATA.generated_at || '') < '2027-01-05';  // shortcut: 그림(26.12.05) 자리는 한 달만 보여 줌, 새 그림을 받으면 날짜·자리 바꾸기
+  const mute = muteParts();
   const pts = CURVE.map(([n, x, y, s, pos]) => {
     const hit = st.find(v => stagePts(v).includes(n)), on = !!hit, col = hit ? css(`--lv${STAGE_LV[hit]}`) : s ? css(`--lv${s}`) : css('--muted');
     const [dx, dy, anc] = {t: [0, -9, 'middle'], b: [0, 16, 'middle'], l: [-8, 4, 'end'], r: [8, 4, 'start']}[pos];
@@ -4034,8 +4080,8 @@ function renderCurve(id, o) {
     <svg viewBox="0 0 340 186" role="img" aria-label="광기 외면 곡선" style="width:100%;max-width:440px;display:block;margin:0 auto">
       <path d="M8 142 C60 128 98 20 125 20 C152 20 160 134 235 150 C272 158 300 140 334 100" fill="none" stroke="${css('--line')}" stroke-width="3"/>
       <text x="100" y="32" text-anchor="end" font-size="9.5" fill="${css('--bad')}">위험이 가장 큰 구간 →</text>
-      <text x="235" y="183" text-anchor="middle" font-size="9.5" fill="${css('--g1')}">↑ 기회가 가장 큰 구간</text>${pts}${pin ? `<circle cx="214" cy="143" r="12" fill="none" stroke="${css('--good')}" stroke-width="3"/><text x="200" y="168" text-anchor="end" font-size="9.5" font-weight="700" fill="${css('--good')}">그림(12/05) 미국 ↗</text>` : ''}</svg>
-    ${pin ? `<div class="small" style="margin:2px 4px"><b style="color:var(--good)">◯ 초록 동그라미</b> = 사용자 제공 그림(26.12.05)이 본 <b>미국</b> 자리(분노 → 외면 사이). 그 그림은 글쓴이가 직접 고른 자리라 자동으로 따라가지 못해요. <b>색칠된 큰 점과 위 칩</b>은 지수 온도로 <b>매일 자동</b> 판정한 자리예요. <span style="color:var(--muted)">(user: 사용자 제공 그림 '광기 &amp; 외면 곡선')</span></div>` : ''}
+      <text x="235" y="183" text-anchor="middle" font-size="9.5" fill="${css('--g1')}">↑ 기회가 가장 큰 구간</text>${pts}${mute.svg}</svg>
+    ${mute.html}
     ${row(STAGE_UP, true)}${row(STAGE_DN, false)}
     <div class="memo">${o.fold ? `<details class="more"><summary>${o.fold}</summary>${o.memo}</details>` : o.memo}</div>
     <div class="memo">${nextMemo()}</div>
@@ -4574,7 +4620,7 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderSpPath(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;

@@ -619,6 +619,12 @@ def fetch_usmkt():
             raise RuntimeError(f"{sym} 데이터가 비어 있음")
         v.index = pd.to_datetime(v.index).strftime("%Y-%m-%d")
         v.rename(name).rename_axis("date").round(3).to_csv(os.path.join(DATA, f"{name}.csv"))
+    # SPY 하루 거래량(주) — 광기·외면 곡선 '곡소리 → 무관심' 판정의 미국 관심도(build_mute, 26.12.11)
+    v = yf.download("SPY", start="2015-01-01", progress=False, auto_adjust=False)["Volume"].squeeze().dropna()
+    if v.empty:
+        raise RuntimeError("SPY 거래량이 비어 있음")
+    v.index = pd.to_datetime(v.index).strftime("%Y-%m-%d")
+    v.astype("int64").rename("spy_vol").rename_axis("date").to_csv(os.path.join(DATA, "spy_vol.csv"))
     # S&P500 월말 종가 1997년~ (미국 신용잔고 증가율 차트용, 이번 달은 지금까지 마지막 종가)
     m = yf.download("^GSPC", start="1997-01-01", interval="1mo", progress=False, auto_adjust=False)["Close"].squeeze().dropna()
     m.index = pd.to_datetime(m.index).strftime("%Y-%m")
@@ -1163,6 +1169,37 @@ assert [cycle_stage(t, False, d, h) for t, d, h in ((99, 0, False), (50, -2, Fal
     ["광기", "자만", "불안", "부정", "항복", "패닉", "우울", "부정"]
 
 
+def mute_stage(f, a, up, dd):
+    # 곡소리 → 무관심(사용자 제공 그림 '광기 & 외면 곡선' 26.12.05·12.11 — 칸은 이 대시보드 규칙, 26.12.11). 지수가 1년 고점보다 10% 넘게 빠졌을 때만 판정
+    # f = 공포지수 ÷ 최근 60거래일 최고, a = 거래대금(량) 5일 평균 ÷ 최근 250거래일 최고, up = 5일 평균이 20거래일 전보다 많음
+    if dd > -10:
+        return "-"
+    if f >= 0.85:
+        return "곡소리"
+    if a <= 0.5:
+        return "무관심"
+    return "관심 돌아옴" if up else "곡소리 → 무관심"
+
+
+assert [mute_stage(*x) for x in ((1, 1, True, -5), (0.9, 0.3, False, -30), (0.7, 0.3, True, -30), (0.7, 0.8, False, -30), (0.7, 0.8, True, -30))] == \
+    ["-", "곡소리", "무관심", "곡소리 → 무관심", "관심 돌아옴"]
+
+
+def _stage_hist(days, n=8):
+    # [(날짜, 단계)] → 이틀 이상 머문 단계만 '바뀐 순서'로(하루 깜빡임 빼기, 마지막 단계는 하루라도) [[시작 날짜, 단계], …] 마지막 n개
+    segs = []
+    for d, c in days:
+        if segs and segs[-1][1] == c:
+            segs[-1][2] += 1
+        else:
+            segs.append([d, c, 1])
+    keep = [g for g in segs[:-1] if g[2] >= 2] + segs[-1:]
+    return [g[:2] for i, g in enumerate(keep) if i == 0 or g[1] != keep[i - 1][1]][-n:]
+
+
+assert _stage_hist([("a", "x"), ("b", "x"), ("c", "y"), ("d", "x"), ("e", "z")]) == [["a", "x"], ["e", "z"]]
+
+
 def build_idx_temp():
     # 지금 값 = 오늘 지수 ÷ 어제까지 50거래일 평균 × 100 (그림 15:40 숫자와 같아지는 식), 지난 날 = 그날 종가 ÷ 그날까지 50거래일 평균.
     # 미국은 마지막 종가 다음 날 지수선물(Yahoo NQ=F·ES=F·YM=F, fetch_us_today)이 거래 중이면 '종가 × (1 + 선물 변화율)'을 오늘 값으로 씀
@@ -1192,18 +1229,36 @@ def build_idx_temp():
         dd = (v / hi - 1) * 100
         cyc = cycle_stage(tt, tt >= ref, dd, min(hist.iloc[-119:].min(), tt) < -20)
         days.append((date, cyc))
-        segs = []
-        for d, c in days:
-            if segs and segs[-1][1] == c:
-                segs[-1][2] += 1
-            else:
-                segs.append([d, c, 1])
-        keep = [g for g in segs[:-1] if g[2] >= 2] + segs[-1:]
-        hist_c = [g[:2] for i, g in enumerate(keep) if i == 0 or g[1] != keep[i - 1][1]][-8:]
+        hist_c = _stage_hist(days)
         rows.append({"k": k, "name": name, "date": date, "est": date != s.index[-1], "disp": round(float(disp), 1), "temp": round(float(tt), 2), "pct": round(float(pct), 2),
                      "ref": round(float(ref), 1), "up": bool(tt >= ref), "stage": curve_stage(tt, tt >= ref),
                      "dd": round(float(dd), 1), "hi": round(float(hi), 2), "hi_d": hi_d, "cyc": cyc, "cyc_hist": hist_c})
     return {"made": now_kst(), "rows": rows} if rows else None
+
+
+def build_mute():
+    # 광기·외면 곡선 '곡소리 → 무관심'(mute_stage). 한국 = VKOSPI · 코스피+코스닥 거래대금(다음 금융, 조원) · 코스피, 미국 = VIX · SPY 거래량(백만 주) · S&P500
+    rd = lambda f, c: pd.read_csv(os.path.join(DATA, f), dtype={"date": str}).set_index("date").sort_index()[c]
+    out = {}
+    for k, att, fear, px, fn in (("kr", lambda: (lambda t: ((t.kospi + t.kosdaq) / 1e6, t.kospi_idx))(rd("trading_value.csv", ["kospi", "kosdaq", "kospi_idx"])), "vkospi.csv", None, "VKOSPI"),
+                                 ("us", lambda: (rd("spy_vol.csv", "spy_vol") / 1e6, rd("sp500.csv", "sp500")), "vix.csv", None, "VIX")):
+        try:
+            a, p = att()
+            f = rd(fear, fear[:-4])
+        except (FileNotFoundError, KeyError):
+            continue
+        df = pd.DataFrame({"att": a.rolling(5).mean(), "fear": f, "px": p}).dropna()
+        fm, am = df.fear.rolling(60).max(), df.att.rolling(250).max()
+        F, A, up = df.fear / fm, df.att / am, df.att > df.att.shift(20)
+        dd = (df.px / df.px.rolling(250, min_periods=1).max() - 1) * 100
+        st = [mute_stage(*x) for x in zip(F, A, up, dd)]
+        i, w60, w250 = len(df) - 1, df.fear.iloc[-60:], df.att.iloc[-250:]
+        out[k] = {"date": df.index[i], "stage": st[i], "fear_name": fn, "fear": round(float(df.fear.iloc[i]), 2),
+                  "fear_max": {"date": w60.idxmax(), "value": round(float(w60.max()), 2)}, "f": round(float(F.iloc[i]), 2),
+                  "att": round(float(df.att.iloc[i]), 2), "att_20": round(float(df.att.iloc[i - 20]), 2),
+                  "att_max": {"date": w250.idxmax(), "value": round(float(w250.max()), 2)}, "a": round(float(A.iloc[i]), 2),
+                  "dd": round(float(dd.iloc[i]), 1), "hist": _stage_hist(list(zip(df.index[-250:], st[-250:])))}
+    return out or None
 
 
 WISE = "https://navercomp.wisereport.co.kr/v2/company"
@@ -1526,6 +1581,48 @@ def build_santa():
     return {"n": len(r), "avg": round(sum(r) / len(r), 2), "pos": sum(v > 0 for v in r), "first": yrs[0], "last": yrs[-1],
             "n2000": len(rec), "avg2000": round(sum(rec) / len(rec), 2), "pos2000": sum(v > 0 for v in rec),
             "month_avg": [round(float(v), 2) for v in m.groupby(m.index.month).mean()], "year": now_y, "cur": cur}
+
+
+PATH_FIXED = {2026: [2018]}  # 올해 → 꼭 같이 그릴 해. user: 사용자 제공 그림 'S&P 500 Price Path: 2026 vs 2018'(26.12.11)
+
+
+def _path_corr(a, b):
+    # 두 경로(누적 수익률 %)를 같은 거래일끼리 견준 상관계수(1 = 오르내린 모양이 똑같음, 0 = 상관없음, −1 = 정반대)
+    n = min(len(a), len(b))
+    return float(pd.Series(a[:n]).corr(pd.Series(b[:n])))
+
+
+assert round(_path_corr([1, 2, 3], [2, 4, 6, 0]), 6) == 1 and round(_path_corr([1, 2, 3], [3, 2, 1]), 6) == -1
+
+
+def build_path():
+    # S&P500 올해 vs 과거 해 경로: n번째 거래일 누적 수익률 = 종가 ÷ 전해 마지막 종가 − 1(과거 해는 다음 해 말까지 이어 그림).
+    # 닮은 해 = 올해 지금까지와 _path_corr 이 가장 큰 해(1951~재작년: 전해 종가·다음 해가 다 있는 해). 꼭 그릴 해(PATH_FIXED)까지 합쳐 2개
+    hp, cp = os.path.join(DATA, "sp500_1950.csv"), os.path.join(DATA, "sp500.csv")
+    if not (os.path.exists(hp) and os.path.exists(cp)):
+        return None
+    s = pd.concat([pd.read_csv(hp, dtype={"date": str}), pd.read_csv(cp, dtype={"date": str})]).drop_duplicates("date", keep="last")
+    s = s.set_index("date")["sp500"].sort_index()
+    yr = pd.Series(s.index.str[:4].astype(int), index=s.index)
+    now_y = int(yr.iloc[-1])
+
+    def path(y, span=1):
+        seg = s[(yr >= y) & (yr < y + span)]
+        return seg.index.tolist(), [round(float(v), 2) for v in (seg / float(s[yr == y - 1].iloc[-1]) - 1) * 100]
+
+    cur_d, cur = path(now_y)
+    n = len(cur)
+    sims = sorted(((round(_path_corr(cur, path(y)[1]), 2), y) for y in range(int(yr.iloc[0]) + 1, now_y - 1)), reverse=True)
+    fixed = PATH_FIXED.get(now_y, [])
+    an = []
+    for y in fixed + [y for _, y in sims if y not in fixed][:max(1, 2 - len(fixed))]:
+        d, p = path(y, 2)
+        n1, k = len(path(y)[1]), min(n, len(path(y)[1])) - 1  # n1 = 그해 거래일 수, k = 올해와 같은 n번째 거래일 자리
+        ch = lambda i: round(((1 + p[i] / 100) / (1 + p[k] / 100) - 1) * 100, 1)  # noqa: E731
+        lo = min(range(k, len(p)), key=lambda i: p[i])
+        an.append({"y": y, "fixed": y in fixed, "corr": dict((b, a) for a, b in sims)[y], "rank": [b for _, b in sims].index(y) + 1, "n1": n1, "d": d, "p": p,
+                   "same": d[k], "ye": ch(n1 - 1), "ye2": ch(len(p) - 1), "low": {"date": d[lo], "chg": ch(lo)}})
+    return {"year": now_y, "n": n, "date": cur_d[-1], "d": cur_d, "p": cur, "an": an, "cands": len(sims), "first": int(yr.iloc[0]) + 1}
 
 
 def build_kosdaq_oddeven():
@@ -3387,6 +3484,8 @@ def build():
     out["supply"] = build_equity_supply()
     out["kr_thermo"] = build_kr_thermo()
     out["idx_temp"] = build_idx_temp()
+    out["mute"] = build_mute()
+    out["sp_path"] = build_path()
     out["fut"] = build_futures()
     out["kr_fwd"] = build_kr_fwd()
     tp = os.path.join(DATA, "kr_today.json")
