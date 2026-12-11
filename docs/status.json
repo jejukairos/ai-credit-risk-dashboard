@@ -166,9 +166,8 @@
    "last_ok": "2026-12-11 08:36"
   },
   "VKOSPI(한국거래소 Open API)": {
-   "ok": false,
-   "last_ok": "2026-12-11 07:27",
-   "error": "ReadTimeout: HTTPSConnectionPool(host='data-dbg.krx.co.kr', port=443): Read timed out. (read timeout=30)"
+   "ok": true,
+   "last_ok": "2026-12-11 09:15"
   },
   "반도체 두 회사 코스피 시총 비중(한국거래소 Open API)": {
    "ok": false,
