@@ -235,7 +235,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <nav class="jump" aria-label="섹션 바로가기">
     <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
-    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">S&amp;P닮은해</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
+    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">S&amp;P닮은해</a><a href="#bearmemo">하락패턴</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
   </nav>
 
   <div class="bar p7" role="group" aria-label="기간">
@@ -1201,6 +1201,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <div class="src">출처: user: 사용자가 보내 준 그림 「하락장, 개미가 겪는 감정 변화」(@going_tothe_moon, 26.11.17 받음) · 그림 대신 글로 옮김, 자동 갱신 안 됨</div></div></div>
     <div class="vm-sec">4. 증권사 · 블로그 그림 <span class="sub">전망 · 과거 비교 (참고)</span></div>
     <div class="card" id="sppath"></div>
+    <div class="card" id="bearmemo"></div>
     <div class="card" id="mapath-mkt"></div>
     <div class="card" id="kwpath-mkt" style="padding:6px 14px"></div>
     <div class="card" id="eventcard"><h3><span>💥 이벤트는 촉매, 원인은 펀더멘털 (블로그 그림)</span></h3>
@@ -3039,6 +3040,36 @@ function renderSpPath() {
       annotations: [note(P.n, 0, `올해는 여기까지`, css('--ink')), note(n1 + 0.5, 1, '다음 해 →', css('--muted'))]}), CFG);
 }
 
+// 📌 하락장 패턴 메모 — user: 사용자 제공 글(26.12.11) 두 가지를 우리 자료로 확인(update.py build_bear): ① 빨리 빠지면 빨리 반등 ② 뭔가 부러져야 연준이 돈을 풂
+function renderBear() {
+  const B = DATA.bear, el = document.getElementById('bearmemo');
+  if (!B) { el.style.display = 'none'; return; }
+  const dot = s => s.slice(2).replace(/-/g, '.'), mon = n => n < 32 ? `${n}거래일` : `${n}거래일<span class="small">(약 ${Math.round(n / 21)}달)</span>`;
+  const yr = y => B.rows.find(r => r.peak.slice(0, 4) === y), ex = r => r ? `<b>${r.peak.slice(0, 4)}년</b> ${r.down}거래일 만에 ${fmtPct(r.dd)} → 회복 ${mon(r.rec)}` : '', c = B.cur;
+  // ② 지금 신호: AI 인프라 CDS 최고 · 지역은행 ETF · 하이일드 · 다음 FOMC 인하 확률(목표금리 상단보다 낮은 칸의 확률 합)
+  const cds = ((DATA.cds_board || {}).rows || []).filter(r => r.bp != null).sort((a, b) => b.bp - a.bp)[0], hy = DATA.hy, fw = DATA.fedwatch, f0 = fw && fw.table && fw.table[0];
+  const prob = cmp => f0 ? Math.round(f0.p.reduce((s, p, i) => s + (cmp(fw.levels[i]) ? p : 0), 0)) : null, cut = prob(l => l < fw.upper), hike = prob(l => l > fw.upper);
+  el.innerHTML = `<h3><span>📌 하락장 패턴 메모</span><span class="small">${dot(c.date)}</span></h3>
+    <div class="small" style="margin:2px 4px 6px">주가가 크게 빠질 때 되풀이된 모습을 <b>잊지 않게</b> 적어 둔 카드예요. 글은 받은 그대로, 숫자는 매일 자동으로 다시 계산해요.</div>
+    <div class="memo"><b>① 빨리 빠지면 반등도 빨리, 천천히 빠지면 반등도 늦게</b>
+      <div>· <b>받은 글</b>: 빨리 하락할수록 반등도 빨리 나오고(2018), 천천히 하락할수록 반등도 늦게 나와요(2022). 그래서 천천히 빠진 2022년이 훨씬 힘들었대요.</div>
+      <div>· <b>✅ 우리 계산</b>(S&amp;P500, ${B.first}년~): 고점에서 15% 넘게 빠진 <b>${B.rows.length}번</b> 가운데, 바닥까지 ${B.cut}거래일(약 5달) 안에 <b>빨리 빠진 ${B.fast.n}번</b>은 옛 고점을 되찾는 데 보통 <b>${mon(B.fast.rec)}</b>, <b>천천히 빠진 ${B.slow.n}번</b>은 보통 <b>${mon(B.slow.rec)}</b> 걸렸어요. 대체로 맞지만 예외도 있어요(아래 표).</div>
+      <div>· ${ex(yr('2018'))} / ${ex(yr('2022'))}</div>
+      <div>· <b>지금</b>: 고점(${dot(c.peak)}) 뒤 <b>${c.days}거래일째</b>, 고점보다 ${fmtPct(c.dd)} · 가장 낮았던 날 ${dot(c.low)} ${fmtPct(c.low_dd)}(${c.low_days}거래일째)${c.low_dd > -15 ? ' — 아직 15%까지 빠지진 않아 표엔 없어요' : ''}.</div>
+      <details class="srcs"><summary><b>15% 넘게 빠진 ${B.rows.length}번 모두 보기</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary>
+        <div class="tablebox" style="margin-top:4px"><table class="mt"><thead><tr><th>고점</th><th>바닥까지</th><th>하락폭</th><th>회복까지</th></tr></thead><tbody>${[...B.rows].sort((a, b) => a.down - b.down).map(r =>
+          `<tr><td>${r.peak.replace(/-/g, '.')}</td><td>${r.down <= B.cut ? `<b>${r.down}일</b>` : `${r.down}일`}</td><td>${fmtPct(r.dd)}</td><td>${r.rec}일</td></tr>`).join('')}</tbody></table></div>
+        <div class="small">빨리 빠진 순서. 일 = 거래일(한 달 ≈ 21거래일), 굵은 글씨 = ${B.cut}거래일 안. 회복 = 바닥에서 옛 고점 종가를 되찾은 날까지. '보통' = 가운데 값(중간값).</div></details></div>
+    <div class="memo"><b>② 아니면 중간에 뭔가 부러져야 해요 — 연준이 다시 돈을 풀게</b>
+      <div>· <b>받은 글</b>: 데이터센터 주식 하나가 휘청여 <b>연쇄 도산</b> 걱정이 커지거나, 지역은행 하나가 휘청여 <b>금융 불안</b>이 퍼져서, 연준(미국 중앙은행)이 "다시 돈을 푼다"는 신호가 나와야 한대요.</div>
+      <div>· <b>지금 신호(자동)</b></div>
+      ${cds ? `<div style="margin-left:10px">· 데이터센터(AI 인프라) 회사 부도 보험료(CDS) 최고: <b>${cds.name} ${fmtNum(cds.bp)}bp</b> <span class="small">(${dot(cds.date)} · ${cds.tier} 단계 · 🇺🇸 미국 탭 '신용위험')</span></div>` : ''}
+      ${B.kre ? `<div style="margin-left:10px">· 지역은행 주가(KRE): 1년 고점(${dot(B.kre.hi_d)})보다 <b>${fmtPct(B.kre.dd)}</b> <span class="small">(${dot(B.kre.date)} $${B.kre.last.toFixed(2)})</span></div>` : ''}
+      ${hy && hy.last != null ? `<div style="margin-left:10px">· 금융 불안 온도(하이일드 스프레드): <b>${hy.last.toFixed(2)}%</b>, 한 달 전보다 ${hy.d1m >= 0 ? '+' : '−'}${Math.abs(hy.d1m).toFixed(2)}%p <span class="small">(${dot(hy.last_date)} · 불안이 퍼지면 크게 뛰어요)</span></div>` : ''}
+      ${f0 ? `<div style="margin-left:10px">· 연준: 다음 회의(${dot(f0.date)}) <b>금리 인하 확률 ${cut}%</b> · 인상 ${hike}% — ${cut >= 50 ? '<b>시장이 "돈을 푼다" 쪽을 보기 시작했어요</b>' : hike >= 50 ? '시장은 오히려 <b>인상</b>을 보고 있어요. 아직 "돈을 푼다"는 신호가 없어요' : '아직 "돈을 푼다"는 신호가 없어요'} <span class="small">(📊 지표 탭 FOMC 확률 표)</span></div>` : ''}
+      <div class="src">받은 글 = user: 사용자 제공 글(26.12.11) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가 · KRE = 미국 지역은행 ETF(SPDR S&amp;P Regional Banking, Yahoo Finance) 종가 ÷ 최근 250거래일 최고 − 1 · CDS·하이일드·FOMC 확률은 각 탭의 자료 그대로</div></div>`;
+}
+
 // S&P500 계절성 메모 — 사용자 제공 그림 3장(변동성 계절성·도이치방크·골드만삭스) + 우리 계산(1950~, 10/27 → 12/31, 달별 평균), 올해 10/27 뒤 자동
 function renderSanta() {
   const S = DATA.santa, el = document.getElementById('seasonmemo');
@@ -4620,7 +4651,7 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderSpPath(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderSpPath(); renderBear(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;

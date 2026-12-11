@@ -613,7 +613,8 @@ def fetch_usmkt():
     import yfinance as yf
     for sym, name, start in [("^TNX", "us10y", "1962-01-01"), ("DX-Y.NYB", "dxy", "2020-01-01"), ("KRW=X", "usdkrw", "2020-01-01"),
                              ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "1985-01-01"),
-                             ("^RUT", "rut", "1987-01-01"), ("GC=F", "gold", "2000-01-01"), ("BTC-USD", "btc", "2014-01-01")]:
+                             ("^RUT", "rut", "1987-01-01"), ("GC=F", "gold", "2000-01-01"), ("BTC-USD", "btc", "2014-01-01"),
+                             ("KRE", "kre", "2020-01-01")]:  # KRE = 미국 지역은행 ETF(하락장 패턴 메모 '지역은행이 휘청' 신호, 26.12.11)
         v = yf.download(sym, start=start, progress=False, auto_adjust=False)["Close"].squeeze().dropna()
         if v.empty:
             raise RuntimeError(f"{sym} 데이터가 비어 있음")
@@ -1623,6 +1624,47 @@ def build_path():
         an.append({"y": y, "fixed": y in fixed, "corr": dict((b, a) for a, b in sims)[y], "rank": [b for _, b in sims].index(y) + 1, "n1": n1, "d": d, "p": p,
                    "same": d[k], "ye": ch(n1 - 1), "ye2": ch(len(p) - 1), "low": {"date": d[lo], "chg": ch(lo)}})
     return {"year": now_y, "n": n, "date": cur_d[-1], "d": cur_d, "p": cur, "an": an, "cands": len(sims), "first": int(yr.iloc[0]) + 1}
+
+
+def _dd_episodes(v, lim):
+    # 종가 목록 → 고점에서 lim(예 −0.15) 넘게 빠졌다가 그 고점을 되찾은 구간 [(고점 자리, 바닥 자리, 회복 자리)], 그리고 아직 진행 중인 (고점 자리, 바닥 자리)
+    eps, pk, lo = [], 0, 0
+    for i in range(1, len(v)):
+        if v[i] >= v[pk]:
+            if v[lo] / v[pk] - 1 <= lim:
+                eps.append((pk, lo, i))
+            pk = lo = i
+        elif v[i] < v[lo]:
+            lo = i
+    return eps, (pk, lo)
+
+
+assert _dd_episodes([100, 90, 101, 80, 70, 95, 102, 99], -0.15) == ([(2, 4, 6)], (6, 7))
+
+BEAR_FAST = 100  # 바닥까지 이 거래일 수 안이면 '빨리 빠진 하락'(이 대시보드가 정한 칸, 약 5달)
+
+
+def build_bear():
+    # 하락장 패턴 메모(user: 사용자 제공 글 26.12.11 '빨리 하락할수록 반등도 빨리(2018), 천천히 하락할수록 늦게(2022)')를 S&P500 일별 종가(1950~)로 확인:
+    # 종가 고점에서 15% 넘게 빠진 구간마다 바닥까지 거래일 수 · 하락폭 · 바닥에서 고점을 되찾기까지 거래일 수. + 지역은행 ETF(KRE) 1년 고점 대비
+    hp, cp = os.path.join(DATA, "sp500_1950.csv"), os.path.join(DATA, "sp500.csv")
+    if not (os.path.exists(hp) and os.path.exists(cp)):
+        return None
+    s = pd.concat([pd.read_csv(hp, dtype={"date": str}), pd.read_csv(cp, dtype={"date": str})]).drop_duplicates("date", keep="last")
+    s = s.set_index("date")["sp500"].sort_index()
+    v, d = s.tolist(), s.index.tolist()
+    eps, (pk, lo) = _dd_episodes(v, -0.15)
+    pc = lambda a, b: round((v[a] / v[b] - 1) * 100, 1)  # noqa: E731
+    rows = [{"peak": d[p], "low": d[q], "down": q - p, "dd": pc(q, p), "rec": r - q} for p, q, r in eps]
+    med = lambda x: (lambda y: None if not y else round((y[(len(y) - 1) // 2] + y[len(y) // 2]) / 2))(sorted(x))  # noqa: E731
+    grp = lambda f: (lambda g: {"n": len(g), "rec": med([r["rec"] for r in g])})([r for r in rows if f(r["down"])])  # noqa: E731
+    out = {"rows": rows, "first": d[0][:4], "cut": BEAR_FAST, "fast": grp(lambda x: x <= BEAR_FAST), "slow": grp(lambda x: x > BEAR_FAST),
+           "cur": {"date": d[-1], "peak": d[pk], "days": len(v) - 1 - pk, "dd": pc(-1, pk), "low": d[lo], "low_dd": pc(lo, pk), "low_days": lo - pk}}
+    kp = os.path.join(DATA, "kre.csv")
+    if os.path.exists(kp):
+        k = pd.read_csv(kp, dtype={"date": str}).set_index("date")["kre"].dropna().iloc[-250:]
+        out["kre"] = {"date": k.index[-1], "last": round(float(k.iloc[-1]), 2), "hi": round(float(k.max()), 2), "hi_d": k.idxmax(), "dd": round((float(k.iloc[-1]) / float(k.max()) - 1) * 100, 1)}
+    return out
 
 
 def build_kosdaq_oddeven():
@@ -3486,6 +3528,7 @@ def build():
     out["idx_temp"] = build_idx_temp()
     out["mute"] = build_mute()
     out["sp_path"] = build_path()
+    out["bear"] = build_bear()
     out["fut"] = build_futures()
     out["kr_fwd"] = build_kr_fwd()
     tp = os.path.join(DATA, "kr_today.json")
