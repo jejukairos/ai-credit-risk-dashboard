@@ -516,6 +516,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div class="glossary" style="margin:0 0 10px">
       <div><b>WTI</b> 미국에서 거래되는 <b>원유 1배럴(약 159리터) 가격</b>(달러)이에요. 세계 기름값의 기준이에요.</div>
       <div><b>왜 봐요?</b> 기름값이 오르면 물가가 오르고 → 금리를 내리기 어려워지고 → 빚 많은 회사들의 이자 부담이 커져요. 그래서 CDS·하이일드와 함께 보면 좋아요.</div>
+      <div><b>🛢 유가 단순 판단</b>: <b>$90 위 🔴 위험 · $80대 🟡 경계 · $70대 🟢 안정</b>. 유가는 물가에 가장 큰 영향을 주는 것이라 중요하대요. 그리고 <b>유가가 내릴 때 가장 민감하게 움직이는 건 여행주</b>(항공·여행 회사)래요. <span class="small">(user: 사용자 제공 글 26.12.12 · 글에 기름 종류가 없어 여기선 WTI로 판단)</span></div>
     </div>
     <div class="fgtop"><div class="fgscore" id="wtiscore">–</div><div><div class="fgrating" id="wtirating"></div><div class="small" id="wtiprev"></div></div></div>
     <div class="small" id="wtidd" style="margin:2px 4px 0;font-size:12px;color:var(--ink)"></div>
@@ -3688,6 +3689,9 @@ function renderFut(k, nm) {
       {xref: 'paper', x: 1, xanchor: 'left', xshift: 2, yref: 'y3', y: rl, showarrow: false, text: `<b>${rl.toFixed(2)}</b>`, font: {size: 10, color: '#fff'}, bgcolor: '#555'}]}), CFG);
 }
 
+// 🛢 유가 단순 판단(user: 사용자 제공 글 26.12.12): $90 위 🔴 위험 · $80대 🟡 경계 · $70대 🟢 안정. 글에 기름 종류가 없어 WTI로 봄, $70 아래는 글에 칸이 없음
+const OIL_BANDS = [[90, '🔴', '위험', '--bad'], [80, '🟡', '경계', '--warn'], [70, '🟢', '안정', '--good']];
+const oilLight = v => { const b = OIL_BANDS.find(([lo]) => v >= lo); return b ? {e: b[1], t: b[2], c: b[3]} : {e: '🟢', t: '$70 아래(글엔 칸이 없어요)', c: '--good'}; };
 function renderWti() {
   const w = DATA.wti;
   if (!w) return;
@@ -3701,15 +3705,18 @@ function renderWti() {
   const xs = xStartFor(last, w.x[0]);
   // 고점 대비 하락률 칸(사용자 요청 26.12.11, 지수 칸과 같은 모양). 2008년 고점을 아직 못 넘어서 2008년 뒤가 모두 한 하락기라 동그라미·횟수는 안 씀
   const D = maDd(w.y).dd, n = w.y.length - 1, pi = w.y.indexOf(Math.max(...w.y)), lo = Math.min(-25, ...D.filter((_, i) => w.x[i] >= xs));
-  document.getElementById('wtidd').innerHTML = `자료 전체 고점(${md(w.x[pi])} $${w.y[pi].toFixed(2)}) 대비 <b${D[n] <= -20 ? ' class="down"' : ''}>${D[n] > -0.05 ? '고점이에요' : '−' + Math.abs(D[n]).toFixed(1) + '%'}</b> · 최근 1년 최고 대비 <b>${fmtPct((w.last / w.max_1y.value - 1) * 100)}</b>`;
+  const L = oilLight(w.last), yr = padRange(w.y.filter((_, i) => w.x[i] >= xs), false);
+  document.getElementById('wtidd').innerHTML = `<div style="margin-bottom:3px">🛢 <b>유가 단순 판단</b>: <b style="color:var(${L.c})">${L.e} ${L.t}</b> <span class="small">— $90 위 🔴 위험 · $80대 🟡 경계 · $70대 🟢 안정 (색 띠)</span></div>자료 전체 고점(${md(w.x[pi])} $${w.y[pi].toFixed(2)}) 대비 <b${D[n] <= -20 ? ' class="down"' : ''}>${D[n] > -0.05 ? '고점이에요' : '−' + Math.abs(D[n]).toFixed(1) + '%'}</b> · 최근 1년 최고 대비 <b>${fmtPct((w.last / w.max_1y.value - 1) * 100)}</b>`;
   Plotly.react('wtiplot', [{x: w.x, y: w.y, type: 'scatter', mode: 'lines', name: 'WTI', line: {color: css('--price'), width: 2}, hovertemplate: '$%{y:.2f}<extra></extra>'},
     {x: w.x, y: D, yaxis: 'y2', type: 'scatter', mode: 'lines', fill: 'tozeroy', line: {color: css('--bad'), width: 1}, fillcolor: 'rgba(208,59,59,0.22)', hovertemplate: '고점 대비 %{y:.1f}%<extra></extra>'}],
     tagLast(Object.assign(baseLayout(), {
       showlegend: false, hoversubplots: 'axis', margin: {l: 44, r: 10, t: 6, b: 26},
-      shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: -20, y1: -20, line: {color: css('--bad'), width: 1, dash: 'dash'}}],
+      shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: -20, y1: -20, line: {color: css('--bad'), width: 1, dash: 'dash'}},
+        ...OIL_BANDS.map(([lo, , , c], i) => [Math.max(lo, yr[0]), Math.min(i ? OIL_BANDS[i - 1][0] : Infinity, yr[1]), c]).filter(([a, b]) => a < b).map(([a, b, c]) =>
+          ({type: 'rect', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: a, y1: b, fillcolor: css(c), opacity: 0.09, line: {width: 0}, layer: 'below'}))],
       annotations: [{xref: 'paper', yref: 'paper', x: 0, y: 0.35, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: '<b>고점 대비 하락률</b> (점선 −20%)', font: {size: 10, color: css('--ink2')}}],
       xaxis: axis({type: 'date', range: [xs, last], tickformat: TF(), hoverformat: '%Y-%m-%d', anchor: 'y2'}),
-      yaxis: axis({range: padRange(w.y.filter((_, i) => w.x[i] >= xs), false), tickprefix: '$', domain: [0.42, 1]}),
+      yaxis: axis({range: yr, tickprefix: '$', domain: [0.42, 1]}),
       yaxis2: axis({domain: [0, 0.34], range: [lo * 1.3, 3], ticksuffix: '%'}),
     }), [[w.y, 'y', v => '$' + v.toFixed(2), css('--ink')], [D, 'y2', v => v.toFixed(1) + '%', css('--bad')]]), CFG);
 }
@@ -4556,7 +4563,7 @@ function renderInd() {
     ['💱 환율 · 원자재', [
       ['dxy', '달러인덱스', '달러의 힘 — 오르면 주식에 부담', O(U.dxy), 'hi', N(2)],
       ['usdkrw', '원/달러 환율', '1달러를 사는 데 드는 원화', O(U.usdkrw), 'hi', N(1, '원')],
-      ['wti', 'WTI 유가', '미국 원유 1배럴 가격', O(D.wti), 'hi', N(2, '', false, '$')],
+      ['wti', 'WTI 유가', `미국 원유 1배럴 가격 — ${D.wti ? (L => `${L.e} ${L.t} · `)(oilLight(D.wti.last)) : ''}$90 위 위험 · 80대 경계 · 70대 안정`, O(D.wti), 'hi', N(2, '', false, '$')],
       ['gold', '금', '1온스(약 31g) 가격', O(U.gold), null, N(0, '', false, '$')],
       ['btc', '비트코인', '1개 가격', O(U.btc), null, N(0, '', false, '$')]]],
     ['🏭 경기 · 반도체 · AI', [
@@ -4626,7 +4633,7 @@ function renderMonitor() {
     grp('금리 · 달러 · 원자재'),
     safe(() => { const v = U.us10y; return row('미국채 10년', v.last.toFixed(2) + '%', v.last_date, c2(dp(v.d1, 2, '%p'), dp(v.w1, 2, '%p')), st(), 'sec-us10y'); }),
     safe(() => { const v = U.dxy; return row('달러인덱스', v.last.toFixed(2), v.last_date, c2(fmtPct(v.d1), fmtPct(v.w1)), st(), 'sec-dxy'); }),
-    safe(() => { const w = D.wti; return row('WTI', '$' + w.last.toFixed(2), w.last_date, c2(fmtPct((w.last / ago(w.y, 1) - 1) * 100), fmtPct((w.last / ago(w.y) - 1) * 100)), st(), 'sec-usprice'); }),
+    safe(() => { const w = D.wti; return row('WTI', '$' + w.last.toFixed(2), w.last_date, c2(fmtPct((w.last / ago(w.y, 1) - 1) * 100), fmtPct((w.last / ago(w.y) - 1) * 100)), (L => st(`${L.e} ${L.t.slice(0, 2) === '$7' ? '안정' : L.t}`, {위험: 'hot', 경계: 'warm'}[L.t]))(oilLight(w.last)), 'sec-usprice'); }),
     grp('AI'),
     safe(() => { const s = D.silicon.find(x => x.name === 'H100'); return row('GPU H100<br><span class="small">시간당 임대</span>', '$' + s.last.toFixed(2), s.last_date, c2(fmtPct((s.last / ago(s.y, 1) - 1) * 100), fmtPct(s.w1)), st(), 'sec-gpu'); })];
   const kr = [grp('지수'),
