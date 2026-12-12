@@ -1,8 +1,8 @@
 ticker,date,insider,position,shares,value,text,ownership,kind
 AVGO,2026-07-10,DELLY GAYLA J,Director,500,0.0,Stock Gift at price 0.00 per share.,D,gift
 AVGO,2026-07-10,BRAZEAL MARK DAVID,Officer,25000,10033225.0,Sale at price 401.33 per share.,D,sale
-AVGO,2026-07-08,DELLY GAYLA J,Director,1890,728368.0,Sale at price 385.38 per share.,D,sale
 AVGO,2026-07-08,BRAZEAL MARK DAVID,Officer,25000,9479700.0,Sale at price 379.19 per share.,D,sale
+AVGO,2026-07-08,DELLY GAYLA J,Director,1890,728368.0,Sale at price 385.38 per share.,D,sale
 AVGO,2026-06-29,PAGE JUSTINE F.,Director,1602,598916.0,Sale at price 373.86 per share.,D,sale
 AVGO,2026-06-25,BRAZEAL MARK DAVID,Officer,25000,9675000.0,Sale at price 387.00 per share.,D,sale
 AVGO,2026-06-24,SAMUELI HENRY,Director,336893,0.0,Stock Gift at price 0.00 per share.,D/I,gift
@@ -23,16 +23,16 @@ AVGO,2026-04-09,DELLY GAYLA J,Director,1000,358310.0,Sale at price 358.31 per sh
 AVGO,2026-04-08,TAN HOCK E,Chief Executive Officer,22000,0.0,Stock Gift at price 0.00 per share.,D,gift
 AVGO,2026-04-08,PAGE JUSTINE F.,Director,2018,712354.0,Sale at price 353.00 per share.,D,sale
 AVGO,2026-04-08,KAWWAS CHARLIE B,Officer,10000,3452270.0,Sale at price 345.23 per share.,I,sale
-AVGO,2026-03-17,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,60154,19452716.0,Sale at price 318.05 - 328.52 per share.,D,sale
 AVGO,2026-03-17,VELAGA S. RAM,Officer,64379,20819103.0,Sale at price 317.95 - 328.77 per share.,D,sale
-AVGO,2026-03-17,KAWWAS CHARLIE B,Officer,64834,20966675.0,Sale at price 317.97 - 328.70 per share.,D,sale
 AVGO,2026-03-17,BRAZEAL MARK DAVID,Officer,83682,27061694.0,Sale at price 317.97 - 328.84 per share.,D,sale
+AVGO,2026-03-17,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,60154,19452716.0,Sale at price 318.05 - 328.52 per share.,D,sale
+AVGO,2026-03-17,KAWWAS CHARLIE B,Officer,64834,20966675.0,Sale at price 317.97 - 328.70 per share.,D,sale
 AVGO,2026-03-02,VELAGA S. RAM,Officer,125000,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2026-03-02,KAWWAS CHARLIE B,Officer,125000,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2026-03-02,BRAZEAL MARK DAVID,Officer,151250,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2026-03-02,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,110640,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
-AVGO,2026-01-06,TAN HOCK E,Chief Executive Officer,70000,24310684.0,Sale at price 346.75 - 348.28 per share.,D,sale
 AVGO,2026-01-06,BRAZEAL MARK DAVID,Officer,30000,10413693.0,Sale at price 346.99 - 347.66 per share.,D,sale
+AVGO,2026-01-06,TAN HOCK E,Chief Executive Officer,70000,24310684.0,Sale at price 346.75 - 348.28 per share.,D,sale
 AVGO,2025-12-31,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,30000,10434603.0,Sale at price 346.64 - 347.82 per share.,D,sale
 AVGO,2025-12-26,BRAZEAL MARK DAVID,Officer,25921,9126058.0,Sale at price 352.07 per share.,D,sale
 AVGO,2025-12-23,TAN HOCK E,Chief Executive Officer,100000,34564807.0,Sale at price 339.11 - 349.85 per share.,I,sale
@@ -113,14 +113,14 @@ CRWV,2026-11-20,GOLDBERG CHEN,Officer,9053,382794.0,Sale at price 42.28 per shar
 CRWV,2026-11-20,MCVEETY KRISTEN J,General Counsel,4173,176450.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,VENTURO BRIAN M,Officer and Director,6187,261612.0,Sale at price 42.28 per share.,D,sale
 CRWV,2026-11-20,JAIN SACHIN,Chief Operating Officer,7655,323679.0,Sale at price 42.28 per share.,D,sale
+CRWV,2026-11-20,INTRATOR MICHAEL N,Chief Executive Officer,23443,,,D,other
 CRWV,2026-11-20,JAIN SACHIN,Chief Operating Officer,15645,,,D,other
+CRWV,2026-11-20,MCBEE BRANNIN,Officer,8038,,,D,other
 CRWV,2026-11-20,BAKER JEFFREY R,Officer,2425,,,D,other
 CRWV,2026-11-20,AGRAWAL NITIN,Chief Financial Officer,19450,,,D,other
-CRWV,2026-11-20,MCBEE BRANNIN,Officer,8038,,,D,other
 CRWV,2026-11-20,MCVEETY KRISTEN J,General Counsel,7696,,,D,other
 CRWV,2026-11-20,VENTURO BRIAN M,Officer and Director,11387,,,D,other
 CRWV,2026-11-20,GOLDBERG CHEN,Officer,16733,,,D,other
-CRWV,2026-11-20,INTRATOR MICHAEL N,Chief Executive Officer,23443,,,D,other
 CRWV,2026-11-10,HUTCHINS GLENN H,Director,1440,,,D,other
 CRWV,2026-11-09,JAIN SACHIN,Chief Operating Officer,13611,629237.0,Sale at price 46.23 per share.,D,sale
 CRWV,2026-11-06,JAIN SACHIN,Chief Operating Officer,33740,,,D,other
@@ -144,8 +144,8 @@ CRWV,2026-09-14,AGRAWAL NITIN,Chief Financial Officer,66576,5572345.0,Sale at pr
 CRWV,2026-09-14,WHITMAN MARGARET C.,Director,1200,,,D,other
 CRWV,2026-09-11,AGRAWAL NITIN,Chief Financial Officer,122340,,,D,other
 CRWV,2026-09-08,INTRATOR MICHAEL N,Chief Executive Officer,307692,30794542.0,Sale at price 93.35 - 104.44 per share.,D/I,sale
-CRWV,2026-09-08,MCVEETY KRISTEN J,General Counsel,97500,9158766.0,Sale at price 93.54 - 94.47 per share.,D,sale
 CRWV,2026-09-08,GOLDBERG CHEN,Officer,22424,2150715.0,Sale at price 92.97 - 100.00 per share.,D,sale
+CRWV,2026-09-08,MCVEETY KRISTEN J,General Counsel,97500,9158766.0,Sale at price 93.54 - 94.47 per share.,D,sale
 CRWV,2026-09-08,MCVEETY KRISTEN J,General Counsel,97500,53625.0,Conversion of Exercise of derivative security at price 0.55 per share.,D,other
 CRWV,2026-09-08,INTRATOR MICHAEL N,Chief Executive Officer,107692,,,I,other
 CRWV,2026-09-01,INTRATOR MICHAEL N,Chief Executive Officer,307692,25127375.0,Sale at price 81.20 - 82.54 per share.,D/I,sale
@@ -163,9 +163,9 @@ CRWV,2026-08-20,BAKER JEFFREY R,Officer,1256,115401.0,Sale at price 91.88 per sh
 CRWV,2026-08-20,MCBEE BRANNIN,Officer,3610,331687.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,AGRAWAL NITIN,Chief Financial Officer,10062,924497.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,INTRATOR MICHAEL N,Chief Executive Officer,13129,1206293.0,Sale at price 91.88 per share.,D,sale
+CRWV,2026-08-20,GOLDBERG CHEN,Officer,8628,792741.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,MCVEETY KRISTEN J,General Counsel,3980,365682.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,VENTURO BRIAN M,Officer and Director,5899,542000.0,Sale at price 91.88 per share.,D,sale
-CRWV,2026-08-20,GOLDBERG CHEN,Officer,8628,792741.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,JAIN SACHIN,Chief Operating Officer,6339,582427.0,Sale at price 91.88 per share.,D,sale
 CRWV,2026-08-20,JAIN SACHIN,Chief Operating Officer,15646,,,D,other
 CRWV,2026-08-20,BAKER JEFFREY R,Officer,2426,,,D,other
@@ -225,9 +225,9 @@ CRWV,2026-07-20,MCBEE BRANNIN,Officer,194000,,,D/I,other
 CRWV,2026-07-20,MCBEE BRANNIN,Officer,55500,,,I,other
 CRWV,2026-07-14,INTRATOR MICHAEL N,Chief Executive Officer,307692,24877050.0,Sale at price 79.21 - 85.72 per share.,D/I,sale
 CRWV,2026-07-14,INTRATOR MICHAEL N,Chief Executive Officer,107692,,,I,other
+CRWV,2026-07-13,MCBEE BRANNIN,Officer,197000,16674887.0,Sale at price 83.26 - 88.21 per share.,D/I,sale
 CRWV,2026-07-13,MCBEE BRANNIN,Officer,53000,4486099.0,Sale at price 83.27 - 88.25 per share.,I,sale
 CRWV,2026-07-13,AGRAWAL NITIN,Chief Financial Officer,65055,5512786.0,Sale at price 83.26 - 88.25 per share.,D,sale
-CRWV,2026-07-13,MCBEE BRANNIN,Officer,197000,16674887.0,Sale at price 83.26 - 88.21 per share.,D/I,sale
 CRWV,2026-07-13,MCBEE BRANNIN,Officer,197000,,,D/I,other
 CRWV,2026-07-13,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-07-08,AGRAWAL NITIN,Chief Financial Officer,3,249.0,Sale at price 82.98 per share.,D,sale
@@ -242,12 +242,12 @@ CRWV,2026-07-06,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-07-01,VENTURO BRIAN M,Officer and Director,142405,12957630.0,Sale at price 85.63 - 95.69 per share.,D/I,sale
 CRWV,2026-07-01,VENTURO BRIAN M,Officer and Director,203683,,,D/I,other
 CRWV,2026-06-30,BAKER JEFFREY R,Officer,4,383.0,Sale at price 95.69 per share.,D,sale
+CRWV,2026-06-30,MCBEE BRANNIN,Officer,57207,5473451.0,Sale at price 90.23 - 98.31 per share.,D/I,sale
 CRWV,2026-06-30,AGRAWAL NITIN,Chief Financial Officer,4,383.0,Sale at price 95.69 per share.,D,sale
 CRWV,2026-06-30,INTRATOR MICHAEL N,Chief Executive Officer,386252,37706822.0,Sale at price 94.66 - 99.54 per share.,D/I,sale
-CRWV,2026-06-30,JAIN SACHIN,Chief Operating Officer,3,287.0,Sale at price 95.69 per share.,D,sale
-CRWV,2026-06-30,MCBEE BRANNIN,Officer,57207,5473451.0,Sale at price 90.23 - 98.31 per share.,D/I,sale
-CRWV,2026-06-30,MCVEETY KRISTEN J,General Counsel,4,383.0,Sale at price 95.69 per share.,D,sale
 CRWV,2026-06-30,GOLDBERG CHEN,Officer,4,383.0,Sale at price 95.69 per share.,D,sale
+CRWV,2026-06-30,MCVEETY KRISTEN J,General Counsel,4,383.0,Sale at price 95.69 per share.,D,sale
+CRWV,2026-06-30,JAIN SACHIN,Chief Operating Officer,3,287.0,Sale at price 95.69 per share.,D,sale
 CRWV,2026-06-30,JAIN SACHIN,Chief Operating Officer,7,,,D,other
 CRWV,2026-06-30,BAKER JEFFREY R,Officer,7,,,D,other
 CRWV,2026-06-30,AGRAWAL NITIN,Chief Financial Officer,7,,,D,other
