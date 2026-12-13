@@ -609,10 +609,10 @@ def fetch_wti():
 
 
 def fetch_usmkt():
-    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥 종합(^IXIC, 26.12.10 사용자 요청으로 나스닥100 ^NDX 대신)·필라델피아 반도체 지수(^SOX)·러셀2000(^RUT)·금 선물(GC=F)·비트코인(BTC-USD). S&P500은 fetch_prices가 sp500.csv로 받음
+    # 미국채 10년물 금리(%, ^TNX)·달러인덱스(DX-Y.NYB)·원/달러 환율(KRW=X)·나스닥 종합(^IXIC, 26.12.10 사용자 요청으로 나스닥100 ^NDX 대신)·나스닥100(^NDX, 트럼프 1기 데자뷰 카드용 26.12.13)·필라델피아 반도체 지수(^SOX)·러셀2000(^RUT)·금 선물(GC=F)·비트코인(BTC-USD). S&P500은 fetch_prices가 sp500.csv로 받음
     import yfinance as yf
     for sym, name, start in [("^TNX", "us10y", "1962-01-01"), ("DX-Y.NYB", "dxy", "2020-01-01"), ("KRW=X", "usdkrw", "2020-01-01"),
-                             ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "1985-01-01"),
+                             ("^SOX", "sox", "1994-01-01"), ("^IXIC", "nasdaq", "1985-01-01"), ("^NDX", "ndx", "1985-01-01"),
                              ("^RUT", "rut", "1987-01-01"), ("GC=F", "gold", "2000-01-01"), ("BTC-USD", "btc", "2014-01-01"),
                              ("KRE", "kre", "2020-01-01")]:  # KRE = 미국 지역은행 ETF(하락장 패턴 메모 '지역은행이 휘청' 신호, 26.12.11)
         v = yf.download(sym, start=start, progress=False, auto_adjust=False)["Close"].squeeze().dropna()
@@ -1584,7 +1584,17 @@ def build_santa():
             "month_avg": [round(float(v), 2) for v in m.groupby(m.index.month).mean()], "year": now_y, "cur": cur}
 
 
-PATH_FIXED = {2026: [2018]}  # 올해 → 꼭 같이 그릴 해. user: 사용자 제공 그림 'S&P 500 Price Path: 2026 vs 2018'(26.12.11)
+PATH_FIXED = {2026: [2018]}  # 올해 → 꼭 같이 그릴 해. user: 사용자 제공 그림 'S&P 500 Price Path: 2026 vs 2018'(26.12.11)·'트럼프 1기 vs 현재, 매우 유사한 흐름'(26.12.13)
+TRUMP_TERMS = [2017, 2025]  # 트럼프 1기·2기 임기 첫 해(4년씩). user: 사용자 제공 그림 '나스닥100(1기 vs 현재)'(26.12.13) — 그림과 같게 취임일이 아니라 그해 1월부터
+
+
+def _load_px(col, *files):
+    # data/ 의 종가 CSV 여러 개(옛 자료 → 새 자료 순)를 날짜로 이어 붙인 Series. 파일이 하나라도 없으면 None
+    ps = [os.path.join(DATA, f) for f in files]
+    if not all(map(os.path.exists, ps)):
+        return None
+    s = pd.concat([pd.read_csv(p, dtype={"date": str}) for p in ps]).drop_duplicates("date", keep="last")
+    return s.set_index("date")[col].dropna().sort_index()
 
 
 def _path_corr(a, b):
@@ -1596,14 +1606,11 @@ def _path_corr(a, b):
 assert round(_path_corr([1, 2, 3], [2, 4, 6, 0]), 6) == 1 and round(_path_corr([1, 2, 3], [3, 2, 1]), 6) == -1
 
 
-def build_path():
-    # S&P500 올해 vs 과거 해 경로: n번째 거래일 누적 수익률 = 종가 ÷ 전해 마지막 종가 − 1(과거 해는 다음 해 말까지 이어 그림).
-    # 닮은 해 = 올해 지금까지와 _path_corr 이 가장 큰 해(1951~재작년: 전해 종가·다음 해가 다 있는 해). 꼭 그릴 해(PATH_FIXED)까지 합쳐 2개
-    hp, cp = os.path.join(DATA, "sp500_1950.csv"), os.path.join(DATA, "sp500.csv")
-    if not (os.path.exists(hp) and os.path.exists(cp)):
+def build_path(s):
+    # 지수(S&P500·나스닥100) 올해 vs 과거 해 경로: n번째 거래일 누적 수익률 = 종가 ÷ 전해 마지막 종가 − 1(과거 해는 다음 해 말까지 이어 그림).
+    # 닮은 해 = 올해 지금까지와 _path_corr 이 가장 큰 해(자료 첫 해 다음 해~재작년: 전해 종가·다음 해가 다 있는 해). 꼭 그릴 해(PATH_FIXED)까지 합쳐 2개
+    if s is None:
         return None
-    s = pd.concat([pd.read_csv(hp, dtype={"date": str}), pd.read_csv(cp, dtype={"date": str})]).drop_duplicates("date", keep="last")
-    s = s.set_index("date")["sp500"].sort_index()
     yr = pd.Series(s.index.str[:4].astype(int), index=s.index)
     now_y = int(yr.iloc[-1])
 
@@ -1624,6 +1631,22 @@ def build_path():
         an.append({"y": y, "fixed": y in fixed, "corr": dict((b, a) for a, b in sims)[y], "rank": [b for _, b in sims].index(y) + 1, "n1": n1, "d": d, "p": p,
                    "same": d[k], "ye": ch(n1 - 1), "ye2": ch(len(p) - 1), "low": {"date": d[lo], "chg": ch(lo)}})
     return {"year": now_y, "n": n, "date": cur_d[-1], "d": cur_d, "p": cur, "an": an, "cands": len(sims), "first": int(yr.iloc[0]) + 1}
+
+
+def build_term(s):
+    # 트럼프 임기마다 4년 길: 임기 첫 해 n번째 거래일 누적 수익률 = 종가 ÷ 첫 해 전해 마지막 종가 − 1(임기 마지막 해 말까지).
+    # 지금 임기와 같은 n번째 거래일 뒤 1기는 임기 끝까지 얼마나 갔나, 그 사이 가장 낮았던 날
+    if s is None:
+        return None
+    t = []
+    for y in TRUMP_TERMS:
+        seg, base = s[(s.index >= str(y)) & (s.index < str(y + 4))], s[s.index < str(y)]
+        t.append({"y": y, "base_d": base.index[-1], "d": seg.index.tolist(), "p": [round(float(v), 2) for v in (seg / float(base.iloc[-1]) - 1) * 100]})
+    p, k = t[0]["p"], min(len(t[1]["p"]), len(t[0]["p"])) - 1
+    lo = min(range(k, len(p)), key=lambda i: p[i])
+    ch = lambda i: round(((1 + p[i] / 100) / (1 + p[k] / 100) - 1) * 100, 1)  # noqa: E731
+    assert abs(p[-1] - 165.0) < 0.5, p[-1]  # 나스닥100 1기(2017~2020) = 받은 그림 +165.0%와 같아야 함
+    return {"terms": t, "n": len(t[1]["p"]), "same": t[0]["d"][k], "same_p": p[k], "rest": ch(len(p) - 1), "low": {"date": t[0]["d"][lo], "chg": ch(lo)}}
 
 
 def _dd_episodes(v, lim):
@@ -3527,7 +3550,10 @@ def build():
     out["kr_thermo"] = build_kr_thermo()
     out["idx_temp"] = build_idx_temp()
     out["mute"] = build_mute()
-    out["sp_path"] = build_path()
+    ndx = _load_px("ndx", "ndx.csv")
+    out["sp_path"] = build_path(_load_px("sp500", "sp500_1950.csv", "sp500.csv"))
+    out["ndx_path"] = build_path(ndx)
+    out["trump_term"] = build_term(ndx)
     out["bear"] = build_bear()
     out["fut"] = build_futures()
     out["kr_fwd"] = build_kr_fwd()

@@ -235,7 +235,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <nav class="jump" aria-label="섹션 바로가기">
     <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
-    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">S&amp;P닮은해</a><a href="#bearmemo">하락패턴</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
+    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">닮은해·트럼프1기</a><a href="#bearmemo">하락패턴</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
   </nav>
 
   <div class="bar p7" role="group" aria-label="기간">
@@ -3018,27 +3018,40 @@ function renderMidterm() {
     <div class="src">출처: 주장 = user: 사용자 제공 방송 요약(26.11) · 그림 = user: 사용자 제공 그림 '미국 중간선거 뒤 S&amp;P지수 흐름'(@going_tothe_moon, 26.11.03) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가(1950~). 선거일 = 11월 첫 월요일 다음 화요일, 1·2·3·6·12개월 뒤(그날 쉬면 그 전 거래일) 종가 ÷ 선거일 종가 − 1, 배당 빼고 가격만.</div></details>`;
 }
 
-// S&P500 올해 길 vs 닮은 해 — 사용자 제공 그림 'S&P 500 Price Path: 2026 vs 2018'(26.12.11)을 우리 자료로 다시 그림(update.py build_path). 닮은 해는 매일 다시 고름
+// 📈 올해 길 vs 닮은 해(S&P500·나스닥100, update.py build_path) + 나스닥100 트럼프 1기 vs 2기 임기 길(build_term) — user: 사용자 제공 그림·글(26.12.11·26.12.13)
 function renderSpPath() {
-  const P = DATA.sp_path, el = document.getElementById('sppath');
-  if (!P || !P.an.length) { el.style.display = 'none'; return; }
-  const dot = s => s.slice(2).replace(/-/g, '.'), cols = [css('--bad'), css('--g1'), css('--g3')], seq = a => a.map((_, i) => i + 1), nm = a => `${a.y}→${a.y + 1}년`;
-  el.innerHTML = `<h3><span>S&amp;P500 올해 길 vs 닮은 해</span><span class="small">${dot(P.date)}</span></h3>
-    <div class="small" style="margin:2px 4px 6px">올해 첫날부터 주가가 걸어온 길(<b>검은 선</b>)을 옛날 해와 겹쳐 본 그림이에요. 닮은 해가 그 뒤 어떻게 갔는지 볼 수 있지만, <b>이번에도 똑같이 간다는 뜻은 아니에요</b>.</div>
-    <div class="small" style="margin:0 4px 2px;display:flex;flex-wrap:wrap;gap:4px 12px"><span><i style="color:${css('--ink')};font-style:normal">●</i> ${P.year}년(올해, ${P.n}번째 거래일) <b>${fmtPct(P.p[P.n - 1])}</b></span>${P.an.map((a, i) => `<span><i style="color:${cols[i]};font-style:normal">●</i> ${nm(a)}</span>`).join('')}</div>
-    <div id="sppathplot" style="height:300px"></div>
-    <div class="memo">${P.an.map((a, i) => `<div>· <b style="color:${cols[i]}">${nm(a)}</b> <span class="small">(${a.fixed ? '사용자 제공 그림이 고른 해' : '자동으로 찾은 가장 닮은 해'} · 닮은 정도 ${a.corr.toFixed(2)}, ${P.cands}개 해 중 ${a.rank}번째)</span>: 같은 ${P.n}번째 거래일(${dot(a.same)}) 뒤 그해 말까지 ${fmtPct(a.ye)} · 다음 해 말까지 ${fmtPct(a.ye2)} · 그 사이 가장 낮았던 날 ${dot(a.low.date)} ${fmtPct(a.low.chg)}</div>`).join('')}
-      <div class="small">닮은 해는 재는 방법에 따라 달라져요. 여기선 오르내린 <b>모양</b>이 닮았는지만 보고 매일 다시 골라요.</div></div>
-    <p class="note" style="margin:6px 4px 2px">가로 = 그해 몇 번째 거래일, 세로 = 전해 마지막 종가보다 몇 % 올랐나(종가 ÷ 전해 마지막 종가 − 1). 과거 해는 다음 해 말까지 이어 그렸어요. 닮은 정도 = 올해 지금까지와 같은 거래일끼리 견준 상관계수(1에 가까울수록 모양이 같음, ${P.first}년~재작년 ${P.cands}개 해). 매일 갱신. 자료: <a href="https://finance.yahoo.com/quote/%5EGSPC/history/" target="_blank" rel="noopener">Yahoo Finance</a> S&amp;P500(^GSPC) 일별 종가 · 아이디어: user: 사용자 제공 그림 'S&amp;P 500 Price Path: 2026 vs 2018'(26.12.11)</p>`;
-  const n1 = P.an[0].n1, vline = (x, c) => ({type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: {color: c, width: 1, dash: 'dot'}});
+  const L = [['S&amp;P500', DATA.sp_path], ['나스닥100', DATA.ndx_path]].filter(x => x[1] && x[1].an.length), T = DATA.trump_term, el = document.getElementById('sppath');
+  if (!L.length) { el.style.display = 'none'; return; }
+  const dot = s => s.slice(2).replace(/-/g, '.'), cols = [css('--bad'), css('--g1'), css('--g3')], seq = a => a.map((_, i) => i + 1), nm = a => `${a.y}→${a.y + 1}년`, last = a => a[a.length - 1];
+  const chip = (c, h) => `<span><i style="color:${c};font-style:normal">●</i> ${h}</span>`, lg = h => `<div class="small" style="margin:0 4px 2px;display:flex;flex-wrap:wrap;gap:4px 12px">${h}</div>`;
+  const vline = (x, c) => ({type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: {color: c, width: 1, dash: 'dot'}});
   const note = (x, y, text, c) => ({x, yref: 'paper', y, text, showarrow: false, xanchor: 'left', xshift: 3, yanchor: y ? 'top' : 'bottom', font: {size: 10, color: c}});
-  Plotly.newPlot('sppathplot', [
-    ...P.an.map((a, i) => ({x: seq(a.p), y: a.p, customdata: a.d, type: 'scatter', mode: 'lines', name: nm(a), line: {color: cols[i], width: 1.6}, hovertemplate: `%{customdata}: %{y:+.1f}%<extra></extra>`})),
-    {x: seq(P.p), y: P.p, customdata: P.d, type: 'scatter', mode: 'lines', name: `${P.year}년`, line: {color: css('--ink'), width: 2.6}, hovertemplate: `<b>%{customdata}: %{y:+.1f}%</b><extra></extra>`}],
-    Object.assign(baseLayout(), {margin: {l: 44, r: 8, t: 8, b: 28},
-      xaxis: axis({ticksuffix: '일째', dtick: 100, range: [1, Math.max(...P.an.map(a => a.p.length)) + 4]}), yaxis: axis({ticksuffix: '%', zeroline: true, zerolinecolor: css('--muted')}),
-      shapes: [vline(P.n, css('--ink')), vline(n1 + 0.5, css('--muted'))],
-      annotations: [note(P.n, 0, `올해는 여기까지`, css('--ink')), note(n1 + 0.5, 1, '다음 해 →', css('--muted'))]}), CFG);
+  const line = (p, d, name, c, w) => ({x: seq(p), y: p, customdata: d, type: 'scatter', mode: 'lines', name, line: {color: c, width: w}, hovertemplate: `%{customdata}: %{y:+.1f}%<extra></extra>`});
+  const lay = (xmax, dtick, shapes, annotations) => Object.assign(baseLayout(), {margin: {l: 44, r: 8, t: 8, b: 28}, shapes, annotations,
+    xaxis: axis({ticksuffix: '일째', dtick, range: [1, xmax + 4]}), yaxis: axis({ticksuffix: '%', zeroline: true, zerolinecolor: css('--muted')})});
+  const [t1, t2] = T ? T.terms : [];
+  el.innerHTML = `<h3><span>📈 닮은 해 · 트럼프 1기 데자뷰</span><span class="small">${dot(L[0][1].date)}</span></h3>
+    <div class="small" style="margin:2px 4px 6px">올해 첫날부터 주가가 걸어온 길(<b>검은 선</b>)을 옛날 해와 겹쳐 본 그림이에요. 닮은 해가 그 뒤 어떻게 갔는지 볼 수 있지만, <b>이번에도 똑같이 간다는 뜻은 아니에요</b>.</div>
+    ${L.map(([name, P], j) => `<div style="margin:8px 4px 2px"><b>${name}</b></div>
+    ${lg(chip(css('--ink'), `${P.year}년(올해, ${P.n}번째 거래일) <b>${fmtPct(last(P.p))}</b>`) + P.an.map((a, i) => chip(cols[i], nm(a))).join(''))}
+    <div id="sppathplot${j}" style="height:260px"></div>
+    <div class="memo">${P.an.map((a, i) => `<div>· <b style="color:${cols[i]}">${nm(a)}</b> <span class="small">(${a.fixed ? '사용자 제공 그림이 고른 해' : '자동으로 찾은 가장 닮은 해'} · 닮은 정도 ${a.corr.toFixed(2)}, ${P.cands}개 해 중 ${a.rank}번째)</span>: 같은 ${P.n}번째 거래일(${dot(a.same)}) 뒤 그해 말까지 ${fmtPct(a.ye)} · 다음 해 말까지 ${fmtPct(a.ye2)} · 그 사이 가장 낮았던 날 ${dot(a.low.date)} ${fmtPct(a.low.chg)}</div>`).join('')}</div>`).join('')}
+    <div class="small" style="margin:2px 4px">닮은 해는 재는 방법에 따라 달라져요. 여기선 오르내린 <b>모양</b>이 닮았는지만 보고 매일 다시 골라요.</div>
+    ${T ? `<div style="margin:12px 4px 2px"><b>나스닥100 트럼프 1기 vs 2기</b> <span class="small">임기 4년, 첫 해 1월부터</span></div>
+    ${lg(chip(cols[0], `1기 ${t1.y}~${t1.y + 3}년 <b>${fmtPct(last(t1.p))}</b>`) + chip(css('--ink'), `2기 ${t2.y}년~(지금, ${T.n}번째 거래일) <b>${fmtPct(last(t2.p))}</b>`))}
+    <div id="sppathterm" style="height:260px"></div>
+    <div class="memo"><div>· 1기의 같은 ${T.n}번째 거래일(${dot(T.same)})은 ${fmtPct(T.same_p)}였고, 그 뒤 임기 끝까지 <b>${fmtPct(T.rest)}</b> 더 갔어요. 그 사이 가장 낮았던 날 ${dot(T.low.date)} ${fmtPct(T.low.chg)}.</div>
+      <div class="small">받은 그림(12/12): 1기 +165.0% · 2기 +25.2% — 같은 방법(전해 마지막 종가 대비)으로 셌어요.</div></div>` : ''}
+    <div class="memo"><b>🐒 받은 글(26.12.13) — 트럼프 1기 데자뷰 지속</b>
+      <div>· 차트뿐 아니라 <b>환경까지</b> 1기와 매우 비슷하대요. 정말 데자뷰라면 <b>마지막으로 한 번쯤 더 빠진 뒤 대세 상승장</b>이 펼쳐진대요.</div>
+      <div>· 비관이 아니라, 차라리 빨리 빠지면 상승도 빨리 시작되고(2018), 계단식으로 천천히 빠지면 상승장도 뒤로 밀린대요(2022). 우리 계산은 <a href="#bearmemo">📌 하락장 패턴 메모</a>에 있어요.</div>
+      <div class="small">받은 글의 전망이에요. '환경이 비슷하다'는 이 카드가 따로 확인하지 않았어요.</div></div>
+    <p class="note" style="margin:6px 4px 2px">가로 = 그해(아래 그림은 임기 첫 해부터) 몇 번째 거래일, 세로 = 전해 마지막 종가보다 몇 % 올랐나(종가 ÷ 전해 마지막 종가 − 1). 과거 해는 다음 해 말까지, 1기는 임기 마지막 해 말까지 이어 그렸어요. 닮은 정도 = 올해 지금까지와 같은 거래일끼리 견준 상관계수(1에 가까울수록 모양이 같음, ${L.map(([n, P]) => `${n} ${P.first}년~`).join(' · ')} 재작년까지). 매일 갱신. 자료: <a href="https://finance.yahoo.com/quote/%5EGSPC/history/" target="_blank" rel="noopener">Yahoo Finance</a> S&amp;P500(^GSPC)·<a href="https://finance.yahoo.com/quote/%5ENDX/history/" target="_blank" rel="noopener">나스닥100(^NDX)</a> 일별 종가 · 아이디어: user: 사용자 제공 그림 'S&amp;P 500 Price Path: 2026 vs 2018'(26.12.11) · '트럼프 1기 vs 현재, 매우 유사한 흐름' · '나스닥100(1기 vs 현재)'(26.12.13)</p>`;
+  L.forEach(([, P], j) => Plotly.newPlot(`sppathplot${j}`, [...P.an.map((a, i) => line(a.p, a.d, nm(a), cols[i], 1.6)), Object.assign(line(P.p, P.d, `${P.year}년`, css('--ink'), 2.6), {hovertemplate: `<b>%{customdata}: %{y:+.1f}%</b><extra></extra>`})],
+    lay(Math.max(...P.an.map(a => a.p.length)), 100, [vline(P.n, css('--ink')), vline(P.an[0].n1 + 0.5, css('--muted'))],
+      [note(P.n, 0, '올해는 여기까지', css('--ink')), note(P.an[0].n1 + 0.5, 1, '다음 해 →', css('--muted'))]), CFG));
+  if (T) Plotly.newPlot('sppathterm', [line(t1.p, t1.d, `1기 ${t1.y}~`, cols[0], 1.6), Object.assign(line(t2.p, t2.d, `2기 ${t2.y}~`, css('--ink'), 2.6), {hovertemplate: `<b>%{customdata}: %{y:+.1f}%</b><extra></extra>`})],
+    lay(t1.p.length, 250, [vline(T.n, css('--ink'))], [note(T.n, 0, '2기는 여기까지', css('--ink'))]), CFG);
 }
 
 // 📌 하락장 패턴 메모 — user: 사용자 제공 글(26.12.11) 두 가지를 우리 자료로 확인(update.py build_bear): ① 빨리 빠지면 빨리 반등 ② 뭔가 부러져야 연준이 돈을 풂
