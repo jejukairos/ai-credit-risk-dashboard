@@ -1169,6 +1169,25 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
       </details></div>
       <details class="fold"><summary><b>우리 데이터로 대 보기 — 미국 · 한국 따로</b> <span class="small">(▶ 누르면 펼쳐져요 · 매일 자동)</span></summary>
       <div class="real" id="vm-seasons-now" style="margin:8px 0"></div></details>
+      <div id="vm-seasons-auto"></div>
+      <div class="memo" style="margin-top:8px"><details class="more"><summary>📝 <b>받은 글·표 (26.12.14)</b> — "지금은 역금융장세라 힘든 게 당연, 조만간 또 봄은 옵니다"</summary>
+        · 우라가미의 주식시장 사계 이론으로 보면 <b>지금은 🍂 역금융장세</b>라 힘든 게 당연하대요. 돌이켜보면 2020년 초(코로나), 2022년, 2024년이 힘들었고(<b>2020 · 2022 · 2024 · 2026</b>), 조만간 또 봄이 온대요. 짝수해 이야기는 <a href="#bearmemo">📌 하락장 패턴 메모 ③</a>에 우리 계산이 있어요.
+        <div class="tbl-wrap" style="margin:6px 0"><table class="compact"><thead><tr><th>기간</th><th>금리</th><th>실적</th><th>주가</th><th>장세</th></tr></thead><tbody>
+        <tr><td>20.01~03</td><td>↓</td><td>↓↓</td><td>↓↓</td><td>❄️ 역실적</td></tr>
+        <tr><td>20.03~06</td><td>↓↓</td><td>↓</td><td>↑↑</td><td>🌱 금융</td></tr>
+        <tr><td>20.07~21.06</td><td>→</td><td>↑↑</td><td>↑↑</td><td>☀️ 실적</td></tr>
+        <tr><td>21.07~22.06</td><td>↑↑</td><td>↑</td><td>↓↓</td><td>🍂 역금융</td></tr>
+        <tr><td>22.07~12</td><td>↑</td><td>↓↓</td><td>↓</td><td>❄️ 역실적</td></tr>
+        <tr><td>23.01~06</td><td>↑→</td><td>↓↓</td><td>↑</td><td>🌱 금융</td></tr>
+        <tr><td>23.07~24.07</td><td>→</td><td>↑↑</td><td>↑</td><td>☀️ 실적</td></tr>
+        <tr><td>24.08~12</td><td>↓</td><td>↘</td><td>↓↓</td><td>❄️ 역실적성 조정</td></tr>
+        <tr><td>25.01~06</td><td>↓</td><td>↗</td><td>↑↑</td><td>🌱 금융</td></tr>
+        <tr><td>25.07~26.06</td><td>→</td><td>↑↑</td><td>↑↑</td><td>☀️ 실적</td></tr>
+        <tr><td><b>26.07~현재</b></td><td><b>↑↑</b></td><td><b>↑↑</b></td><td><b>↓↓</b></td><td><b>🍂 역금융</b></td></tr>
+        <tr><td>향후 가능성</td><td>↘</td><td>↓↓</td><td>↘</td><td>❄️ 역실적</td></tr>
+        </tbody></table></div>
+        · 받은 표엔 나라가 안 적혀 있어요. 위 🇰🇷 한국 자동 연표와 견주면 <b>큰 흐름은 비슷해요</b>(2021 하반기~2022 가을, 2023 상반기 봄, 2025 하반기~2026 상반기 여름, 2026 하반기 가을). 우리 판정은 6달 변화로 보니 2~3달 늦어요. 다른 곳: 2024년 하반기(받은 표 ❄️ 역실적 · 우리 🍂 가을 — 거래소 PER로 본 지난 이익은 늘었어요), 2025년 상반기(받은 표 🌱 금융 · 우리 🍂 가을 → ☀️ 여름).
+        <div class="src">출처: user: 사용자 제공 글·표(26.12.14, 우라가미 구니오 주식시장 사계 이론) — 표에 나라는 안 적혀 있어요</div></details></div>
       <div class="memo"><details class="more"><summary>🐒 <b>글쓴이 생각</b> (블로그 「포기하지 않는 이상 한계는 없다.」)</summary>
         · 작년부터 이어진 실적장세(여름)를 지나, <b>지금은 가을(역금융장세)</b>로 봐요.
         <br>· 가을~겨울은 높은 금리 때문에 주식시장에 들어오는 돈(유동성)이 줄어드는 때예요. 상승장인지 하락장인지는 몰라도, <b>유동성이 줄어드는 시기인 건 분명</b>하다고 해요.
@@ -1616,6 +1635,27 @@ function invRun(v, x) {
   return {c, sum, buy, from: x[n - c], max: m, act: buy ? '순매수' : '순매도'};
 }
 const invJo = v => `${v < 0 ? '−' : '+'}${Math.abs(v) >= 1e4 ? (Math.abs(v) / 1e4).toFixed(1) + '조' : fmtNum(Math.abs(v)) + '억'}`;
+// 📅 주식 4계 자동 연표 — 한국·미국 따로, 달마다 지난 6달 실적·주가(+금리) 변화로 계절(update.py build_seasons). 사용자 요청 26.12.14 '한국·미국 나눠서 알아서 최신화'
+const SEASON_NM = {spring: '🌸 봄(금융)', summer: '☀️ 여름(실적)', autumn: '🍂 가을(역금융)', winter: '❄️ 겨울(역실적)'};
+const seasonRuns = rows => rows.reduce((o, r) => { const l = o[o.length - 1]; if (l && l.s === r.s) { l.to = r.m; l.last = r; } else o.push({s: r.s, from: r.m, to: r.m, last: r}); return o; }, []);
+function renderSeasonsAuto() {
+  const S = DATA.seasons, el = document.getElementById('vm-seasons-auto');
+  if (!S || !el) return;
+  const ar = a => ['↓', '→', '↑'][a + 1], ym = m => m.slice(2).replace('-', '.'), nm = s => s ? SEASON_NM[s] : '–';
+  const chs = r => `금리 <b>${ar(r.a[0])}</b> ${r.ch[0] >= 0 ? '+' : '−'}${Math.abs(r.ch[0]).toFixed(2)}%p · 실적 <b>${ar(r.a[1])}</b> ${fmtPct(r.ch[1])} · 주가 <b>${ar(r.a[2])}</b> ${fmtPct(r.ch[2])}`;
+  const block = ([k, flag, why]) => { const R = seasonRuns(S[k]), c = R[R.length - 1], n = S[k].length - S[k].findIndex(r => r.m === c.from);
+    return `<div style="margin-top:8px"><b>${flag} 지금: ${nm(c.s)}</b> <span class="small">(${ym(c.from)}~ · ${n}달째)</span><br><span class="small">지난 6달(${ym(c.last.m)} 기준) ${chs(c.last)}</span></div>
+      <details class="fold"><summary><b>${flag} ${S[k][0].m.slice(0, 4)}년~ 계절 연표</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary>
+      <div class="tbl-wrap"><table class="compact"><thead><tr><th>기간</th><th>장세</th><th>금리</th><th>실적</th><th>주가</th></tr></thead><tbody>${R.map((r, i) => i === R.length - 1
+        ? `<tr style="font-weight:700"><td>${ym(r.from)}~지금</td><td>${nm(r.s)}</td>${r.last.a.map(a => `<td>${ar(a)}</td>`).join('')}</tr>`
+        : `<tr><td>${ym(r.from)}${r.to !== r.from ? '~' + ym(r.to) : ''}</td><td>${nm(r.s)}</td>${r.last.a.map(a => `<td>${ar(a)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="small">화살표 = 그 기간 마지막 달 기준 지난 6달 변화. ${why}</div></details>`; };
+  el.innerHTML = `<div class="memo" style="margin-top:8px"><b>📅 계절 연표 — 한국 · 미국 따로</b> <span class="small">(자동 · 매일 갱신, 달 단위)</span>
+    <div class="small" style="margin-top:2px">달마다 <b>지난 6달</b> 동안 실적과 주가가 어떻게 움직였는지로 계절을 정해요. 둘 다 ↑ = ☀️ 여름, 둘 다 ↓ = ❄️ 겨울, 주가만 ↑ = 🌸 봄, 주가만 ↓ = 🍂 가을(실적은 괜찮은데 금리 탓에 빠지는 때). 주가가 →면 전달 계절 그대로. 금리는 판정에 안 쓰고 같이 보여 줘요(이론상 봄 ↓ · 가을 ↑).</div>
+    ${[['kr', '🇰🇷 한국', '금리 = 국고채 3년(한국은행 ECOS) · 실적 = 코스피 ÷ 한국거래소 PER(지난 4분기 실제 이익 — 거래소가 새 실적을 넣을 때 계단처럼 바뀜) · 주가 = 코스피(네이버 금융)'],
+       ['us', '🇺🇸 미국', '금리 = 미국채 2년(FRED DGS2) · 실적 = S&amp;P500 앞으로 12개월 예상 이익(FactSet 주간 보고서의 예상 P/E로 계산, 2025년 10월 전은 달마다 한 권) · 주가 = S&amp;P500(Yahoo Finance)']].map(block).join('')}
+    <div class="src">화살표 칸: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑·↓. 6달 변화로 보니 실제 계절이 바뀐 뒤 2~3달 늦게 따라가요. 이 대시보드가 정한 단순 규칙이라 참고만 해요(README '주식 4계 자동 연표').</div></div>`;
+}
 // 🚦 시장 탭 4계 카드 메모: 코스피 외국인 순매수 최근 1달 합계(투자자별 매매동향 '1개월'과 같은 기준)
 function renderFrgnMemo() {
   const o = DATA.kr_investors && DATA.kr_investors.kospi, el = document.getElementById('vm-frgn');
@@ -3078,6 +3118,7 @@ function renderBear() {
   // ② 지금 신호: AI 인프라 CDS 최고 · 지역은행 ETF · 하이일드 · 다음 FOMC 인하 확률(목표금리 상단보다 낮은 칸의 확률 합)
   const cds = ((DATA.cds_board || {}).rows || []).filter(r => r.bp != null).sort((a, b) => b.bp - a.bp)[0], hy = DATA.hy, fw = DATA.fedwatch, f0 = fw && fw.table && fw.table[0];
   const prob = cmp => f0 ? Math.round(f0.p.reduce((s, p, i) => s + (cmp(fw.levels[i]) ? p : 0), 0)) : null, cut = prob(l => l < fw.upper), hike = prob(l => l > fw.upper);
+  const E = DATA.seasons && DATA.seasons.evenodd, SN = DATA.seasons && {kr: DATA.seasons.kr.slice(-1)[0].s, us: DATA.seasons.us.slice(-1)[0].s};  // ③ 짝수해 · 지금 계절
   el.innerHTML = `<h3><span>📌 하락장 패턴 메모</span><span class="small">${dot(c.date)}</span></h3>
     <div class="small" style="margin:2px 4px 6px">주가가 크게 빠질 때 되풀이된 모습을 <b>잊지 않게</b> 적어 둔 카드예요. 글은 받은 그대로, 숫자는 매일 자동으로 다시 계산해요.</div>
     <div class="memo"><b>① 빨리 빠지면 반등도 빨리, 천천히 빠지면 반등도 늦게</b>
@@ -3096,7 +3137,18 @@ function renderBear() {
       ${B.kre ? `<div style="margin-left:10px">· 지역은행 주가(KRE): 1년 고점(${dot(B.kre.hi_d)})보다 <b>${fmtPct(B.kre.dd)}</b> <span class="small">(${dot(B.kre.date)} $${B.kre.last.toFixed(2)})</span></div>` : ''}
       ${hy && hy.last != null ? `<div style="margin-left:10px">· 금융 불안 온도(하이일드 스프레드): <b>${hy.last.toFixed(2)}%</b>, 한 달 전보다 ${hy.d1m >= 0 ? '+' : '−'}${Math.abs(hy.d1m).toFixed(2)}%p <span class="small">(${dot(hy.last_date)} · 불안이 퍼지면 크게 뛰어요)</span></div>` : ''}
       ${f0 ? `<div style="margin-left:10px">· 연준: 다음 회의(${dot(f0.date)}) <b>금리 인하 확률 ${cut}%</b> · 인상 ${hike}% — ${cut >= 50 ? '<b>시장이 "돈을 푼다" 쪽을 보기 시작했어요</b>' : hike >= 50 ? '시장은 오히려 <b>인상</b>을 보고 있어요. 아직 "돈을 푼다"는 신호가 없어요' : '아직 "돈을 푼다"는 신호가 없어요'} <span class="small">(📊 지표 탭 FOMC 확률 표)</span></div>` : ''}
-      <div class="src">받은 글 = user: 사용자 제공 글(26.12.11) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가 · KRE = 미국 지역은행 ETF(SPDR S&amp;P Regional Banking, Yahoo Finance) 종가 ÷ 최근 250거래일 최고 − 1 · CDS·하이일드·FOMC 확률은 각 탭의 자료 그대로</div></div>`;
+      <div class="src">받은 글 = user: 사용자 제공 글(26.12.11) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가 · KRE = 미국 지역은행 ETF(SPDR S&amp;P Regional Banking, Yahoo Finance) 종가 ÷ 최근 250거래일 최고 − 1 · CDS·하이일드·FOMC 확률은 각 탭의 자료 그대로</div></div>
+    ${E ? `<div class="memo"><b>③ 짝수해마다 힘들었다 — 주식 4계로 보면 지금은 가을, 곧 봄?</b>
+      <div>· <b>받은 글</b>(26.12.14): 우라가미의 주식 4계로 보면 지금은 <b>역금융장세라 힘든 게 당연</b>하대요. 2020년 초(코로나)·2022년·2024년이 힘들었고 2026년도 그런데, <b>조만간 또 봄이 온대요</b>.</div>
+      <div>· <b>✅ 우리 계산</b>(${E.kr.first}~${E.kr.last}년, 다 끝난 해만):</div>
+      <div class="tablebox" style="margin:4px 0"><table class="mt"><thead><tr><th></th><th>짝수해</th><th>홀수해</th></tr></thead><tbody>${[['코스피', E.kr], ['S&amp;P500', E.us]].map(([n, g]) =>
+        `<tr><td colspan="3" style="text-align:left"><b>${n}</b></td></tr><tr><td>빠진 해</td><td><b>${g.even.down}번</b>/${g.even.n}</td><td><b>${g.odd.down}번</b>/${g.odd.n}</td></tr>
+         <tr><td>보통 수익률</td><td>${fmtPct(g.even.ret)}</td><td>${fmtPct(g.odd.ret)}</td></tr>
+         <tr><td>최대 낙폭(보통)</td><td>${fmtPct(g.even.dd)}</td><td>${fmtPct(g.odd.dd)}</td></tr>`).join('')}</tbody></table></div>
+      <div>· <b>올해(${E.kr.now.y}년, ${E.kr.now.y % 2 ? '홀수해' : '짝수해'})</b>: 코스피 ${fmtPct(E.kr.now.ret)} · 최대 낙폭 ${fmtPct(E.kr.now.dd)} / S&amp;P500 ${fmtPct(E.us.now.ret)} · 최대 낙폭 ${fmtPct(E.us.now.dd)}</div>
+      ${SN ? `<div>· <b>지금 계절(자동)</b>: 🇰🇷 ${SEASON_NM[SN.kr] || '–'} · 🇺🇸 ${SEASON_NM[SN.us] || '–'} → <a href="#vm-seasons">🔄 주식 4계 카드</a>의 '계절 연표'</div>` : ''}
+      <div class="small">짝수·홀수는 달력일 뿐이라 그 자체가 이유는 아니에요. 해마다 한 번씩이라 횟수가 적어 참고만 해요. 수익률 = 그해 마지막 종가 ÷ 전해 마지막 종가 − 1 · 최대 낙폭 = 전해 마지막 종가부터 이어 본 고점 대비 그해 가장 낮은 값 · 보통 = 가운데 값. 코스닥은 '코스닥 홀짝 효과' 카드.</div>
+      <div class="src">받은 글 = user: 사용자 제공 글(26.12.14) · 계산 = 네이버 금융 코스피·Yahoo Finance S&amp;P500(^GSPC) 일별 종가</div></div>` : ''}`;
 }
 
 // S&P500 계절성 메모 — 사용자 제공 그림 3장(변동성 계절성·도이치방크·골드만삭스) + 우리 계산(1950~, 10/27 → 12/31, 달별 평균), 올해 10/27 뒤 자동
@@ -4695,7 +4747,7 @@ document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () =
   document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x === b));
   try { localStorage.setItem('period', PERIOD); } catch (e) {}
   syncOwnBars(); renderAdr();
-  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderKofia(); renderReaders(); renderKrVal(); renderInd();
+  renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderCdsCmp(); renderWti(); renderSupply(); renderGpu(); renderDram(); renderIsm(); renderToday(); renderInvestors(); renderFrgnMemo(); renderSeasonsAuto(); renderKofia(); renderReaders(); renderKrVal(); renderInd();
 });
 try { const p = localStorage.getItem('period'); if (p) { PERIOD = p; document.querySelectorAll('.bar:not(.own) button').forEach(x => x.classList.toggle('on', x.dataset.p === p)); } } catch (e) {}
 // 기간 버튼은 맨 위 하나만(26.11.09 사용자 요청으로 섹션별 버튼을 없앰) — 주변자금·ADR·투자자도 이 기간을 따라감(투자자만 26.11.25 자체 버튼 다시 둠, 맨 위를 누르면 따라감)

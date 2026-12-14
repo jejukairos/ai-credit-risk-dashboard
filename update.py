@@ -2003,7 +2003,7 @@ def fetch_fomc():
 def fetch_rates():
     # 시장 국면 판단용 금리 (FRED, 단위 %)
     for name, sid in RATE_SERIES.items():
-        (fred_series(sid, start="2020-01-01") / 100).rename(name).rename_axis("date").round(3).to_csv(os.path.join(DATA, f"rate_{name}.csv"))
+        (fred_series(sid, start="2019-01-01" if name == "us2y" else "2020-01-01") / 100).rename(name).rename_axis("date").round(3).to_csv(os.path.join(DATA, f"rate_{name}.csv"))
     pd.DataFrame({n: fred_series(s, start="2003-01-01") / 100 for n, s in REAL10Y.items()}).sort_index().round(3) \
         .rename_axis("date").to_csv(os.path.join(DATA, "real10y.csv"))
 
@@ -2266,6 +2266,36 @@ def fetch_pe():
     if allr.empty or (today - datetime.strptime(allr["date"].max(), "%Y-%m-%d").date()).days > 14:
         raise RuntimeError("최근 FactSet P/E 보고서를 못 읽음")
     allr.to_csv(path, index=False)
+
+
+PE_HIST_NONE = {"2022-08"}  # 그달 목·금요일 보고서 파일이 없음(이름이 다름) — 다시 찾지 않고 연표는 앞달 값으로 이음
+
+
+def fetch_pe_hist():
+    # 주식 4계 자동 연표(미국 실적)용: FactSet 'Earnings Insight' 옛 보고서에서 달마다 한 권(그달 첫 목·금요일 보고서)의 S&P500 12개월 예상 P/E.
+    # 2019-07 ~ sp500_pe.csv(매주, fetch_pe) 첫 달 전까지. 한 번 다 채우면 그 뒤엔 받을 게 없음
+    from pypdf import PdfReader
+    path = os.path.join(DATA, "sp500_pe_hist.csv")
+    old = pd.read_csv(path, dtype={"date": str}) if os.path.exists(path) else pd.DataFrame(columns=["date", "pe", "url"])
+    have, rows = set(old["date"].str[:7]), []
+    end = pd.Period(pd.read_csv(os.path.join(DATA, "sp500_pe.csv"), dtype={"date": str})["date"].min()[:7], "M")
+    for m in pd.period_range("2019-07", end - 1, freq="M"):
+        if str(m) in have or str(m) in PE_HIST_NONE:
+            continue
+        for d in pd.date_range(m.start_time, m.end_time):
+            if d.weekday() not in (3, 4):
+                continue
+            url = FACTSET_PDF.format(d.strftime("%m%d%y"))
+            r = requests.get(url, headers=BROWSER_UA, timeout=60)
+            if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+                continue
+            txt = re.sub(r"\s+", " ", " ".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(r.content)).pages[:2]))
+            g = re.search(r"forward 12 ?- ?month P/E ratio for the S&P 500 is (\d ?\d?\.\d)", txt)  # 글자 사이 빈칸이 끼기도 함('2 2.1', 25-02)
+            if g:
+                rows.append({"date": d.strftime("%Y-%m-%d"), "pe": float(g.group(1).replace(" ", "")), "url": url})
+                break
+    if rows:
+        pd.concat([old, pd.DataFrame(rows)]).drop_duplicates("date").sort_values("date").to_csv(path, index=False)
 
 
 # ---------- 국민연금 자산배분 (기금운용본부 홈페이지, 매월 갱신) ----------
@@ -3396,19 +3426,81 @@ def _match_phase(signs):
     return [p for p, d in dist.items() if d == best]
 
 
+def _sp_fwd_eps(sp, *files):
+    # S&P500 12개월 예상 EPS = FactSet 보고서 전날 S&P500 종가 ÷ 예상 P/E (files = data/ 의 date·pe 열 CSV, 있는 것만)
+    ps = [os.path.join(DATA, f) for f in files if os.path.exists(os.path.join(DATA, f))]
+    if sp is None or not ps:
+        return None
+    spi = pd.Series(sp.values, index=pd.to_datetime(sp.index))
+    pe = pd.concat([pd.read_csv(p, dtype={"date": str}) for p in ps]).drop_duplicates("date").sort_values("date")
+    vals = {}
+    for d, v in zip(pe["date"], pe["pe"]):
+        before = spi[spi.index < pd.Timestamp(d)]
+        if len(before):
+            vals[d] = round(float(before.iloc[-1]) / float(v), 1)
+    return pd.Series(vals)
+
+
+SEASON_LB = 6  # 주식 4계 자동 연표: 달마다 지난 6달 변화로 판정(3달은 너무 자주 바뀜 — 26.12.14 받은 표와 견줘 정함)
+SEASON_CUT = (0.25, 3.0, 5.0)  # 화살표: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑/↓, 아니면 →
+
+
+def _season_months(rate, eps, px, start="2020-01"):
+    # 달마다(그달 마지막 값, 빈 달은 앞 값) 지난 SEASON_LB달 변화 → 화살표(+1/0/−1). 계절 = 주가 × 실적:
+    # 주가↑·실적↑ = 실적장세(여름) · 주가↑·실적 그 밖 = 금융장세(봄) · 주가↓·실적↓ = 역실적장세(겨울) · 주가↓·실적 그 밖 = 역금융장세(가을) · 주가 → = 전달 계절 그대로
+    # 금리 화살표는 판정에 안 쓰고 같이 보여 줌(이론상 봄 ↓ · 가을 ↑)
+    mo = lambda s: pd.Series(s.values, index=pd.to_datetime(s.index)).resample("ME").last().ffill().to_period("M")  # noqa: E731
+    r, e, p = mo(rate), mo(eps), mo(px)
+    rows, prev = [], None
+    for m in p.index:
+        b = m - SEASON_LB
+        if not all(x in s.index for s in (r, e, p) for x in (m, b)):
+            continue
+        ch = (r[m] - r[b], (e[m] / e[b] - 1) * 100, (p[m] / p[b] - 1) * 100)
+        a = [1 if c >= c0 else -1 if c <= -c0 else 0 for c, c0 in zip(ch, SEASON_CUT)]
+        prev = prev if a[2] == 0 else ("summer" if a[1] == 1 else "spring") if a[2] == 1 else ("winter" if a[1] == -1 else "autumn")
+        if str(m) >= start:
+            rows.append({"m": str(m), "ch": [round(float(c), 2) for c in ch], "a": a, "s": prev})
+    return rows
+
+
+def _evenodd(s, first=2000):
+    # 다 끝난 해마다 수익률(그해 마지막 종가 ÷ 전해 마지막 종가 − 1)과 그해 가장 크게 빠진 폭(전해 마지막 종가부터 이어 본 고점 대비 최저), 짝수해·홀수해 묶음
+    s = pd.Series(s.values, index=pd.to_datetime(s.index))
+    ye, yrs = s.groupby(s.index.year).last(), {}
+    for y in range(first, s.index[-1].year + 1):
+        seg = pd.concat([pd.Series([ye[y - 1]]), s[s.index.year == y].reset_index(drop=True)])
+        yrs[y] = (round((float(ye[y]) / float(ye[y - 1]) - 1) * 100, 1), round(float((seg / seg.cummax() - 1).min()) * 100, 1))
+    done = [y for y in yrs if y < s.index[-1].year]
+    g = lambda par: [yrs[y] for y in done if y % 2 == par]  # noqa: E731
+    med = lambda v: round(float(pd.Series(v).median()), 1)  # noqa: E731
+    return {"first": first, "last": done[-1], "now": {"y": s.index[-1].year, "ret": yrs[s.index[-1].year][0], "dd": yrs[s.index[-1].year][1]},
+            **{k: {"n": len(g(par)), "down": sum(v[0] < 0 for v in g(par)), "ret": med([v[0] for v in g(par)]), "dd": med([v[1] for v in g(par)])}
+               for k, par in (("even", 0), ("odd", 1))}}
+
+
+def build_seasons():
+    # 주식 4계 자동 연표(26.12.14 사용자 요청 '한국·미국 나눠서 알아서 최신화'): 한국 = 국고채 3년 · 코스피 ÷ 거래소 PER(지난 실제 이익) · 코스피,
+    # 미국 = 미국채 2년 · S&P500 12개월 예상 EPS(FactSet) · S&P500. + 짝수해·홀수해(받은 글 '2020·2022·2024·2026 힘들었다')
+    with open(os.path.join(DOCS, "market.json"), encoding="utf-8") as f:
+        M = json.load(f)
+    ks = _load_px("kospi", "kospi_long.csv")
+    kd = pd.Series(ks.values, index=pd.to_datetime(ks.index))
+    k3 = pd.Series({d: v for d, v in M["rates"]["kr3y"]["hist"]}).sort_index()
+    kb = _load_px("kr3y", "kr_bond.csv")
+    k3 = pd.concat([k3, kb]).groupby(level=0).last().sort_index() if kb is not None else k3
+    per = M["market"]["kospi_trailing"]["hist"]
+    keps = pd.Series({d: float(kd[kd.index <= d].iloc[-1]) / v for d, v in per if v and (kd.index <= d).any()})
+    sp = _load_px("sp500", "sp500_1950.csv", "sp500.csv")
+    out = {"kr": _season_months(k3, keps, ks), "us": _season_months(_load_px("us2y", "rate_us2y.csv"), _sp_fwd_eps(sp, "sp500_pe_hist.csv", "sp500_pe.csv"), sp),
+           "evenodd": {"kr": _evenodd(ks), "us": _evenodd(sp)}}
+    assert out["kr"][0]["m"] == "2020-01" and out["kr"][-1]["s"], out["kr"][:1]
+    return out
+
+
 def build_phase():
     sp = _csv_series("sp500.csv", "sp500")
-    pe_path = os.path.join(DATA, "sp500_pe.csv")
-    eps = None
-    if sp is not None and os.path.exists(pe_path):  # 예상 EPS = 보고서 전날 S&P500 종가 ÷ 예상 P/E
-        spi = pd.Series(sp.values, index=pd.to_datetime(sp.index))
-        pe = pd.read_csv(pe_path, dtype={"date": str}).sort_values("date")
-        vals = {}
-        for d, v in zip(pe["date"], pe["pe"]):
-            before = spi[spi.index < pd.Timestamp(d)]
-            if len(before):
-                vals[d] = round(float(before.iloc[-1]) / float(v), 1)
-        eps = pd.Series(vals)
+    eps = _sp_fwd_eps(sp, "sp500_pe.csv")  # 예상 EPS = 보고서 전날 S&P500 종가 ÷ 예상 P/E
     us10, kr10 = _csv_series("rate_us10y.csv", "us10y"), _csv_series("rate_kr10y.csv", "kr10y")
     ff, ks = _csv_series("rate_fedfunds.csv", "fedfunds"), _csv_series("kospi.csv", "kospi")
     out = {}
@@ -3555,6 +3647,7 @@ def build():
     out["ndx_path"] = build_path(ndx)
     out["trump_term"] = build_term(ndx)
     out["bear"] = build_bear()
+    out["seasons"] = build_seasons()
     out["fut"] = build_futures()
     out["kr_fwd"] = build_kr_fwd()
     tp = os.path.join(DATA, "kr_today.json")
@@ -3588,7 +3681,7 @@ def main():
              ("미수금·반대매매(금융투자협회)", fetch_kofia), ("ADR 등락비율(adrinfo)", fetch_adr), ("공포·탐욕 지수(CNN)", fetch_fear_greed),
              ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2·TGA·연준 자산·역레포(FRED)", fetch_liquidity), ("한국 국고채 3년·10년(네이버 증권)", fetch_kr_bond), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
              ("투자자 심리 설문(AAII)", fetch_aaii), ("풋/콜 비율(CBOE)", fetch_putcall), ("신용잔고(FINRA)", fetch_margin),
-             ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("금리(FRED)", fetch_rates), ("미국 기준금리 발표(연준)", fetch_fomc), ("일본 기준금리(BIS)", fetch_boj),
+             ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("S&P500 예상 P/E 옛 보고서(FactSet, 4계 연표)", fetch_pe_hist), ("금리(FRED)", fetch_rates), ("미국 기준금리 발표(연준)", fetch_fomc), ("일본 기준금리(BIS)", fetch_boj),
              ("화면 데이터 만들기", build)]
     morning = os.environ.get("US_CLOSE") == "1"  # 아침(미국 마감 뒤) 갱신: 밤사이 안 바뀌는 한국 이익 전망(약 9분)은 16시·20시에만 → 7:30 전에 끝나게(26.11.24 사용자 요청)
     for name, fn in steps:
