@@ -55,3 +55,5 @@ date,ticker,bp,source_url,note
 2026-12-07,SPACEX,279,https://tilt.now/news/story/2026-12-07-oracles-5-year-cds-hits-record-399-7-bps-as-ai-credit-risk-3rbzcbjeyqfnhebfyswvo6rs4,Tilt(12/07) 같은 기사. 만기·제공처·정확한 날짜 미표기(기사 날짜로 적음). 한 곳에서만 확인
 2026-12-07,AVGO,181.6,https://tilt.now/news/story/2026-12-07-oracles-5-year-cds-hits-record-399-7-bps-as-ai-credit-risk-3rbzcbjeyqfnhebfyswvo6rs4,Tilt(12/07) 같은 기사. 만기·제공처·정확한 날짜 미표기(기사 날짜로 적음). 한 곳에서만 확인
 2026-12-07,NVDA,136.5,https://tilt.now/news/story/2026-12-07-oracles-5-year-cds-hits-record-399-7-bps-as-ai-credit-risk-3rbzcbjeyqfnhebfyswvo6rs4,Tilt(12/07) 같은 기사. 만기·제공처·정확한 날짜 미표기(기사 날짜로 적음). 한 곳에서만 확인
+2026-12-04,CRWV,1207.8,https://www.useluminix.com/reports/industry-analysis/deep-dive-on-the-neocloud-gpu-rental-industry-coreweave-lambda-crusoe/source/8,"Luminix 정리 페이지 - 5년물 12/4 거래 약 1,208bp(DTCC 거래 기록이라 적힘, 11월 말 고점 1,319.9bp). 장중/종가 미표기. AI가 모은 2차 자료 - 한 곳에서만 확인(본문 확인함)"
+2026-12-07,ORCL,420,https://globaleye24.com/news/oracle-credit-default-swaps-hit-record-420bp-4526,"Global Eye 24(12/08 06:02 UTC) - 5년물 종가 사상 최고 420bp(20bp 상승, 앞선 값 400bp). 문장에 날짜 없음 - 기사 시각상 12/07 종가로 판단. 데이터 제공처 미표기. 한 곳에서만 확인(본문 확인함)"
