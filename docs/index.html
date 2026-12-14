@@ -704,6 +704,8 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div class="small" id="invsum" style="margin:0 4px 6px;color:var(--ink)"></div>
     <div class="fgchips" id="invbig"></div>
     <div id="invplot" class="plot" style="height:400px"></div>
+    <div class="small" id="invfrgntitle" style="margin:10px 4px 0;color:var(--ink)"></div>
+    <div id="invfrgn" class="plot" style="height:230px"></div>
     <div class="small" id="invmontitle" style="margin:10px 4px 0;color:var(--ink)"></div>
     <div id="invmon" class="plot" style="height:300px"></div>
     <div class="small" id="invpentitle" style="margin:10px 4px 0;color:var(--ink)"></div>
@@ -1606,6 +1608,14 @@ function renderToday() {
 let INV_MK = 'kospi', INV_P = '1d';
 const INV_COLS = [['indiv', '개인'], ['foreign', '외국인'], ['inst', '기관계'], ['fin', '금융투자'], ['ins', '보험'], ['trust', '투신(사모)'],
   ['bank', '은행'], ['otherfin', '기타금융'], ['pension', '연기금등'], ['corp', '기타법인']];
+// 연속 순매수·순매도(사용자 요청 26.12.14 외국인 '트래킹'): 마지막 날과 같은 쪽(+/−)이 며칠째 이어지나, 그동안 합계(억원)·시작 날, 자료 전체에서 그쪽으로 가장 길게 이어진 날 수
+function invRun(v, x) {
+  const n = v.length, buy = v[n - 1] >= 0; let c = 0, sum = 0, m = 0, r = 0;
+  while (c < n && (v[n - 1 - c] >= 0) === buy) sum += v[n - 1 - c++];
+  v.forEach(a => { r = (a >= 0) === buy ? r + 1 : 0; m = Math.max(m, r); });
+  return {c, sum, buy, from: x[n - c], max: m, act: buy ? '순매수' : '순매도'};
+}
+const invJo = v => `${v < 0 ? '−' : '+'}${Math.abs(v) >= 1e4 ? (Math.abs(v) / 1e4).toFixed(1) + '조' : fmtNum(Math.abs(v)) + '억'}`;
 // 🚦 시장 탭 4계 카드 메모: 코스피 외국인 순매수 최근 1달 합계(투자자별 매매동향 '1개월'과 같은 기준)
 function renderFrgnMemo() {
   const o = DATA.kr_investors && DATA.kr_investors.kospi, el = document.getElementById('vm-frgn');
@@ -1651,17 +1661,22 @@ function renderInvestors() {
     annotations: [lbl(0.95, '개인 · 외국인 · 기관 · 기타법인'), lbl(0.51, '기관 안에서는 누가? (칸마다 길이 기준이 달라요)')],
   }), CFG);
   renderInvMon(o, mkn, md, cf);
-  // 연기금 순매수 추이: 맨 위 기간 버튼 기간의 하루 값(억원, 26.11.09 사용자 요청 — 전엔 최근 40거래일 고정), 점선 = 대량매수 기준선(update.py big_th: 지난 1년 상위 5%)
-  const PX = o.x.slice(c0), PY = o.pension.slice(c0), pth = o.big_th.pension, pl = PX.length - 1, lng = PX.length > 130, st = Math.max(1, Math.ceil(PX.length / 5));
+  // 외국인(26.12.14 사용자 요청 '트래킹')·연기금 순매수 추이: 맨 위 기간 버튼 기간의 하루 값(억원, 26.11.09 사용자 요청 — 전엔 최근 40거래일 고정), 점선 = 대량매수 기준선(update.py big_th: 지난 1년 상위 5%)
+  [['foreign', 'invfrgn', 'invfrgntitle', '🌏 ', '외국인'], ['pension', 'invpension', 'invpentitle', '🏦 ', '연기금']].forEach(([k, pid, tid, ic, who]) => {
+  const PX = o.x.slice(c0), PY = o[k].slice(c0), pth = o.big_th[k], pl = PX.length - 1, lng = PX.length > 130, st = Math.max(1, Math.ceil(PX.length / 5));
   const pk = PY.reduce((b, v, i) => Math.abs(v) > Math.abs(PY[b]) ? i : b, 0), tk = PX.filter((_, i) => (pl - i) % st === 0), ymd = d => d.slice(2).replace(/-/g, '.');
-  document.getElementById('invpentitle').innerHTML = `<b>🏦 ${mkn} 연기금 순매수 추이</b> — ${ymd(PX[0])}~${ymd(last)} · ${PX.length}거래일(억원)<br><span class="small">초록 = 그날 더 많이 삼, 빨강 = 더 많이 팖 · 점선 = 대량매수 기준(${fmtNum(pth)}억)</span>`;
-  Plotly.react('invpension', [{type: 'bar', x: PX, y: PY, marker: {color: PY.map(v => css(v >= 0 ? '--good' : '--bad'))}, hovertemplate: '%{x} 연기금 %{y:+,.0f}억<extra></extra>'}],
+  const R = k === 'foreign' && invRun(o[k], o.x), R0 = R && R.c === 1 && n > 1 && invRun(o[k].slice(0, -1), o.x), cl = b => b ? 'up' : 'down';
+  document.getElementById(tid).innerHTML = `<b>${ic}${mkn} ${who} 순매수 추이</b> — ${ymd(PX[0])}~${ymd(last)} · ${PX.length}거래일(억원)<br><span class="small">초록 = 그날 더 많이 삼, 빨강 = 더 많이 팖 · 점선 = 대량매수 기준(${fmtNum(pth)}억)</span>` +
+    (R ? `<div style="font-size:15px;margin:4px 0 0">👉 외국인 <b class="${cl(R.buy)}">${R.c > 1 ? `${R.c}거래일 연속 ${R.act}` : `${md(last)} ${R.act}`}</b>${R.c > 1 ? `(${md(R.from)}~${md(last)})` : ''} · ${R.c > 1 ? '그동안 합계' : ''} <b class="${cl(R.buy)}">${invJo(R.sum)}</b>${R0 ? ` <span class="small">— 그 전엔 ${R0.c}거래일 연속 ${R0.act}(${invJo(R0.sum)})</span>` : ''}
+      <div class="small">${o.x[0].slice(0, 7).replace('-', '.')}~ 우리 자료에서 가장 길게 이어진 연속 ${R.act}: ${R.max}거래일 · 기간 버튼과 상관없이 마지막 날 기준</div></div>` : '');
+  Plotly.react(pid, [{type: 'bar', x: PX, y: PY, marker: {color: PY.map(v => css(v >= 0 ? '--good' : '--bad'))}, hovertemplate: `%{x} ${who} %{y:+,.0f}억<extra></extra>`}],
     Object.assign(baseLayout(), {hovermode: 'closest', margin: {l: 44, r: 18, t: 16, b: 24}, bargap: 0.25,
       xaxis: axis({type: 'category', tickvals: tk, ticktext: tk.map(d => lng ? ymd(d).slice(0, 5) : md(d)), showgrid: false}),
       yaxis: axis({zeroline: true, zerolinecolor: css('--ink2'), tickformat: ',.0f'}),
       shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: pth, y1: pth, line: {color: css('--muted'), width: 1, dash: 'dot'}}],
       annotations: [...new Set([pk, pl])].map(i => ({x: PX[i], y: PY[i], text: `<b>${won(PY[i])}</b>`, showarrow: false, xanchor: i === pl ? 'right' : 'center',
         yanchor: PY[i] >= 0 ? 'bottom' : 'top', font: {size: 11, color: css('--ink')}}))}), CFG);
+  });
   // 날짜별 표(접힘): 고른 기간의 날짜, 1일이면 최근 10거래일
   const t0 = Math.max(Math.min(i0, n - 10 < 0 ? 0 : n - 10), n - 250), cell =  // 표는 최근 250거래일까지
     v => `<td class="${v >= 0 ? 'up' : 'down'}">${fmtNum(v)}</td>`;
@@ -4654,7 +4669,9 @@ function renderMonitor() {
       return row(`코스피<br><span class="small">고점 대비 ${m.last.toFixed(1)}%</span>`, fmtNum(v.last, 2), v.last_date, c2(fmtPct(v.d1), fmtPct(v.w1)), st(m.zone.replace(/ 구간$/, ''), dd >= 20 ? 'hot' : dd >= 10 ? 'warm' : ''), 'sec-mdd'); }),
     px('kosdaq', '코스닥', 'sec-krmkt'),
     grp('수급 · 심리'),
-    safe(() => { const k = D.kr_today.kospi, f = k.flow.foreign; return row('외국인<br><span class="small">코스피 하루 순매수</span>', `<span class="${f >= 0 ? 'up' : 'down'}">${f >= 0 ? '+' : ''}${fmtNum(f)}억</span>`, k.date, '<span class="small">–</span>', st(), 'sec-investor'); }),
+    safe(() => { const k = D.kr_today.kospi, f = k.flow.foreign, I = D.kr_investors.kospi, R = invRun(I.foreign, I.x);  // 상태 = 연속 순매수·순매도(26.12.14 '트래킹', 새 위험 기준 없음)
+      return row('외국인<br><span class="small">코스피 하루 순매수</span>', `<span class="${f >= 0 ? 'up' : 'down'}">${f >= 0 ? '+' : ''}${fmtNum(f)}억</span>`, k.date,
+        R.c > 1 ? `<span class="small">${R.c}일 합계<br>${invJo(R.sum)}</span>` : '<span class="small">–</span>', st(R.c > 1 ? `${R.c}일 연속 ${R.act}` : R.act), 'sec-investor'); }),
     safe(() => { const a = D.adr.kospi, v = a.y[a.y.length - 1];
       return row('ADR<br><span class="small">코스피</span>', v.toFixed(1) + '%', a.x[a.x.length - 1], c2(dp(v - ago(a.y, 1), 1, '%p'), dp(v - ago(a.y), 1, '%p')), st(...(v >= 120 ? ['과열', 'hot'] : v <= 80 ? ['과매도', 'warm'] : ['중립'])), 'sec-adr'); }),
     safe(() => { const k = D.vkospi; return row('VKOSPI', k.last.toFixed(2), k.last_date, c2(dp(k.last - ago(k.y, 1), 2, ''), dp(k.last - ago(k.y), 2, '')), st(), 'sec-vkospi'); }),
