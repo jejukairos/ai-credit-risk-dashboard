@@ -251,6 +251,11 @@ def build_credit_growth():
         end = lambda p: pd.Period(p, freq="M").end_time.strftime("%Y-%m-%d")  # noqa: E731  월말 날짜로 찍음
         out["us"] = {"x": [end(p) for p in yoy.index], "yoy": [round(float(v), 1) for v in yoy],
                      "ix": [end(p) for p in s.index], "iy": [round(float(v), 2) for v in s]}
+        fp = os.path.join(DATA, "margin_seen.csv")  # 새 달이 처음 들어온 날(fetch_margin이 기록)
+        if os.path.exists(fp):
+            ls = pd.read_csv(fp).iloc[-1]
+            if ls["month"] == str(yoy.index[-1]):
+                out["us"]["seen"] = ls["seen"]
     kp, op, lp = os.path.join(DATA, "kofia.csv"), os.path.join(DATA, "kofia_credit_old.csv"), os.path.join(DATA, "kospi_long.csv")
     if os.path.exists(kp) and os.path.exists(op) and os.path.exists(lp):
         c = pd.concat([pd.read_csv(op), pd.read_csv(kp)[["date", "credit_kospi"]]]).dropna().drop_duplicates("date", keep="last")
@@ -2207,7 +2212,13 @@ def fetch_margin():
             continue
     if len(rows) < 24:
         raise RuntimeError("FINRA 신용잔고 표를 못 읽음 (파일 구조 변경?)")
-    pd.DataFrame(rows).drop_duplicates("month").sort_values("month").to_csv(os.path.join(DATA, "margin_debt.csv"), index=False)
+    mp = os.path.join(DATA, "margin_debt.csv")
+    old = pd.read_csv(mp)["month"].max() if os.path.exists(mp) else None
+    df = pd.DataFrame(rows).drop_duplicates("month").sort_values("month")
+    df.to_csv(mp, index=False)
+    if old and df["month"].iloc[-1] > old:  # 새 달 숫자가 처음 들어온 날 → 화면 맨 위 🆕 알림(사용자 요청 26.12.16)
+        with open(os.path.join(DATA, "margin_seen.csv"), "a", encoding="utf-8") as f:
+            f.write(f"{df['month'].iloc[-1]},{now_kst()[:10]}\n")
 
 
 def fetch_breadth():
