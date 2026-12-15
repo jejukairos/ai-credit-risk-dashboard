@@ -911,7 +911,7 @@ date,sku,type,usd
 2026-12-11,h100-sxm,on_demand,3.99
 2026-12-12,h100-sxm,on_demand,3.99
 2026-12-13,h100-sxm,on_demand,3.99
-2026-12-14,h100-sxm,on_demand,3.99
+2026-12-14,h100-sxm,on_demand,4.144188
 2026-08-10,h100-sxm,spot,1.845834
 2026-08-11,h100-sxm,spot,2.310691
 2026-08-12,h100-sxm,spot,2.310691
@@ -1240,7 +1240,7 @@ date,sku,type,usd
 2026-12-11,h200-sxm,on_demand,5.4
 2026-12-12,h200-sxm,on_demand,5.29
 2026-12-13,h200-sxm,on_demand,5.29
-2026-12-14,h200-sxm,on_demand,5.345
+2026-12-14,h200-sxm,on_demand,5.219342
 2026-08-10,h200-sxm,spot,2.875
 2026-08-11,h200-sxm,spot,2.61625
 2026-08-12,h200-sxm,spot,2.61625
