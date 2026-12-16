@@ -698,6 +698,33 @@ def fetch_ism():
     df.sort_values("month").drop_duplicates("month", keep="first").to_csv(path, index=False)
 
 
+LEI_URL = "https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/10/901Y067/M/{a}/{b}/{item}"
+LEI_ITEMS = (("I16E", "lead"), ("I16D", "coin"))  # 선행지수 순환변동치 · 동행지수 순환변동치(통계청 경기종합지수, 2020=100)
+
+
+def fetch_lei():
+    # 경기선행·동행지수 순환변동치(통계청 → 한국은행 ECOS 901Y067, 월간 — 매달 말에 전달 숫자). 26.12.16 사용자 요청(보유관심종목 세션 전달)
+    # shortcut: ECOS 키가 없어 공개 'sample' 키(한 번에 10건)로 10달씩 나눠 받음 — .env 에 ECOS_API_KEY 를 넣으면 그 키로 받음
+    key = os.environ.get("ECOS_API_KEY", "").strip() or "sample"
+    path = os.path.join(DATA, "lei.csv")
+    old = pd.read_csv(path, dtype={"month": str}) if os.path.exists(path) else None
+    end = pd.Period(now_kst()[:7], "M")
+    a = pd.Period("2000-01", "M") if old is None else end - 24  # 순환변동치는 새 달이 나오면 지난 값도 조금씩 고쳐져서 최근 2년은 매번 다시 받음
+    rows = {}
+    while a <= end:
+        b = min(a + 9, end)
+        for code, col in LEI_ITEMS:
+            j = get(LEI_URL.format(key=key, a=a.strftime("%Y%m"), b=b.strftime("%Y%m"), item=code), timeout=30).json()
+            for r in j.get("StatisticSearch", {}).get("row", []):
+                rows.setdefault(f"{r['TIME'][:4]}-{r['TIME'][4:]}", {})[col] = float(r["DATA_VALUE"])
+        a = b + 1
+    new = pd.DataFrame([{"month": m, **v} for m, v in rows.items()])
+    if new.empty or new[["lead", "coin"]].isna().any().any():
+        raise RuntimeError(f"ECOS 경기종합지수가 비었거나 한쪽만 옴 ({len(new)}달)")
+    df = pd.concat([old, new]) if old is not None else new
+    df.drop_duplicates("month", keep="last").sort_values("month")[["month", "lead", "coin"]].to_csv(path, index=False)
+
+
 # ---------- 미국 탭 위쪽: 오늘의 미국 증시 · 올해 주가 흐름 · ETF 고점 대비 하락률 · 원유/금/비트코인 · 국채 금리 ----------
 def _yahoo_chart(sym, interval, rng):
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"interval": interval, "range": rng},
@@ -3536,6 +3563,39 @@ def build_seasons():
     return out
 
 
+def _lei_run(v):
+    # 맨 끝에서 거꾸로: 전달보다 낮아진 달이 몇 달 이어졌나(+) · 오르거나 같은 달이 몇 달 이어졌나(−)
+    down = v[-1] < v[-2]
+    n = 0
+    for i in range(len(v) - 1, 0, -1):
+        if (v[i] < v[i - 1]) != down:
+            break
+        n += 1
+    return n if down else -n
+
+
+assert _lei_run([1, 3, 2, 1]) == 2 and _lei_run([3, 1, 2, 2]) == -2
+
+
+def build_lei():
+    # 경기선행지수 카드(🚦 시장 탭): 선행·동행 순환변동치 + 코스피 월말 종가 + 꼭대기 판정(규칙은 README)
+    p = os.path.join(DATA, "lei.csv")
+    if not os.path.exists(p):
+        return None
+    d = pd.read_csv(p, dtype={"month": str}).sort_values("month")
+    ks = _load_px("kospi", "kospi_long.csv")
+    km = pd.Series(ks.values, index=pd.to_datetime(ks.index)).resample("ME").last()
+    km = km[km.index >= "2000-01-01"]
+    lead = d["lead"].tolist()
+    last24 = d.tail(24)
+    pk = last24.loc[last24["lead"].idxmax()]
+    k24 = km[km.index > pd.Timestamp(d["month"].iloc[-1] + "-01") - pd.DateOffset(months=24)]
+    return {"m": d["month"].tolist(), "lead": lead, "coin": d["coin"].tolist(),
+            "km": [x.strftime("%Y-%m") for x in km.index], "kv": [round(float(x), 2) for x in km.values],
+            "run": _lei_run(lead), "crun": _lei_run(d["coin"].tolist()),
+            "pk": {"m": pk["month"], "v": float(pk["lead"])}, "kpk": {"m": k24.idxmax().strftime("%Y-%m"), "v": round(float(k24.max()), 2)}}
+
+
 def build_phase():
     sp = _csv_series("sp500.csv", "sp500")
     eps = _sp_fwd_eps(sp, "sp500_pe.csv")  # 예상 EPS = 보고서 전날 S&P500 종가 ÷ 예상 P/E
@@ -3686,6 +3746,7 @@ def build():
     out["trump_term"] = build_term(ndx)
     out["bear"] = build_bear()
     out["seasons"] = build_seasons()
+    out["lei"] = build_lei()
     out["fut"] = build_futures()
     out["kr_fwd"] = build_kr_fwd()
     tp = os.path.join(DATA, "kr_today.json")
@@ -3717,7 +3778,7 @@ def main():
              ("GPU 임대가격(Price of Compute)", fetch_gpu), ("GPU·LLM 토큰 지수(Silicon Data)", fetch_silicon),
              ("GPU 현물가격(네비우스)", fetch_nebius), ("D램 현물가격(TrendForce)", fetch_dram),
              ("미수금·반대매매(금융투자협회)", fetch_kofia), ("ADR 등락비율(adrinfo)", fetch_adr), ("공포·탐욕 지수(CNN)", fetch_fear_greed),
-             ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2·TGA·연준 자산·역레포(FRED)", fetch_liquidity), ("한국 국고채 3년·10년(네이버 증권)", fetch_kr_bond), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
+             ("내부자 매수·매도(Yahoo/SEC)", fetch_insiders), ("VIX 지수(Yahoo)", fetch_vix), ("VKOSPI(한국거래소 Open API)", fetch_vkospi_krx),("코스피 1990년~(네이버 금융)", fetch_kospi_long), ("거래대금(다음 금융)", fetch_trading_value),("MOVE 지수(Yahoo)", fetch_move), ("WTI 유가(Yahoo)", fetch_wti), ("미국채 10년물·달러인덱스·원달러 환율(Yahoo)", fetch_usmkt), ("오늘의 미국 증시: 지수·원유·금·비트코인(Yahoo)", fetch_us_today), ("미국 전체 종목 상승/하락·신고가/신저가·이평선(Finviz)", fetch_us_breadth), ("미국 국채 만기별 금리(미 재무부)", fetch_us_yields), ("미국 ETF: QQQ·SOXX·AI 인프라 등(Yahoo)", fetch_us_etfs), ("지수선물 일봉: 나스닥100·S&P500(Yahoo NQ=F·ES=F)", fetch_futures), ("연방기금 선물(Yahoo, 기준금리 시장 예상)", fetch_fed_futures), ("한국 기준금리(한국은행)", fetch_kr_base), ("SK하이닉스·삼성전자 분기 실적(OpenDART)", fetch_hynix_inventory), ("ISM 제조업지수(PR Newswire 보도자료)", fetch_ism), ("경기선행·동행지수 순환변동치(한국은행 ECOS)", fetch_lei), ("주식 공급: 미국 순발행(FRED)·IPO(나스닥)", fetch_equity_supply),("시장 온도계 폭(네이버 전종목 일별 시세)", fetch_kr_breadth), ("시장 온도계 수급(네이버 증권)", fetch_kr_flows), ("오늘의 지수·상승/하락 종목 수(네이버 증권)", fetch_kr_today), ("투자자별 매매동향(네이버 증권)", fetch_kr_investors),("코스피 선행 BPS·이익 전망(와이즈리포트, 상위 약 350개)", fetch_kospi_bps), ("코스닥 이익 전망(와이즈리포트, 상위 720개)", fetch_kosdaq_earn), ("시장 탭(밸류 신호등)", fetch_valmarket),("하이일드 스프레드(FRED)", fetch_hy), ("미국 M2·TGA·연준 자산·역레포(FRED)", fetch_liquidity), ("한국 국고채 3년·10년(네이버 증권)", fetch_kr_bond), ("버블 비교: 나스닥·반도체(Yahoo)·1920년대 다우(FRED)", fetch_bubble), ("반도체 두 회사 코스피 시총 비중(한국거래소 Open API)", fetch_kr_semi_share), ("서학개미 미국 주식 매수·매도(공공데이터포털·예탁결제원)", fetch_seibro_us),("중간선거 메모용 S&P500 1950~(Yahoo, 한 번만)", fetch_sp500_1950), ("미국 MMF 주간(ICI)", fetch_ici_mmf), ("국민연금 자산배분(기금운용본부)", fetch_nps), ("국민연금 지분율 변동(OpenDART)", fetch_nps_stakes), ("품목별 수출(관세청, 공공데이터포털)", fetch_hs_exports),
              ("투자자 심리 설문(AAII)", fetch_aaii), ("풋/콜 비율(CBOE)", fetch_putcall), ("신용잔고(FINRA)", fetch_margin),
              ("S&P500 이평선 위 종목 비율(Yahoo)", fetch_breadth), ("S&P500 예상 P/E(FactSet)", fetch_pe), ("S&P500 예상 P/E 옛 보고서(FactSet, 4계 연표)", fetch_pe_hist), ("금리(FRED)", fetch_rates), ("미국 기준금리 발표(연준)", fetch_fomc), ("일본 기준금리(BIS)", fetch_boj),
              ("화면 데이터 만들기", build)]
@@ -3733,7 +3794,8 @@ def main():
             print(f"[OK] {name}")
         except Exception as e:  # noqa: BLE001
             # 오류 글에 들어간 주소의 API 키는 가림(status.json은 공개 사이트에 올라감)
-            msg = re.sub(r"(api_key|crtfc_key|serviceKey)=[^&\s'\"]+", r"\1=***", f"{type(e).__name__}: {e}")[:500]
+            msg = re.sub(r"(api_key|crtfc_key|serviceKey)=[^&\s'\"]+", r"\1=***", f"{type(e).__name__}: {e}")
+            msg = re.sub(r"(ecos\.bok\.or\.kr/api/\w+/)[^/\s]+", r"\1***", msg)[:500]  # ECOS 는 키가 주소 안에 있음
             prev = status["sources"].get(name, {})
             status["sources"][name] = {"ok": False, "last_ok": prev.get("last_ok"), "error": msg}
             status["errors"].append(f"{name} 실패 — {msg}")

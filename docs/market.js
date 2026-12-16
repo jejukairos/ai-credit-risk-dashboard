@@ -290,6 +290,7 @@ function kospiCard() {
       ${[["2020년 코로나 때", "0.6", "2020-03"], ["2024년 12월 계엄 때", "0.8", "2024-12"]].map(([nm, v, p]) => { const lo = (t.pbr_hist || []).filter((x) => x[0].startsWith(p)).reduce((a, x) => (!a || x[1] < a[1] ? x : a), null);
         return `<br>· ${nm}: <b>PBR ${v}배</b>${lo ? ` <span class="src">(KRX 지난 실적 PBR ${esc(lo[0])} ${times(lo[1], 2)})</span>` : ""}`; }).join("")}
       <div class="src">메모 출처: user: 사용자 메모(26.11.09) · 괄호 = 이 화면 자료로 확인한 값</div></div>
+    ${perFloorMemo()}
     ${M.market.kospi_fwd_bands ? `<h3>12개월 선행 PBR 밴드</h3>${bandHTML("vm-kfpbr")}<h3>12개월 선행 PER 밴드</h3>${bandHTML("vm-kfper")}` : ""}
     ${hasBand ? kospiMarksTable() : ""}
     <h3>연도별 EPS·BPS·PER·PBR <span class="src">코스피 ${n(lvl, 2)} 기준</span></h3>
@@ -308,6 +309,27 @@ function kospiCard() {
     wireFwdBand("vm-kfpbr", "f_bps", kb.pbr || [0.7, 0.8, 0.9, 1.0, 1.1], "PBR");
     wireFwdBand("vm-kfper", "f_eps", kb.per || [5, 6, 7, 8], "PER");
   }
+}
+
+/* PER 바닥 규칙(받은 강의 그림 26.12.16): 지수 PER이 바닥에서 버티고 반등하면 믿을 만, 확 꺼지면 시장이 이익(E)을 안 믿는다는 뜻 */
+function perFloorMemo() {
+  const B = M.market.kospi_fwd_bands;
+  if (!B) return "";
+  const P = B.dates.map((d, i) => [d, B.f_eps[i] ? B.level[i] / B.f_eps[i] : null]).filter((x) => x[1] != null);
+  const v = P.map((x) => x[1]), mean = v.reduce((a, b) => a + b, 0) / v.length;
+  const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+  const [d, now] = P[P.length - 1], z = (now - mean) / sd;
+  const ago = (k) => { const t = new Date(d); t.setDate(t.getDate() - k); return t.toISOString().slice(0, 10); };
+  const low = P.filter((x) => x[0] >= ago(183)).reduce((a, x) => (x[1] < a[1] ? x : a));
+  const st = low[0] >= ago(30) ? `🔻 <b>최근 한 달 안에 새 바닥</b>(${esc(low[0])} ${times(low[1], 2)}) — 아직 버티는 모습은 아니에요`
+    : now >= low[1] * 1.1 ? `↗ <b>바닥에서 반등 중</b> — 최근 6달 바닥(${esc(low[0])} ${times(low[1], 2)})보다 ${pct((now / low[1] - 1) * 100, 0, true)}`
+    : `→ <b>바닥 근처에서 버티는 중</b> — 최근 6달 바닥 ${esc(low[0])} ${times(low[1], 2)}`;
+  return `<div class="memo" id="vm-perfloor">📌 <b>PER 바닥 규칙</b> — 낮은 PER이면 무조건 싼가? <span class="src">(받은 강의 그림 26.12.16)</span>
+    <br>· 지수 PER이 바닥에서 <b>버티고 반등하면</b> 믿을 만한 바닥이에요. 바닥을 뚫고 <b>확 꺼지면</b> 시장이 앞으로의 이익(E)을 안 믿는다는 뜻이라, 낮은 PER을 싸다고만 보면 안 돼요.
+    <br>· 그림: 코스피 12개월 선행 PER이 −2SD(약 7배)를 뚫고 −4SD(3배대)까지, M7 PER도 22~23배 지지를 깨고 20배 아래.
+    <div class="real">📍 우리 자료(자동): 지금 12개월 선행 PER <b>${times(now, 2)}</b>${v.every((x) => x >= now) ? ` = <b>${P[0][0].slice(0, 4)}년~ 가장 낮아요</b>` : ""} · 평균 ${times(mean, 1)} · 평균에서 <b>${n(z, 1)}SD</b> <span class="src">(−2SD = ${times(mean - 2 * sd, 1)})</span>
+      <br>${st}</div>
+    <div class="src">계산: 아래 '12개월 선행 PER 밴드'와 같은 자료(코스피 ÷ 선행 EPS, ${P[0][0].slice(0, 4)}년~). 평균·SD = 그 전체 기간. 판정은 이 대시보드가 정함(최근 6달 바닥이 한 달 안이면 '새 바닥', 그 바닥보다 10% 넘게 위면 '반등', 아니면 '버티는 중'). 그림과 SD 계산 기간이 달라 숫자가 달라요 · M7은 우리 자료에 없어요 · 그림 = user: 사용자 제공 강의 그림(26.12.16)</div></div>`;
 }
 
 /* 코스피 12개월 선행 PER·PBR 밴드 (지수 선 + '선행 EPS·BPS × 배수' 선) */
