@@ -625,6 +625,13 @@ def fetch_usmkt():
             raise RuntimeError(f"{sym} 데이터가 비어 있음")
         v.index = pd.to_datetime(v.index).strftime("%Y-%m-%d")
         v.rename(name).rename_axis("date").round(3).to_csv(os.path.join(DATA, f"{name}.csv"))
+    # JP모건 일별 종가·저가 — 하락장 패턴 메모 ② '은행 대장주 상승 추세선'(build_bear, 26.12.16)
+    j = yf.download("JPM", start="2025-01-01", progress=False, auto_adjust=False)
+    j = pd.DataFrame({"close": j["Close"].squeeze(), "low": j["Low"].squeeze()}).dropna()
+    if j.empty:
+        raise RuntimeError("JPM 데이터가 비어 있음")
+    j.index = pd.to_datetime(j.index).strftime("%Y-%m-%d")
+    j.rename_axis("date").round(3).to_csv(os.path.join(DATA, "jpm.csv"))
     # SPY 하루 거래량(주) — 광기·외면 곡선 '곡소리 → 무관심' 판정의 미국 관심도(build_mute, 26.12.11)
     v = yf.download("SPY", start="2015-01-01", progress=False, auto_adjust=False)["Volume"].squeeze().dropna()
     if v.empty:
@@ -1670,6 +1677,7 @@ def _dd_episodes(v, lim):
 assert _dd_episodes([100, 90, 101, 80, 70, 95, 102, 99], -0.15) == ([(2, 4, 6)], (6, 7))
 
 BEAR_FAST = 100  # 바닥까지 이 거래일 수 안이면 '빨리 빠진 하락'(이 대시보드가 정한 칸, 약 5달)
+JPM_LINE = ("2025-04-07", "2026-03-12")  # JP모건 상승 추세선이 지나는 두 저점(사용자 제공 주봉 그림 26.12.16에 맞춤, 저가 202.16 · 279.10)
 
 
 def build_bear():
@@ -1692,6 +1700,20 @@ def build_bear():
     if os.path.exists(kp):
         k = pd.read_csv(kp, dtype={"date": str}).set_index("date")["kre"].dropna().iloc[-250:]
         out["kre"] = {"date": k.index[-1], "last": round(float(k.iloc[-1]), 2), "hi": round(float(k.max()), 2), "hi_d": k.idxmax(), "dd": round((float(k.iloc[-1]) / float(k.max()) - 1) * 100, 1)}
+    # JP모건 상승 추세선(user: 사용자 제공 글·주봉 그림 26.12.16 '경기 바로미터가 처음 추세 이탈, 다시 올라서면 시장에 좋을 수 있음'):
+    # 선 = JPM_LINE 두 날 저가를 이은 직선(달력 날짜로 늘림), 두 번째 날 뒤 종가가 선 아래면 이탈. 지금 상태가 이어진 거래일 수·시작일
+    jp = os.path.join(DATA, "jpm.csv")
+    if os.path.exists(jp):
+        j = pd.read_csv(jp, dtype={"date": str}).set_index("date")
+        (d1, d2), t1 = JPM_LINE, pd.Timestamp(JPM_LINE[0])
+        l1, l2 = float(j.at[d1, "low"]), float(j.at[d2, "low"])
+        k = j.loc[j.index > d2, "close"]
+        ln = l1 + (l2 - l1) * (pd.to_datetime(k.index) - t1).days.to_numpy() / (pd.Timestamp(d2) - t1).days
+        below = k.to_numpy() < ln
+        n = next((i for i, b in enumerate(below[::-1]) if b != below[-1]), len(below))
+        out["jpm"] = {"date": k.index[-1], "close": round(float(k.iloc[-1]), 2), "line": round(float(ln[-1]), 2), "below": bool(below[-1]),
+                      "n": n, "since": k.index[-n], "broke": bool(below.any()), "l1": round(l1, 2), "l2": round(l2, 2),
+                      "slope": round((l2 - l1) / (pd.Timestamp(d2) - t1).days, 3)}
     return out
 
 

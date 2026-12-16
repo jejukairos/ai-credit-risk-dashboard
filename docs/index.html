@@ -1363,6 +1363,8 @@ function renderBanner() {
       (H.last > P.v ? `지금 <b>${H.last.toFixed(2)}%</b>(${H.last_date.slice(5).replace('-', '/')})` : `최근 한 달 꼭대기 ${P.pk.toFixed(2)}%(${P.pd.slice(5).replace('-', '/')}) · 지금 ${H.last.toFixed(2)}%로 다시 아래`) +
       ` → ${go('sec-hy', '보기')}</div>`);
   }
+  const J = DATA && DATA.bear && DATA.bear.jpm;  // 사용자 요청(26.12.16, 보유관심종목 세션 경유) 'JP모건 상승 추세 회복되면 꼭 언급'
+  if (J && !J.below && J.broke && J.n <= 5) news.push(`<div class="banner ok">✅ <b>JP모건이 상승 추세선 위로 돌아왔어요</b>(${J.since.slice(5).replace('-', '/')}부터 · ${J.date.slice(5).replace('-', '/')} 종가 $${J.close.toFixed(2)}, 선 $${J.line.toFixed(2)}) — 받은 글: 다시 상승 추세면 주식시장에 좋을 수 있어요 → ${go('bearmemo', '보기')}</div>`);
   if (G && G.seen && (Date.now() - Date.parse(G.seen + 'T00:00:00+09:00')) / 864e5 < 7) {
     const n = G.yoy.length;
     news.push(`<div class="banner ok">🆕 <b>미국 신용잔고 증가율 새 숫자</b>(${G.seen.slice(5).replace('-', '/')} 들어옴): ${ym(G.x[n - 1])} 말 <b>${fmtNum(G.yoy[n - 1], 1)}%</b> · 전달 ${fmtNum(G.yoy[n - 2], 1)}% → ${go('sec-usmargin', '보기')}</div>`);
@@ -3131,7 +3133,7 @@ function renderBear() {
   // ② 지금 신호: AI 인프라 CDS 최고 · 지역은행 ETF · 하이일드 · 다음 FOMC 인하 확률(목표금리 상단보다 낮은 칸의 확률 합)
   const cds = ((DATA.cds_board || {}).rows || []).filter(r => r.bp != null).sort((a, b) => b.bp - a.bp)[0], hy = DATA.hy, fw = DATA.fedwatch, f0 = fw && fw.table && fw.table[0];
   const prob = cmp => f0 ? Math.round(f0.p.reduce((s, p, i) => s + (cmp(fw.levels[i]) ? p : 0), 0)) : null, cut = prob(l => l < fw.upper), hike = prob(l => l > fw.upper);
-  const E = DATA.seasons && DATA.seasons.evenodd, SN = DATA.seasons && {kr: DATA.seasons.kr.slice(-1)[0].s, us: DATA.seasons.us.slice(-1)[0].s};  // ③ 짝수해 · 지금 계절
+  const J = B.jpm, E = DATA.seasons && DATA.seasons.evenodd, SN = DATA.seasons && {kr: DATA.seasons.kr.slice(-1)[0].s, us: DATA.seasons.us.slice(-1)[0].s};  // ③ 짝수해 · 지금 계절
   el.innerHTML = `<h3><span>📌 하락장 패턴 메모</span><span class="small">${dot(c.date)}</span></h3>
     <div class="small" style="margin:2px 4px 6px">주가가 크게 빠질 때 되풀이된 모습을 <b>잊지 않게</b> 적어 둔 카드예요. 글은 받은 그대로, 숫자는 매일 자동으로 다시 계산해요.</div>
     <div class="memo"><b>① 빨리 빠지면 반등도 빨리, 천천히 빠지면 반등도 늦게</b>
@@ -3145,12 +3147,14 @@ function renderBear() {
         <div class="small">빨리 빠진 순서. 일 = 거래일(한 달 ≈ 21거래일), 굵은 글씨 = ${B.cut}거래일 안. 회복 = 바닥에서 옛 고점 종가를 되찾은 날까지. '보통' = 가운데 값(중간값).</div></details></div>
     <div class="memo"><b>② 아니면 중간에 뭔가 부러져야 해요 — 연준이 다시 돈을 풀게</b>
       <div>· <b>받은 글</b>: 데이터센터 주식 하나가 휘청여 <b>연쇄 도산</b> 걱정이 커지거나, 지역은행 하나가 휘청여 <b>금융 불안</b>이 퍼져서, 연준(미국 중앙은행)이 "다시 돈을 푼다"는 신호가 나와야 한대요.</div>
+      <div>· <b>받은 글</b>(26.12.16): 미국 은행 대장주 <b>JP모건</b>이 이번 상승 사이클 들어 <b>처음으로 상승 추세에서 벗어났대요</b>. JP모건은 미국 경기 바로미터라, 시장이 침체 걱정을 담으며 뭔가 부러질 것에 대비하는 모습이래요. <b>다시 상승 추세로 돌아오면 주식시장에 좋을 수 있어요.</b></div>
       <div>· <b>지금 신호(자동)</b></div>
+      ${J ? `<div style="margin-left:10px">· 은행 대장주 JP모건: ${J.below ? `상승 추세선 <b>아래 ${J.n}거래일째</b>(${dot(J.since)}부터)` : J.broke ? `<b>✅ 상승 추세선 위로 돌아왔어요</b>(${dot(J.since)}부터 ${J.n}거래일째)` : '상승 추세선 위'} <span class="small">(${dot(J.date)} 종가 $${J.close.toFixed(2)} · 선 $${J.line.toFixed(2)})</span></div>` : ''}
       ${cds ? `<div style="margin-left:10px">· 데이터센터(AI 인프라) 회사 부도 보험료(CDS) 최고: <b>${cds.name} ${fmtNum(cds.bp)}bp</b> <span class="small">(${dot(cds.date)} · ${cds.tier} 단계 · 🇺🇸 미국 탭 '신용위험')</span></div>` : ''}
       ${B.kre ? `<div style="margin-left:10px">· 지역은행 주가(KRE): 1년 고점(${dot(B.kre.hi_d)})보다 <b>${fmtPct(B.kre.dd)}</b> <span class="small">(${dot(B.kre.date)} $${B.kre.last.toFixed(2)})</span></div>` : ''}
       ${hy && hy.last != null ? `<div style="margin-left:10px">· 금융 불안 온도(하이일드 스프레드): <b>${hy.last.toFixed(2)}%</b>, 한 달 전보다 ${hy.d1m >= 0 ? '+' : '−'}${Math.abs(hy.d1m).toFixed(2)}%p <span class="small">(${dot(hy.last_date)} · 불안이 퍼지면 크게 뛰어요)</span></div>` : ''}
       ${f0 ? `<div style="margin-left:10px">· 연준: 다음 회의(${dot(f0.date)}) <b>금리 인하 확률 ${cut}%</b> · 인상 ${hike}% — ${cut >= 50 ? '<b>시장이 "돈을 푼다" 쪽을 보기 시작했어요</b>' : hike >= 50 ? '시장은 오히려 <b>인상</b>을 보고 있어요. 아직 "돈을 푼다"는 신호가 없어요' : '아직 "돈을 푼다"는 신호가 없어요'} <span class="small">(📊 지표 탭 FOMC 확률 표)</span></div>` : ''}
-      <div class="src">받은 글 = user: 사용자 제공 글(26.12.11) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가 · KRE = 미국 지역은행 ETF(SPDR S&amp;P Regional Banking, Yahoo Finance) 종가 ÷ 최근 250거래일 최고 − 1 · CDS·하이일드·FOMC 확률은 각 탭의 자료 그대로</div></div>
+      <div class="src">받은 글 = user: 사용자 제공 글(26.12.11) · 계산 = Yahoo Finance S&amp;P500(^GSPC) 일별 종가 · KRE = 미국 지역은행 ETF(SPDR S&amp;P Regional Banking, Yahoo Finance) 종가 ÷ 최근 250거래일 최고 − 1${J ? ` · JP모건 = Yahoo Finance JPM 일별 종가·저가, 상승 추세선 = 25.04.07 저가 $${J.l1}와 26.03.12 저가 $${J.l2}를 이은 직선(하루 약 +$${J.slope}, 사용자 제공 주봉 그림 26.12.16에 맞춤), 종가가 선 아래면 이탈 · 선 위로 돌아오면 5거래일 동안 화면 맨 위에도 알림` : ''} · CDS·하이일드·FOMC 확률은 각 탭의 자료 그대로</div></div>
     ${E ? `<div class="memo"><b>③ 짝수해마다 힘들었다 — 주식 4계로 보면 지금은 가을, 곧 봄?</b>
       <div>· <b>받은 글</b>(26.12.14): 우라가미의 주식 4계로 보면 지금은 <b>역금융장세라 힘든 게 당연</b>하대요. 2020년 초(코로나)·2022년·2024년이 힘들었고 2026년도 그런데, <b>조만간 또 봄이 온대요</b>.</div>
       <div>· <b>✅ 우리 계산</b>(${E.kr.first}~${E.kr.last}년, 다 끝난 해만):</div>
