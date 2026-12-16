@@ -3525,8 +3525,13 @@ def build_seasons():
     per = M["market"]["kospi_trailing"]["hist"]
     keps = pd.Series({d: float(kd[kd.index <= d].iloc[-1]) / v for d, v in per if v and (kd.index <= d).any()})
     sp = _load_px("sp500", "sp500_1950.csv", "sp500.csv")
-    out = {"kr": _season_months(k3, keps, ks), "us": _season_months(_load_px("us2y", "rate_us2y.csv"), _sp_fwd_eps(sp, "sp500_pe_hist.csv", "sp500_pe.csv"), sp),
-           "evenodd": {"kr": _evenodd(ks), "us": _evenodd(sp)}}
+    ue = _sp_fwd_eps(sp, "sp500_pe_hist.csv", "sp500_pe.csv")
+
+    def hi(e):  # 실적이 우리 자료 중 가장 높았던 달 · 지금은 그 대비 몇 %(가을 질문 '사상 최대 실적인데…' 확인용, 26.12.16)
+        m = pd.Series(e.values, index=pd.to_datetime(e.index)).resample("ME").last().dropna()
+        return {"first": m.index[0].strftime("%Y-%m"), "max_m": m.idxmax().strftime("%Y-%m"), "pct": round((float(m.iloc[-1]) / float(m.max()) - 1) * 100, 1)}
+    out = {"kr": _season_months(k3, keps, ks), "us": _season_months(_load_px("us2y", "rate_us2y.csv"), ue, sp),
+           "evenodd": {"kr": _evenodd(ks), "us": _evenodd(sp)}, "hi": {"kr": hi(keps), "us": hi(ue)}}
     assert out["kr"][0]["m"] == "2020-01" and out["kr"][-1]["s"], out["kr"][:1]
     return out
 

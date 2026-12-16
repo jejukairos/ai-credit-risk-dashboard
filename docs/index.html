@@ -1158,8 +1158,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <br>· 그 이유는 외국인이에요. 2010년 이후 한국에선 <b>이익 전망이 오르고 한 달 뒤 외국인이 파는</b> 관계가 가장 뚜렷했대요(상관계수 −0.46). 반도체 주식의 절반 넘게 가진 외국인은 이익이 크게 늘 걸 <b>미리 알고 사 두었다가</b>, 실적이 눈으로 확인되면 오히려 <b>팔 신호(셀온)</b>로 쓴다는 거예요. 'HBM·AI라 이번만은 다르다'는 기대가 커져도 외국인은 냉정하다고 봤어요.
         <span id="vm-frgn"></span>
         <div class="src">출처: user: 사용자가 보내 준 블로그 '제주바람의 투자기록' 글 캡처(26.11) · user: 보고서 「실전 퀀트(Quant MP) — 역금융장세 대응 전략」 캡처(Global Asset Research, 26.3.25)</div></details></div>
-      <div class="glossary"><details class="more"><summary><b>📖 어려운 말 쉽게</b> — 역금융장세 · 셀온 · PER 등 7개</summary>
-        <div><b>역금융장세인데 왜 실적이 좋아도 떨어져?</b> 금리가 오르면 예금·채권 이자가 좋아져서 돈이 주식에서 빠져요. 주가는 '지금'보다 '앞으로'를 보기 때문에, 높은 금리로 곧 실적이 꺾일 걸 먼저 반영해요.</div>
+      <div class="glossary"><details class="more"><summary><b>📖 어려운 말 쉽게</b> — 긴축 · 셀온 · PER 등 6개</summary>
         <div><b>금융 긴축 · 해제</b> 중앙은행이 금리를 올리고 돈을 덜 푸는 게 긴축, 다시 금리를 내리는 게 해제예요.</div>
         <div><b>재고 조정 · 보충</b> 물건이 안 팔려 창고에 쌓이면 생산을 줄이고 쌓인 걸 먼저 팔아요(조정). 다시 잘 팔리면 창고를 채워요(보충).</div>
         <div><b>어닝 서프라이즈 · 쇼크</b> 실적이 전문가 예상보다 훨씬 좋으면 서프라이즈, 훨씬 나쁘면 쇼크예요.</div>
@@ -1669,7 +1668,37 @@ function renderSeasonsAuto() {
     <div class="small" style="margin-top:2px">달마다 <b>지난 6달</b> 동안 실적과 주가가 어떻게 움직였는지로 계절을 정해요. 둘 다 ↑ = ☀️ 여름, 둘 다 ↓ = ❄️ 겨울, 주가만 ↑ = 🌸 봄, 주가만 ↓ = 🍂 가을(실적은 괜찮은데 금리 탓에 빠지는 때). 주가가 →면 전달 계절 그대로. 금리는 판정에 안 쓰고 같이 보여 줘요(이론상 봄 ↓ · 가을 ↑).</div>
     ${[['kr', '🇰🇷 한국', '금리 = 국고채 3년(한국은행 ECOS) · 실적 = 코스피 ÷ 한국거래소 PER(지난 4분기 실제 이익 — 거래소가 새 실적을 넣을 때 계단처럼 바뀜) · 주가 = 코스피(네이버 금융)'],
        ['us', '🇺🇸 미국', '금리 = 미국채 2년(FRED DGS2) · 실적 = S&amp;P500 앞으로 12개월 예상 이익(FactSet 주간 보고서의 예상 P/E로 계산, 2025년 10월 전은 달마다 한 권) · 주가 = S&amp;P500(Yahoo Finance)']].map(block).join('')}
-    <div class="src">화살표 칸: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑·↓. 6달 변화로 보니 실제 계절이 바뀐 뒤 2~3달 늦게 따라가요. 이 대시보드가 정한 단순 규칙이라 참고만 해요(README '주식 4계 자동 연표').</div></div>`;
+    <div class="src">화살표 칸: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑·↓. 6달 변화로 보니 실제 계절이 바뀐 뒤 2~3달 늦게 따라가요. 이 대시보드가 정한 단순 규칙이라 참고만 해요(README '주식 4계 자동 연표').</div></div>` + seasonQ(S);
+}
+// 🗣️ 변곡점 질문(user: 사용자 제공 글 26.12.16) — 계절마다 많이 나오는 질문 · 쉬운 풀이 · 조심/역이용, + 지금 연표 화살표로 맞아떨어지는 질문(자동)
+// fit = 지난 6달 화살표 [금리, 실적, 주가]가 그 질문의 '…인데 왜 …지?' 모양과 같은가
+const SEASON_Q = [
+  {s: 'autumn', q: '사상 최대 실적을 기록했는데 주가가 왜 떨어지지?', why: '주가는 앞날을 먼저 봐요. 금리가 오르면 돈이 예금·채권으로 옮겨 가고, 높은 금리 때문에 <b>곧 실적이 꺾일 걸 미리</b> 반영해요.',
+   tag: '⚠️ 조심', use: '여름이 끝났다는 신호예요. "실적이 좋으니 괜찮다"는 말만 믿지 않기.', fit: a => a[1] === 1 && a[2] === -1},
+  {s: 'winter', q: '금리까지 내렸는데 주가가 왜 계속 떨어지지?', why: '금리를 내리는 건 <b>경기가 나빠져서</b>예요. 실적이 실제로 줄어드는 게 숫자로 나오는 동안 주가는 바닥을 다져요.',
+   tag: '🔄 역이용', use: '다들 지칠 때예요. 바닥과 다음 봄이 가까워지는 때라, 봄 질문이 들리는지 지켜봐요.', fit: a => a[0] === -1 && a[2] === -1},
+  {s: 'spring', q: '경제가 이렇게 안 좋은데 주식이 왜 오르지?', why: '금리를 크게 내려 풀린 돈이 <b>경기보다 먼저</b> 주식으로 와요. 주가는 경기보다 한발 앞서 움직여요.',
+   tag: '🔄 역이용', use: '"경제가 나쁘니 아직 이르다"는 생각에 새 상승을 놓치기 쉬운 때예요.', fit: a => a[1] < 1 && a[2] === 1},
+  {s: 'summer', q: '금리가 오르기 시작하는데 주가가 왜 계속 오르지?', why: '실적이 커지는 힘이 금리 부담보다 <b>더 커서</b>예요.',
+   tag: '⚠️ 조심', use: '여름 한가운데~끝물이에요. 금리가 견디기 힘든 수준에 닿으면 가을로 넘어가요.', fit: a => a[0] === 1 && a[2] === 1},
+];
+function seasonQ(S) {
+  const NX = {autumn: 'winter', winter: 'spring', spring: 'summer', summer: 'autumn'}, ar = a => ['↓', '→', '↑'][a + 1], ym = m => m.slice(2).replace('-', '.');
+  const now = ([k, flag]) => {
+    const r = S[k][S[k].length - 1], H = S.hi && S.hi[k], f = SEASON_Q.filter(x => x.fit(r.a)), nq = SEASON_Q.find(x => x.s === NX[r.s]);
+    const hiTxt = H ? (H.pct >= 0 ? ` — <b>우리 자료(${ym(H.first)}~) 중 최고</b>` : ` — 우리 자료 최고(${ym(H.max_m)})보다 ${fmtPct(H.pct)}`) : '';
+    return `<div style="margin-top:4px">${flag} 지금 <b>${SEASON_NM[r.s]}</b> → ${f.length ? f.map(x => `${x.s === r.s ? '' : SEASON_NM[x.s].split(' ')[0] + ' '}"${x.q}"`).join(' / ') + ' <b>✅ 지금 맞아요</b>' : '4개 질문 중 딱 맞는 건 없어요'}
+      <br><span class="small">지난 6달(${ym(r.m)}): 금리 ${ar(r.a[0])} · 실적 ${ar(r.a[1])} ${fmtPct(r.ch[1])}${f.some(x => x.s === 'autumn') ? hiTxt : ''} · 주가 ${ar(r.a[2])} ${fmtPct(r.ch[2])}
+      · 다음 차례 ${SEASON_NM[nq.s]} 질문 "${nq.q}"</span></div>`;
+  };
+  const J = DATA.bear && DATA.bear.jpm;
+  return `<div class="memo" id="vm-seasons-q" style="margin-top:8px"><b>🗣️ 변곡점에서 많이 나오는 질문</b> <span class="small">(받은 글 26.12.16)</span>
+    <div class="small" style="margin-top:2px">계절이 바뀔 땐 많은 사람이 <b>같은 질문</b>을 해요. 이런 말이 자주 들리면 <b>지금 어느 계절인지</b> 알려 주는 단서예요. 이때를 조심하거나 거꾸로 이용하래요. 지금(🍂 가을)부터 다음 차례로 적었어요.</div>
+    ${SEASON_Q.map(x => `<div style="margin-top:7px"><b>${SEASON_NM[x.s]}</b> — "${x.q}"<br>· 왜? ${x.why}<br>· <b>${x.tag}</b>: ${x.use}</div>`).join('')}
+    <div class="real" style="margin-top:8px">📍 <b>지금 우리 자료로 맞아떨어지는 질문(자동)</b>${[['kr', '🇰🇷'], ['us', '🇺🇸']].map(now).join('')}
+      ${J ? `<div class="small" style="margin-top:4px">🇺🇸 같이 볼 것: 은행 대장주 JP모건 상승 추세선 ${J.below ? `<b>이탈 ${J.n}거래일째</b>(${J.since.slice(2).replace(/-/g, '.')}~)` : '위'} — 받은 글은 이걸 '시장이 침체 걱정을 담기 시작했다'는 뜻으로 봐요(<a href="#bearmemo">📌 하락장 패턴 메모 ②</a>). 실적이 꺾이는 ❄️ 겨울 쪽 단서예요.</div>` : ''}</div>
+    <div style="margin-top:6px">👉 <b>이렇게 써요</b>: ① 지금 들리는 질문으로 계절을 확인해요. ② <b>다음 차례 질문</b>이 들리기 시작하는지 봐요(가을 다음은 ❄️ 겨울 — 실적 화살표가 ↓로 바뀌고 금리가 내려가기 시작할 때). ③ 질문이 <b>"좋은데 왜 떨어지지?"</b>(가을·겨울)에서 <b>"나쁜데 왜 오르지?"</b>(봄)로 바뀌면 바닥을 지났을 수 있다는 단서예요.</div>
+    <div class="src">받은 글 = user: 사용자 제공 글(26.12.16, 우라가미 구니오 주식시장 사계) · '왜?'·'이렇게 써요' = 위 6단계 표를 바탕으로 쉽게 푼 글 · 맞아떨어짐 = 위 연표의 지난 6달 화살표로 판정(가을 질문 = 실적 ↑·주가 ↓, 겨울 = 금리 ↓·주가 ↓, 봄 = 실적 ↑ 아님·주가 ↑, 여름 = 금리 ↑·주가 ↑) · 이 대시보드가 정한 단순 규칙이라 참고만 해요</div></div>`;
 }
 // 🚦 시장 탭 4계 카드 메모: 코스피 외국인 순매수 최근 1달 합계(투자자별 매매동향 '1개월'과 같은 기준)
 function renderFrgnMemo() {
@@ -3163,7 +3192,7 @@ function renderBear() {
          <tr><td>보통 수익률</td><td>${fmtPct(g.even.ret)}</td><td>${fmtPct(g.odd.ret)}</td></tr>
          <tr><td>최대 낙폭(보통)</td><td>${fmtPct(g.even.dd)}</td><td>${fmtPct(g.odd.dd)}</td></tr>`).join('')}</tbody></table></div>
       <div>· <b>올해(${E.kr.now.y}년, ${E.kr.now.y % 2 ? '홀수해' : '짝수해'})</b>: 코스피 ${fmtPct(E.kr.now.ret)} · 최대 낙폭 ${fmtPct(E.kr.now.dd)} / S&amp;P500 ${fmtPct(E.us.now.ret)} · 최대 낙폭 ${fmtPct(E.us.now.dd)}</div>
-      ${SN ? `<div>· <b>지금 계절(자동)</b>: 🇰🇷 ${SEASON_NM[SN.kr] || '–'} · 🇺🇸 ${SEASON_NM[SN.us] || '–'} → <a href="#vm-seasons">🔄 주식 4계 카드</a>의 '계절 연표'</div>` : ''}
+      ${SN ? `<div>· <b>지금 계절(자동)</b>: 🇰🇷 ${SEASON_NM[SN.kr] || '–'} · 🇺🇸 ${SEASON_NM[SN.us] || '–'} → <a href="#vm-seasons">🔄 주식 4계 카드</a>의 '계절 연표' · 계절마다 많이 나오는 질문은 <a href="#vm-seasons-q">🗣️ 변곡점 질문</a></div>` : ''}
       <div class="small">짝수·홀수는 달력일 뿐이라 그 자체가 이유는 아니에요. 해마다 한 번씩이라 횟수가 적어 참고만 해요. 수익률 = 그해 마지막 종가 ÷ 전해 마지막 종가 − 1 · 최대 낙폭 = 전해 마지막 종가부터 이어 본 고점 대비 그해 가장 낮은 값 · 보통 = 가운데 값. 코스닥은 '코스닥 홀짝 효과' 카드.</div>
       <div class="src">받은 글 = user: 사용자 제공 글(26.12.14) · 계산 = 네이버 금융 코스피·Yahoo Finance S&amp;P500(^GSPC) 일별 종가</div></div>` : ''}`;
 }
