@@ -1097,6 +1097,13 @@ def build_kr_investors():
             q = krx[krx["market"] == mk]
             g = q.groupby(q["date"].str[:7])["foreign"].sum()
             out[mk]["mon"] = {"m": list(g.index), "foreign": [round(float(v)) for v in g], "last": q["date"].max()}
+            # 12월 1~20일 vs 21일~말일 외국인 하루 평균 순매수(억원, 거래소만) — 받은 글(user 26.12.17) '연말 회계연도 마감 리밸런싱, 하순엔 매도 줄어' 확인용
+            dq = q[q["date"].str[5:7] == "12"]
+            dec = []
+            for y, gy in dq.groupby(dq["date"].str[:4]):
+                e, l = gy[gy["date"].str[8:] <= "20"]["foreign"], gy[gy["date"].str[8:] > "20"]["foreign"]
+                dec.append({"y": y, "e": round(float(e.mean())) if len(e) else None, "ne": len(e), "l": round(float(l.mean())) if len(l) else None, "nl": len(l)})
+            out[mk]["dec"] = dec
             # 한국 탭 '오늘의 지수' 카드의 기관 세부(사용자 요청 26.11.25): 그 카드 개인·외국인·기관과 같은 거래소만 기준, 마지막 날 하루
             r = q.sort_values("date").iloc[-1]
             out[mk]["krx_day"] = {"date": r["date"], **{k: round(float(r[k]), 1) for k in ["inst", *INVESTORS]}}
