@@ -219,6 +219,19 @@ h2{scroll-margin-top:56px}  /* 바로가기·표에서 왔을 때 기간 버튼(
 .rk-v span{font-size:11px;color:var(--muted)}
 .rk-tag{font-size:10.5px;font-weight:600;padding:1px 6px;border:1px solid var(--muted);color:var(--ink2);border-radius:6px;margin-left:4px;vertical-align:1px;white-space:nowrap}
 .rk-row.now .rk-tag{border-color:var(--bad);color:var(--bad)}
+/* ✏️ 차트 탭 (26.12.17, tv.js) */
+.tvpick{display:flex;gap:6px;align-items:center}
+.tvpick select{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:700;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.tvpick button,.tvtools button,.tvbtns button{font:inherit;font-size:13px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.tvtools button{display:inline-flex;align-items:center;gap:2px;padding:6px 6px}
+.tvtools button.on,.tvbtns button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tvtools,.tvbtns{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.tvcvw{position:relative;height:min(62vh,520px)}
+#tvCv{display:block;width:100%;height:100%;touch-action:none}
+.tvhead{position:absolute;left:4px;top:4px;max-width:calc(100% - 80px);font-size:12px;line-height:1.4;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--surface) 82%,transparent);pointer-events:none}
+.tvbox.full{position:fixed;inset:0;z-index:60;background:var(--surface);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.tvbox.full .tvcvw{flex:1;height:auto;min-height:0}
+.tvgo{text-decoration:none;font-size:13px}
 a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;color:var(--g1)}
 </style>
 </head>
@@ -228,7 +241,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="tabs" role="tablist" aria-label="미국·한국">
     <button data-tab="us" class="on">🇺🇸 미국</button><button data-tab="kr">🇰🇷 한국</button>
     <button data-tab="contra">🔄 역발상 판독기</button><button data-tab="chart">📈 미국시장<br>차트 판독기</button>
-    <button data-tab="mkt">🚦 시장<br>(금리 · 밸류에이션)</button><button data-tab="ind">📊 지표<br>(한눈에 보기)</button>
+    <button data-tab="mkt">🚦 시장<br>(금리 · 밸류에이션)</button><button data-tab="ind">📊 지표<br>(한눈에 보기)</button><button data-tab="tv">✏️ 차트<br>(지표 크게 · 선 긋기)</button>
   </div>
   <div class="sub" id="updated" style="margin-top:8px;line-height:1.55">불러오는 중…</div>
   <div id="banner"></div>
@@ -1051,7 +1064,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div><b style="color:var(--bad)">🔴 빨간 칸</b> = 지금 값이 1년 중 <b>위험한 쪽 끝 10%</b> 안이에요. 어느 쪽이 위험한지는 칸 맨 아래에 적혀 있어요(금리·공포 지수는 높을수록, 주가 지수·순유동성은 낮을수록 위험 신호). 기준금리·금·비트코인처럼 어느 쪽이 위험한지 정하기 어려운 칸은 빨간 표시를 안 해요.</div>
     <div><b>⭐ 고객예탁금 — 계속 느는 중</b> 주식 사려고 증권사에 넣어 둔 대기 현금이 <b>최근 5거래일 중 4일 이상 늘고, 5거래일 전보다 3% 넘게</b> 늘면 노란 테두리와 ⭐로 강조해요. 주식을 살 돈이 계속 들어오고 있다는 뜻이에요. 🚦 시장 탭 코스피 칸 위에도 같은 표시가 나와요. <span class="small">(사용자 요청 26.12.04 · 금융투자협회, 하루 늦게 나와요)</span></div>
     <div><b>맨 위 두 칸</b> ① <b>시장지수 상승 추세 판단</b>: 미국 지수 4개가 200일선 위인지 아래인지 신호등으로 ② <b>FOMC</b>: 다음 미국 기준금리 확률 표와 미국·한국·유럽·일본 기준금리 그래프. ③ <b>🇰🇷 한눈에</b>: 코스피 · 신용 · 예탁금 · 신용÷예탁금을 한 줄로, 코스닥은 코스닥끼리.</div>
-    <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요.</div>
+    <div>미국·한국 탭에 흩어져 있는 지표를 <b>겹치는 것 없이 하나씩</b> 모았어요. 자세한 설명과 긴 그래프는 원래 탭의 각 칸에 있어요. 칸 이름 옆 <b>✏️</b>를 누르면 <b>✏️ 차트</b> 탭에서 크게 보고 선을 그을 수 있어요.</div>
   </div>
   <div class="card" id="ind-trend"></div>
   <div class="card" id="ind-fomc"></div>
@@ -1059,6 +1072,27 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="card" id="ind-top" style="font-size:13px"></div>
   <div id="ind"></div>
   <p class="note">자료: 국고채 3년·10년 = 네이버 증권 시장지표(<a href="https://m.stock.naver.com/marketindex/bond/KR3YT=RR" target="_blank" rel="noopener">3년</a> · <a href="https://m.stock.naver.com/marketindex/bond/KR10YT=RR" target="_blank" rel="noopener">10년</a>, 그날 마지막 값, 2023년 12월~) · 연준 자산 = FRED <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">WALCL</a>(매주 수요일) · 재무부 통장 = FRED <a href="https://fred.stlouisfed.org/series/WTREGEN" target="_blank" rel="noopener">WTREGEN</a>(그 주 평균) · 역레포 = FRED <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener">RRPONTSYD</a>(매일, 2013년 9월~) · <b>순유동성 = 연준 자산 − 재무부 통장 − 역레포</b>(매주 수요일, 역레포는 그 수요일 값, 이 대시보드 계산) · 미국 10년·2년 = FRED <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">DGS10</a> · <a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">DGS2</a>(2020년~) · 한국 기준금리 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 미국 기준금리 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>·DFEDTARL(목표 범위 위·아래) · VIX·MOVE = Yahoo Finance · VKOSPI = 한국거래소 · <b>그 밖의 칸은 미국·한국·역발상 탭의 같은 이름 칸과 같은 자료</b>(출처는 그 칸 아래에 있어요). 그래프 기간은 맨 위 기간 버튼을 따라가요(1년 중 위치는 언제나 최근 1년 기준). 날짜는 지표마다 달라요(칸 아래 날짜 = 그 값의 기준일). 화면 구성: user: 사용자 제공 그림 '유동성·신용 모니터'(26.12.03)를 참고해 우리 자료로 다시 그림.</p>
+
+  <h2 id="sec-tv">✏️ 차트 — 지표를 하나씩 크게 · 선 긋기</h2>
+  <div class="glossary">
+    <div>📊 지표 탭의 지표를 <b>하나씩 크게</b> 봐요. 트레이딩뷰처럼 <b>손가락으로 옆으로 밀고, 두 손가락으로 벌려 키우고, 선을 그을 수</b> 있어요. 그은 선은 이 기기에 저장돼요.</div>
+    <div>맨 위 칸에서 지표를 고르거나 <b>◀ ▶</b>로 하나씩 넘겨 보세요. 아래 <b>일 · 주 · 월</b>을 바꾸면 긴 흐름(주 = 3년쯤 · 월 = 10년쯤)이 보여요.</div>
+  </div>
+  <div class="card" id="tvcard">
+    <div class="tvpick"><button data-mv="-1" aria-label="앞 지표">◀</button><select id="tvSel" aria-label="지표 고르기"></select><button data-mv="1" aria-label="다음 지표">▶</button></div>
+    <div class="small" id="tvDesc" style="margin:6px 2px 0"></div>
+    <div class="tvbox" id="tvBox"><div class="tvtools" id="tvTools"></div><div class="tvcvw"><canvas id="tvCv"></canvas><div class="tvhead" id="tvHead"></div></div><div class="tvbtns" id="tvBtns"></div></div>
+    <details class="more"><summary>✏️ 쓰는 법 (눌러서 보기)</summary><div class="small" style="line-height:1.8">
+      · <b>도구</b>: 추세선 · 범위 %(두 점 사이가 몇 % 인지) · 가로줄 · 반값(오른·내린 구간의 딱 절반 값). 도구를 누르고 → 차트를 한 번 누르고 → 한 번 더 누르면 그어져요(손가락으로 끌어도 돼요). 가로줄은 한 번만 누르면 돼요<br>
+      · <b>선 고치기</b>: 선을 누르면 골라져요 → 동그란 끝점을 끌면 모양이, 선을 끌면 자리가 바뀌어요. 지우려면 아래 '🗑 이 선 지우기'. '↶ 이전'은 방금 한 것을 되돌려요<br>
+      · <b>차트 움직이기</b>: 한 손가락으로 옆으로 밀면 옛날 구간이 보여요(오른쪽 끝은 미래 빈칸). 두 손가락을 벌리면 커져요(컴퓨터는 마우스 휠). 오른쪽 숫자 눈금을 위아래로 끌면 세로로 늘고 줄어요(두 번 누르면 자동)<br>
+      · <b>십자선</b>: 빈 곳을 누르면 점선과 그날 날짜·값이 나와요(컴퓨터는 마우스를 올리면). 같은 자리를 다시 누르면 사라져요<br>
+      · <b>일 · 주 · 월</b>: 점 하나 = 하루 · 한 주 · 한 달. 주·월은 그 기간의 <b>마지막 값</b>이에요<br>
+      · 색 점선 = 지금 값(앞 점보다 오르면 빨강, 내리면 파랑) · '최고' = 받은 자료 전체에서 가장 높은 값(화면에 보일 때) · 다른 숫자 = 보이는 구간에서 가장 낮은 값<br>
+      · 그은 선은 <b>이 기기 브라우저에만</b> 저장돼요(다른 폰·컴퓨터와는 안 나눠요). 일·주·월 어디서나 같은 자리에 보여요
+    </div></details>
+  </div>
+  <p class="note">자료: 📊 지표 탭 같은 이름 칸과 같은 자료예요(출처는 지표 탭 맨 아래 자료 줄과 미국·한국 탭의 같은 칸 아래). 범위 % = (끝 값 − 시작 값) ÷ 시작 값 × 100, 반값 = (시작 값 + 끝 값) ÷ 2 — 이 대시보드 계산. 참고용이에요. 화면 구성: user: 사용자가 트레이딩뷰를 본떠 만든 보유·관심 종목 사이트의 '✏️ 내 차트'(26.12.17)를 참고해 우리 자료로 다시 그림.</p>
 
   <h2 id="sec-contra">역발상 판독기 — 사람들 마음이 한쪽으로 쏠렸나?</h2>
   <div class="glossary">
@@ -1286,6 +1320,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
 
 <button id="totop" type="button" aria-label="맨 위로">↑</button>
 <script src="market.js"></script>
+<script src="tv.js"></script>
 <script>
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let DATA = null, STATUS = null, PERIOD = '1y';
@@ -1500,7 +1535,7 @@ const isHidden = name => ((DATA && DATA.hidden) || []).includes(name);
 // 숨김 설정된 섹션: 제목(h2)부터 다음 제목 전까지, 또는 지정한 요소를 감춤
 // 미국·한국 탭: 섹션 제목(h2) id로 나눔. id 없는 h2는 바로 앞 섹션을 따라감
 const TAB_OF = {'sec-usmon': 'us', 'sec-krmon': 'kr', 'sec-ustoday': 'us','sec-etfdd': 'us', 'sec-usprice': 'us', 'sec-usyield': 'us', 'sec-usmargin': 'us', 'sec-liq': 'us', 'sec-trade': 'kr', 'sec-month': 'kr', 'sec-krearn': 'kr', 'sec-fg': 'us', 'sec-vix': 'us', 'sec-vkospi': 'kr','sec-move': 'us', 'sec-hy': 'us', 'sec-sp500': 'us', 'sec-us10y': 'us', 'sec-dxy': 'us', 'sec-supply': 'us', 'sec-credit': 'us', 'sec-gpu': 'us', 'sec-ai': 'us', 'sec-today': 'kr', 'sec-investor': 'kr', 'sec-fx': 'kr',
-                'sec-dram': 'kr', 'sec-ism': 'kr','sec-adr': 'kr', 'sec-kofia': 'kr', 'sec-mdd': 'kr','sec-nps': 'kr', 'sec-ind': 'ind', 'sec-contra': 'contra', 'sec-chart': 'chart', 'sec-valmkt': 'mkt'};
+                'sec-dram': 'kr', 'sec-ism': 'kr','sec-adr': 'kr', 'sec-kofia': 'kr', 'sec-mdd': 'kr','sec-nps': 'kr', 'sec-ind': 'ind', 'sec-tv': 'tv', 'sec-contra': 'contra', 'sec-chart': 'chart', 'sec-valmkt': 'mkt'};
 function setupTabs() {
   let cur = null;
   for (const el of document.querySelector('.wrap').children) {
@@ -1518,11 +1553,12 @@ function setupTabs() {
 function showTab(t) {
   try { localStorage.setItem('tab', t); } catch (e) {}
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  document.querySelector('.bar:not(.own)').style.display = t === 'mkt' ? 'none' : '';  // 시장 탭 차트는 자체 기간 버튼을 씀
+  document.querySelector('.bar:not(.own)').style.display = t === 'mkt' || t === 'tv' ? 'none' : '';  // 시장 탭 차트는 자체 기간 버튼을 씀 · ✏️ 차트 탭은 손으로 움직임
   document.querySelectorAll('[data-tab]').forEach(el => { if (el.parentElement.className !== 'tabs') el.classList.toggle('offtab', el.dataset.tab !== t); });
   document.querySelectorAll('.js-plotly-plot').forEach(p => { if (p.offsetParent) Plotly.Plots.resize(p); });
   tabBasis();
   if (t === 'ind') renderInd();  // 지표 탭 그래프는 탭을 열 때 그림
+  if (t === 'tv') tvOpen();
 }
 
 function applyHidden() {
@@ -4698,13 +4734,9 @@ const indPos = (s, n) => { const from = new Date(new Date(s.x[n]) - 365 * 864e5)
   const yr = s.y.filter((a, i) => s.x[i] > from && a != null); return Math.round(yr.filter(a => a < v).length / Math.max(1, yr.length - 1) * 100); };
 console.assert(indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [1, 2, 3]}, 2) === 100 && indPos({x: ['2026-01-01', '2026-06-01', '2026-12-01'], y: [3, 2, 1]}, 2) === 0
   && indPos({x: ['2024-01-01', '2026-06-01', '2026-12-01'], y: [9, 1, 2]}, 2) === 100, 'indPos');
-function renderInd() {
-  const box = document.getElementById('ind');
-  if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
-  const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {}, du = depUp();
-  try { renderIndTop(); } catch (e) { console.error('renderIndTop', e); }
-  try { renderIndKr(); } catch (e) { console.error('renderIndKr', e); }  // 맨 위 두 칸이 실패해도 아래 칸은 그림
-  const md = s => s.slice(2).replace(/-/g, '.'), sg = v => v >= 0 ? '+' : '−';
+// 📊 지표 탭 칸 목록 [묶음 이름, [[id, 이름, 설명, 자료, 위험한 쪽, 숫자 꼴, 옵션]…]] — ✏️ 차트 탭(tv.js)도 같은 목록을 씀
+function indGroups() {
+  const D = DATA, I = D.ind || {}, U = D.usmkt || {}, L = D.liquidity || {}, K = D.kofia || {}, P = D.policy || {}, du = depUp(), sg = v => v >= 0 ? '+' : '−';
   // 자료 꼴 맞추기: 빈 값(null)은 빼고 {x, y}로. 자료가 없거나 꼴이 다르면 null → '아직 자료가 없어요'
   const S = (x, y) => { const o = {x: [], y: []}; (x && y ? x : []).forEach((d, i) => { if (y[i] != null) { o.x.push(d); o.y.push(y[i]); } }); return o.x.length ? o : null; };
   const safe = f => { try { return f(); } catch (e) { return null; } }, O = o => o ? S(o.x, o.y) : null;
@@ -4778,6 +4810,15 @@ function renderInd() {
       ['dram', 'D램 현물 (DDR5 16Gb)', '메모리 반도체 가격', safe(() => O(D.dram.find(d => d.item === 'DDR5 16Gb'))), null, N(2, '', false, '$')],
       ['gpu', 'GPU H100 임대료', 'AI 칩을 1시간 빌리는 값', safe(() => O(D.silicon.find(s => s.name === 'H100'))), null, N(2, '', false, '$')],
       ['semi', '반도체 두 회사 비중', '삼성전자 + SK하이닉스 ÷ 코스피 전체 시가총액', safe(() => S(D.kr_semi_share.d, D.kr_semi_share.v)), null, p1]]]];
+  return G;
+}
+function renderInd() {
+  const box = document.getElementById('ind');
+  if (!box || !DATA || !document.querySelector('.tabs button.on[data-tab=ind]')) return;  // 그래프가 50개쯤이라 이 탭을 열었을 때만 그림(showTab이 부름)
+  const du = depUp();
+  try { renderIndTop(); } catch (e) { console.error('renderIndTop', e); }
+  try { renderIndKr(); } catch (e) { console.error('renderIndKr', e); }  // 맨 위 두 칸이 실패해도 아래 칸은 그림
+  const md = s => s.slice(2).replace(/-/g, '.'), G = indGroups();
   const words = p => p >= 90 ? '아주 높은 편' : p >= 67 ? '높은 편' : p > 33 ? '중간쯤' : p > 10 ? '낮은 편' : '아주 낮은 편';
   const red = {}, bad = [];
   box.innerHTML = G.map(([title, items]) => `<div class="indh">${title}</div><div class="indgrid">${items.map(([k, nm, desc, s, dir, f, o = {}]) => {
@@ -4786,7 +4827,7 @@ function renderInd() {
     const p = indPos(s, n), last = s.y.findLastIndex(a => a !== v);  // last + 1 = 지금 값이 시작된 날(기준금리 '마지막 변경')
     red[k] = dir === 'hi' ? p >= 90 : dir === 'lo' ? p <= 10 : false;
     if (red[k]) bad.push(nm);
-    return `<div class="indc${red[k] ? ' bad' : o.hot ? ' hot' : ''}"><b>${red[k] ? '🔴 ' : o.hot ? '⭐ ' : ''}${nm}</b><div class="small">${desc}</div>
+    return `<div class="indc${red[k] ? ' bad' : o.hot ? ' hot' : ''}"><b>${red[k] ? '🔴 ' : o.hot ? '⭐ ' : ''}${nm}</b> <a href="#sec-tv" class="tvgo" onclick="tvGo('${k}');return false" title="크게 보기 · 선 긋기">✏️</a><div class="small">${desc}</div>
       <div class="iv">${o.val ? o.val() : f.val(v)}</div>
       <div class="small">${m1 < 0 ? '' : s.y[m1] === v ? '1달 전과 같아요<br>' : `1달 전보다 <b>${f.chg(v, s.y[m1])}</b><br>`}${o.step ? (last >= 0 ? `마지막 변경 <b>${md(s.x[last + 1])}</b>` : '') : `1년 중 <b>${words(p)}</b>`}${o.note ? '<br>' + o.note : ''}</div>
       <div class="ip" id="ip-${k}"></div>
