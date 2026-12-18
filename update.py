@@ -2023,6 +2023,9 @@ def fetch_boj():
     if len(s) < 100:
         raise RuntimeError("BIS 일본 기준금리가 비어 있어요")
     s.columns = ["date", "boj"]
+    for d, r, _ in config.BOJ_NEWS:  # BIS가 아직 안 바뀌었으면 발표 뉴스 값으로 먼저(연준 발표문처럼)
+        if not ((s.date >= d) & (s.boj == r)).any():
+            s = pd.concat([s[s.date < d], pd.DataFrame({"date": [d], "boj": [r]})])
     s.sort_values("date").to_csv(os.path.join(DATA, "rate_boj.csv"), index=False)
 
 
