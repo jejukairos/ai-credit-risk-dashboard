@@ -212,7 +212,7 @@ date,sku,type,usd
 2026-12-17,b200,on_demand,8.7375
 2026-12-18,b200,on_demand,8.5
 2026-12-19,b200,on_demand,8.745
-2026-12-20,b200,on_demand,8.745
+2026-12-20,b200,on_demand,8.6565
 2026-11-29,b200,serverless,9.615
 2026-11-30,b200,serverless,9.615
 2026-12-01,b200,serverless,9.615
@@ -1451,4 +1451,4 @@ date,sku,type,usd
 2026-12-17,h200-sxm,spot,3.5
 2026-12-18,h200-sxm,spot,3.0
 2026-12-19,h200-sxm,spot,3.0
-2026-12-20,h200-sxm,spot,2.96
+2026-12-20,h200-sxm,spot,3.0
