@@ -80,6 +80,7 @@ date,sku,type,usd
 2026-12-19,b200,community,5.98
 2026-12-20,b200,community,5.98
 2026-12-21,b200,community,5.98
+2026-12-22,b200,community,5.98
 2026-08-09,b200,on_demand,6.79
 2026-08-10,b200,on_demand,6.45
 2026-08-11,b200,on_demand,6.51375
@@ -214,7 +215,8 @@ date,sku,type,usd
 2026-12-18,b200,on_demand,8.5
 2026-12-19,b200,on_demand,8.745
 2026-12-20,b200,on_demand,8.6565
-2026-12-21,b200,on_demand,8.8415
+2026-12-21,b200,on_demand,8.6565
+2026-12-22,b200,on_demand,8.5
 2026-11-29,b200,serverless,9.615
 2026-11-30,b200,serverless,9.615
 2026-12-01,b200,serverless,9.615
@@ -238,6 +240,7 @@ date,sku,type,usd
 2026-12-19,b200,serverless,9.98
 2026-12-20,b200,serverless,9.98
 2026-12-21,b200,serverless,9.98
+2026-12-22,b200,serverless,9.98
 2026-08-10,b200,spot,4.0275
 2026-08-11,b200,spot,4.26375
 2026-08-12,b200,spot,4.26375
@@ -371,7 +374,8 @@ date,sku,type,usd
 2026-12-18,b200,spot,5.22
 2026-12-19,b200,spot,5.339813
 2026-12-20,b200,spot,5.22
-2026-12-21,b200,spot,5.22
+2026-12-21,b200,spot,5.288
+2026-12-22,b200,spot,5.288
 2026-08-09,b300,community,6.94
 2026-08-10,b300,community,6.94
 2026-08-11,b300,community,6.94
@@ -453,6 +457,7 @@ date,sku,type,usd
 2026-12-19,b300,community,6.94
 2026-12-20,b300,community,6.94
 2026-12-21,b300,community,6.94
+2026-12-22,b300,community,6.94
 2026-08-09,b300,on_demand,7.39
 2026-08-10,b300,on_demand,7.5
 2026-08-11,b300,on_demand,7.445
@@ -587,7 +592,8 @@ date,sku,type,usd
 2026-12-18,b300,on_demand,9.995
 2026-12-19,b300,on_demand,9.995
 2026-12-20,b300,on_demand,9.995
-2026-12-21,b300,on_demand,11.055
+2026-12-21,b300,on_demand,10.0
+2026-12-22,b300,on_demand,9.945
 2026-11-29,b300,serverless,10.445
 2026-11-30,b300,serverless,10.445
 2026-12-01,b300,serverless,10.445
@@ -611,6 +617,7 @@ date,sku,type,usd
 2026-12-19,b300,serverless,10.445
 2026-12-20,b300,serverless,10.445
 2026-12-21,b300,serverless,10.445
+2026-12-22,b300,serverless,10.445
 2026-08-10,b300,spot,4.6875
 2026-08-11,b300,spot,4.48
 2026-08-12,b300,spot,4.115
@@ -745,6 +752,7 @@ date,sku,type,usd
 2026-12-19,b300,spot,6.9575
 2026-12-20,b300,spot,6.925
 2026-12-21,b300,spot,6.925
+2026-12-22,b300,spot,5.8725
 2026-08-09,h100-sxm,community,2.69
 2026-08-10,h100-sxm,community,2.69
 2026-08-11,h100-sxm,community,2.69
@@ -826,6 +834,7 @@ date,sku,type,usd
 2026-12-19,h100-sxm,community,2.69
 2026-12-20,h100-sxm,community,2.69
 2026-12-21,h100-sxm,community,2.69
+2026-12-22,h100-sxm,community,2.69
 2023-08-10,h100-sxm,on_demand,2.59
 2023-09-09,h100-sxm,on_demand,2.59
 2023-10-02,h100-sxm,on_demand,2.59
@@ -982,6 +991,7 @@ date,sku,type,usd
 2026-12-19,h100-sxm,on_demand,3.99
 2026-12-20,h100-sxm,on_demand,3.99
 2026-12-21,h100-sxm,on_demand,3.99
+2026-12-22,h100-sxm,on_demand,3.99
 2026-08-10,h100-sxm,spot,1.845834
 2026-08-11,h100-sxm,spot,2.310691
 2026-08-12,h100-sxm,spot,2.310691
@@ -1116,6 +1126,7 @@ date,sku,type,usd
 2026-12-19,h100-sxm,spot,2.078816
 2026-12-20,h100-sxm,spot,2.078816
 2026-12-21,h100-sxm,spot,2.078816
+2026-12-22,h100-sxm,spot,2.157633
 2026-08-09,h200-sxm,community,3.59
 2026-08-10,h200-sxm,community,3.59
 2026-08-11,h200-sxm,community,3.59
@@ -1197,6 +1208,7 @@ date,sku,type,usd
 2026-12-19,h200-sxm,community,3.59
 2026-12-20,h200-sxm,community,3.59
 2026-12-21,h200-sxm,community,3.59
+2026-12-22,h200-sxm,community,3.59
 2026-08-09,h200-sxm,on_demand,4.59
 2026-08-10,h200-sxm,on_demand,4.078947
 2026-08-11,h200-sxm,on_demand,4.59
@@ -1332,6 +1344,7 @@ date,sku,type,usd
 2026-12-19,h200-sxm,on_demand,5.345
 2026-12-20,h200-sxm,on_demand,5.345
 2026-12-21,h200-sxm,on_demand,5.345
+2026-12-22,h200-sxm,on_demand,5.4
 2026-08-10,h200-sxm,spot,2.875
 2026-08-11,h200-sxm,spot,2.61625
 2026-08-12,h200-sxm,spot,2.61625
@@ -1465,4 +1478,5 @@ date,sku,type,usd
 2026-12-18,h200-sxm,spot,3.0
 2026-12-19,h200-sxm,spot,3.0
 2026-12-20,h200-sxm,spot,3.0
-2026-12-21,h200-sxm,spot,3.25
+2026-12-21,h200-sxm,spot,3.16
+2026-12-22,h200-sxm,spot,3.0
