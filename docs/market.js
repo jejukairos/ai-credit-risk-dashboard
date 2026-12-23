@@ -115,7 +115,6 @@ function miraePath() {
 
 /* 주식 4계 카드의 '우리 데이터로 대 보기': 미국·한국을 따로, 각자의 금리·실적·주가 방향만 표의 줄과 맞춰 봄 (README) */
 const SEASON_ROW = { "↓↘↗": "① 금융장세(봄)", "↑↗↗": "③ 실적장세(여름)", "↑↗↓": "④ 역금융장세(가을)", "↓↘↓": "⑥ 역실적장세(겨울)" };
-const SEASON_PT = { "①": [61, 99], "③": [158, 52], "④": [221, 75], "⑥": [307, 123] };  // 산 모양 그림의 선 위 자리
 function seasonsNow() {
   const el = $("#vm-seasons-now"), D = typeof DATA !== "undefined" ? DATA : null;
   if (!el || !D) return;
@@ -134,7 +133,7 @@ function seasonsNow() {
       `S&P500 최고점(${md(P.us.dd.peak_date)} ${n(P.us.dd.peak, 0)}) 대비 ${pct(P.us.dd.pct, 1)}`] },
     { name: "🇰🇷 한국", short: "한국", col: "var(--cds)", a: [rA(krH), eA(krE), pA(Md.last)], why: [
       `국고채 3년 ${n(k3.latest, 2)}% − 기준금리 ${n(K.latest, 2)}% = ${pct(k3.latest - K.latest, 2, true).replace("%", "%p")} → ${hk(krH)} 예상`,
-      `코스피 ${esc(gy)} 이익 증가율 ${pct(krE, 1, true)}(아래 연도별 표)`,
+      `코스피 ${esc(gy)} 이익 증가율 ${pct(krE, 1, true)}(맨 아래 코스피 칸 연도별 표)`,
       `코스피 최고점(${md(Md.peak_date)} ${n(Md.peak, 0)}) 대비 ${pct(Md.last, 1)}(한국 탭 MDD)`] },
   ].map((m) => ({ ...m, row: SEASON_ROW[m.a.join("")] || null }));
   const [us, kr] = mk, say = (m) => (m.row ? `<b>${m.row}</b>` : "표의 어느 줄과도 딱 맞지 않는 모양");
@@ -142,16 +141,7 @@ function seasonsNow() {
   const verdict = us.row && us.row === kr.row ? `<b>미국과 한국이 같아요</b> — 둘 다 ${say(us)}이에요.`
     : `<b>미국과 한국이 달라요</b> — 미국은 ${say(us)}, 한국은 ${say(kr)}이에요.${diff.length ? ` 갈리는 곳: ${diff.map((k) => { const i = ["금리", "실적", "주가"].indexOf(k); return `${k}(미국 ${us.a[i]} · 한국 ${kr.a[i]})`; }).join(", ")}` : ""}`;
   el.innerHTML = `${mk.map((m) => `<div style="margin-top:6px"><b>${m.name}</b> → ${say(m)}${["금리", "실적", "주가"].map((k, i) => `<br>· ${k} <b>${m.a[i]}</b> — ${m.why[i]}`).join("")}</div>`).join("")}
-    <div style="margin-top:6px">→ ${verdict} <span class="src">세 숫자의 방향만 단순히 대 본 거라 참고용이에요. DB증권·블로그 글쓴이는 ③→④ 넘어가는 중으로 봤어요.</span></div>${spreadLine(D)}`;
-  // 그림 위에 미국·한국 점 (같은 국면이면 점 하나에 '미국·한국')
-  const svg = $("#vm-seasons-svg"), at = {};
-  if (!svg) return;
-  mk.filter((m) => m.row).forEach((m) => (at[m.row[0]] = [...(at[m.row[0]] || []), m]));
-  svg.querySelector(".auto-dots")?.remove();
-  svg.insertAdjacentHTML("beforeend", `<g class="auto-dots">${Object.entries(at).map(([k, ms]) => {
-    const [x, y] = SEASON_PT[k], col = ms.length > 1 ? "var(--bad)" : ms[0].col, left = x > 290;
-    return `<circle cx="${x}" cy="${y}" r="6" style="fill:${col};stroke:var(--surface);stroke-width:2"/><text x="${left ? x - 9 : x + 9}" y="${y + 4}" text-anchor="${left ? "end" : "start"}" style="font-size:10px;font-weight:800;fill:${col}">${ms.map((m) => m.short).join("·")}</text>`;
-  }).join("")}</g>`);
+    <div style="margin-top:6px">→ ${verdict} <span class="src">세 숫자의 방향만 단순히 대 본 거라 참고용이에요. 받은 글(26년 가을)의 DB증권·블로그는 그때 ③→④ 넘어가는 중으로 봤어요.</span></div>${spreadLine(D)}`;
 }
 // 사용자 메모(26.11.20) '금리가 꺾여야 봄': 10년물이 최근 1년 꼭대기에서 0.15%p 넘게 내려왔나 + 약 4주 전보다 낮나 (README)
 function ratePeak() {
@@ -203,7 +193,7 @@ function spBand() {
   const tcur = t.hist[t.hist.length - 1];
   el.innerHTML = `<div class="tiles">
       <div class="tile"><div class="tl">선행 12개월 PER</div><div class="tv">${f ? times(f.value) : "N/A"}</div><div class="src">FactSet · ${esc(f?.date || "")}</div></div>
-      <div class="tile"><div class="tl">후행 PER (차트 기준)</div><div class="tv">${times(tcur[1])}</div><div class="src">multpl · ${esc(tcur[0])}</div></div>
+      <div class="tile"><div class="tl">후행 PER (차트 기준)</div><div class="tv">${times(tcur[1])}</div><div class="src">multpl · ${esc(tcur[0])}${staleTag(tcur[0])}</div></div>
     </div>
     <h3>후행 PER 밴드</h3>
     ${bandHTML("vm-sp")}
@@ -215,6 +205,7 @@ function spBand() {
       <div class="k">선행 PER 10년 평균</div><div class="v">${f ? times(f.avg10) : "N/A"}</div></div>
     ${f && f.eps ? indexEPS(f) : `<div class="note">연도별 EPS: N/A (FactSet 보고서를 읽지 못했어요)</div>`}`;
   wireHBand("vm-sp", t.hist, "S&P500 PER", "배", 1);
+  const s = $("#fs-sp"); if (s) s.innerHTML = `지난 실적 PER ${times(tcur[1])}${staleTag(tcur[0]) || ` · ${esc(tcur[0])}`}${f ? ` · 선행 5년 평균 ${times(f.avg5)}` : ""}`;
 }
 
 /* 지수 연도별 EPS 표 + 'EPS × PER = 지수' 시나리오 */
@@ -234,7 +225,10 @@ function indexEPS(f) {
     <h3>지수 시나리오 (EPS × PER)</h3>${matrixTable(rows, ys, lvl, "PER ↓ · EPS →", "지수")}`;
 }
 
-/* 차트 칸 (기간은 탭 맨 위 버튼) */
+// 묵은 숫자 표시(26.12.23): 이 탭 갱신일보다 며칠 전 값인지, 21일 넘으면 ⏸
+const ageDays = (d) => (d ? Math.round((new Date(M.updated_at.slice(0, 10)) - new Date(d)) / 864e5) : null);
+const staleTag = (d) => { const a = ageDays(d); return a > 21 ? ` <span class="stale">⏸ ${a}일 전 값</span>` : ""; };
+/* 차트 칸 (기간은 밸류에이션 칸 버튼) */
 function bandHTML(id) {
   return `<div class="chart-box tall" id="${id}-chart"></div><div id="${id}-legend"></div><div class="note" id="${id}-stats"></div>`;
 }
@@ -284,15 +278,12 @@ function kospiCard() {
       <div class="tile"><div class="tl">12개월 선행 순이익</div><div class="tv">${k.fwd_ni_jo == null ? "N/A" : n(k.fwd_ni_jo, 1) + "조"}</div><div class="src">26E ${n(k.ni_jo?.[ys[0]], 0)}조 · 27E ${n(k.ni_jo?.[ys[1]], 0)}조</div></div>
       <div class="tile"><div class="tl">PBR (지난 실적)</div><div class="tv">${times(hasBand ? t.pbr : k.pbr_now, 2)}</div><div class="src">${hasBand ? "KRX · " + esc(t.date) : "직접 계산"}</div></div>
     </div>
-    ${(M.settings.kospi_notes || []).length ? `<div class="memo">📝 <b>증권사 코멘트 메모</b>${M.settings.kospi_notes.map((x) => `<br>· ${esc(x.text)} <span class="src">(${esc(x.source)}, ${esc(x.date)})</span>`).join("")}</div>` : ""}
-    <div class="memo">📌 <b>PBR 바닥 메모</b> — 예전엔 어디까지 싸졌나<br><span class="src">PBR 1배 = 회사들이 가진 재산만큼의 값. 1배보다 낮으면 재산보다 싸게 팔린다는 뜻이에요.</span>
-      <br>· 지금 코스피: <b>내년 기준 PBR 약 1배</b> <span class="src">(이 화면 ${ys[1]} PBR ${times(Y.pbr[ys[1]], 2)})</span>
-      ${[["2020년 코로나 때", "0.6", "2020-03"], ["2024년 12월 계엄 때", "0.8", "2024-12"]].map(([nm, v, p]) => { const lo = (t.pbr_hist || []).filter((x) => x[0].startsWith(p)).reduce((a, x) => (!a || x[1] < a[1] ? x : a), null);
-        return `<br>· ${nm}: <b>PBR ${v}배</b>${lo ? ` <span class="src">(KRX 지난 실적 PBR ${esc(lo[0])} ${times(lo[1], 2)})</span>` : ""}`; }).join("")}
-      <div class="src">메모 출처: user: 사용자 메모(26.11.09) · 괄호 = 이 화면 자료로 확인한 값</div></div>
-    ${perFloorMemo()}
-    ${M.market.kospi_fwd_bands ? `<h3>12개월 선행 PBR 밴드</h3>${bandHTML("vm-kfpbr")}<h3>12개월 선행 PER 밴드</h3>${bandHTML("vm-kfper")}` : ""}
+    ${M.market.kospi_fwd_bands ? `<h3>12개월 선행 PBR 밴드</h3>${bandHTML("vm-kfpbr")}` : ""}
     ${hasBand ? kospiMarksTable() : ""}
+    <details class="fold"><summary><b>📉 PER 밴드 · PER 바닥 규칙</b> <span class="small">(▶ 누르면 펼쳐져요 · 자동)</span></summary>
+    ${M.market.kospi_fwd_bands ? `<h3>12개월 선행 PER 밴드</h3>${bandHTML("vm-kfper")}` : ""}
+    ${perFloorMemo()}</details>
+    <details class="fold"><summary><b>📋 연도별 이익 · 시나리오 표</b> <span class="small">(▶ PER·PBR이 몇 배면 코스피가 얼마?)</span></summary>
     <h3>연도별 EPS·BPS·PER·PBR <span class="src">코스피 ${n(lvl, 2)} 기준</span></h3>
     <div class="tbl-wrap"><table><thead><tr><th></th>${ys.map((y) => `<th>${y}</th>`).join("")}</tr></thead><tbody>
       <tr><td>EPS (지수 포인트)</td>${ys.map((y) => `<td>${n(Y.eps[y], 0)}</td>`).join("")}</tr>
@@ -303,7 +294,15 @@ function kospiCard() {
     </tbody></table></div>
     <div class="note">${esc(k.method)} · ${esc(k.source)}</div>
     <h3>코스피 시나리오: EPS × PER</h3>${matrixTable(perRows, ys, lvl, "PER ↓ · EPS →", "지수")}
-    <h3>코스피 시나리오: BPS × PBR</h3>${matrixTable(pbrRows, ys, lvl, "PBR ↓ · BPS →", "지수")}`;
+    <h3>코스피 시나리오: BPS × PBR</h3>${matrixTable(pbrRows, ys, lvl, "PBR ↓ · BPS →", "지수")}</details>
+    <details class="fold"><summary><b>📝 메모 — 증권사 코멘트 · PBR 바닥</b> <span class="small">(▶ 26.10~12월에 적은 글)</span></summary>
+    ${(M.settings.kospi_notes || []).length ? `<div class="memo">📝 <b>증권사 코멘트 메모</b>${M.settings.kospi_notes.map((x) => `<br>· ${esc(x.text)} <span class="src">(${esc(x.source)}, ${esc(x.date)})</span>`).join("")}</div>` : ""}
+    <div class="memo">📌 <b>PBR 바닥 메모</b> — 예전엔 어디까지 싸졌나<br><span class="src">PBR 1배 = 회사들이 가진 재산만큼의 값. 1배보다 낮으면 재산보다 싸게 팔린다는 뜻이에요.</span>
+      <br>· 지금 코스피: <b>내년 기준 PBR 약 1배</b> <span class="src">(이 화면 ${ys[1]} PBR ${times(Y.pbr[ys[1]], 2)})</span>
+      ${[["2020년 코로나 때", "0.6", "2020-03"], ["2024년 12월 계엄 때", "0.8", "2024-12"]].map(([nm, v, p]) => { const lo = (t.pbr_hist || []).filter((x) => x[0].startsWith(p)).reduce((a, x) => (!a || x[1] < a[1] ? x : a), null);
+        return `<br>· ${nm}: <b>PBR ${v}배</b>${lo ? ` <span class="src">(KRX 지난 실적 PBR ${esc(lo[0])} ${times(lo[1], 2)})</span>` : ""}`; }).join("")}
+      <div class="src">메모 출처: user: 사용자 메모(26.11.09) · 괄호 = 이 화면 자료로 확인한 값</div></div>
+    </details>`;
   if (M.market.kospi_fwd_bands) {
     const kb = M.settings.kospi_bands || {};
     wireFwdBand("vm-kfpbr", "f_bps", kb.pbr || [0.7, 0.8, 0.9, 1.0, 1.1], "PBR");
@@ -329,7 +328,7 @@ function perFloorMemo() {
     <br>· 그림: 코스피 12개월 선행 PER이 −2SD(약 7배)를 뚫고 −4SD(3배대)까지, M7 PER도 22~23배 지지를 깨고 20배 아래.
     <div class="real">📍 우리 자료(자동): 지금 12개월 선행 PER <b>${times(now, 2)}</b>${v.every((x) => x >= now) ? ` = <b>${P[0][0].slice(0, 4)}년~ 가장 낮아요</b>` : ""} · 평균 ${times(mean, 1)} · 평균에서 <b>${n(z, 1)}SD</b> <span class="src">(−2SD = ${times(mean - 2 * sd, 1)})</span>
       <br>${st}</div>
-    <div class="src">계산: 아래 '12개월 선행 PER 밴드'와 같은 자료(코스피 ÷ 선행 EPS, ${P[0][0].slice(0, 4)}년~). 평균·SD = 그 전체 기간. 판정은 이 대시보드가 정함(최근 6달 바닥이 한 달 안이면 '새 바닥', 그 바닥보다 10% 넘게 위면 '반등', 아니면 '버티는 중'). 그림과 SD 계산 기간이 달라 숫자가 달라요 · M7은 우리 자료에 없어요 · 그림 = user: 사용자 제공 강의 그림(26.12.16)</div></div>`;
+    <div class="src">계산: 위 '12개월 선행 PER 밴드'와 같은 자료(코스피 ÷ 선행 EPS, ${P[0][0].slice(0, 4)}년~). 평균·SD = 그 전체 기간. 판정은 이 대시보드가 정함(최근 6달 바닥이 한 달 안이면 '새 바닥', 그 바닥보다 10% 넘게 위면 '반등', 아니면 '버티는 중'). 그림과 SD 계산 기간이 달라 숫자가 달라요 · M7은 우리 자료에 없어요 · 그림 = user: 사용자 제공 강의 그림(26.12.16)</div></div>`;
 }
 
 /* 코스피 12개월 선행 PER·PBR 밴드 (지수 선 + '선행 EPS·BPS × 배수' 선) */
@@ -393,6 +392,7 @@ function crossCheck() {
     ...[["GOOGL", "GOOG", "알파벳"], ["NVDA", "NVDA", "엔비디아"], ["MSFT", "MSFT", "마이크로소프트"], ["META", "META", "메타"], ["TSLA", "TSLA", "테슬라"], ["AAPL", null, "애플"], ["AMZN", null, "아마존"]]
       .map(([t, code, nm]) => [`${nm} 12m P/E`, code ? st(code) : null, (w.mag7 || {})[t], "배"]),
   ];
+  const s = $("#fs-cross"); if (s) s.innerHTML = `우산 채널 ${esc(w.date || "")} 글과 비교${staleTag(w.date) || ""} · 새 글을 자동으로 못 받아요`;
   el.innerHTML = `<div class="tbl-wrap"><table class="compact" style="width:100%"><thead><tr><th style="text-align:left">항목</th><th>이 사이트</th><th>우산 채널</th><th>차이</th></tr></thead><tbody>
     ${rows.filter((r) => r[2] != null).map(([lab, a, b, u]) => {
       const d = a != null && b ? (a / b - 1) * 100 : null;

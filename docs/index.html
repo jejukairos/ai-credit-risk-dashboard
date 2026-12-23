@@ -189,6 +189,12 @@ footer a{color:var(--ink2)}
 #mktv .s-spring{background:rgba(120,190,90,.2)} #mktv .s-summer{background:rgba(40,150,170,.2)} #mktv .s-autumn{background:rgba(230,130,40,.22)} #mktv .s-winter{background:rgba(120,140,190,.2)}
 #mktv table.seasons-t td:first-child{white-space:normal;min-width:0} #mktv table.seasons-t td{font-size:18px;text-align:center;vertical-align:middle} #mktv table.seasons-t td:first-child{font-size:13px;text-align:left}
 #mktv table.seasons-ev td,#mktv table.seasons-ev th{white-space:normal;text-align:left;vertical-align:top}
+#mktv details.fcard{margin:8px 0;padding:0} #mktv details.fcard>summary{cursor:pointer;list-style:none;padding:12px 34px 12px 14px;position:relative;font-size:15px;line-height:1.4;color:var(--ink)}
+#mktv details.fcard>summary::-webkit-details-marker{display:none} #mktv details.fcard>summary::after{content:'▶';position:absolute;right:14px;top:14px;font-size:11px;color:var(--muted)} #mktv details.fcard[open]>summary::after{content:'▼'}
+#mktv details.fcard .fs{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;font-weight:400} #mktv details.fcard[open]>summary{border-bottom:1px solid var(--line)}
+#mktv details.fcard>:not(summary){margin-left:14px;margin-right:14px} #mktv details.fcard>div:last-child{margin-bottom:14px}
+#mktv details.fcard,#mktv details{scroll-margin-top:50px}
+#mktv table.nowt{width:100%} #mktv table.nowt th,#mktv table.nowt td{white-space:normal;text-align:center;vertical-align:middle;padding:7px 4px;line-height:1.4} #mktv table.nowt td:first-child{text-align:left;color:var(--ink2);font-size:12px;min-width:4.6em} #mktv table.nowt .lv{margin:1px 0}
 .horizon{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .horizon div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-size:12px;color:var(--ink2);text-align:center}
 .horizon b{display:block;font-size:14px;color:var(--ink)}
@@ -248,7 +254,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <nav class="jump" aria-label="섹션 바로가기">
     <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
-    <a href="#vm-kospiBand">코스피밸류</a><a href="#vm-spBand">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a><a href="#vm-seasons">주식4계</a><a href="#leicard">경기선행</a><a href="#curve-card">광기곡선</a><a href="#cyc-us">사이클심리</a><a href="#vm-emotion">하락장마음</a><a href="#sppath">닮은해·트럼프1기</a><a href="#bearmemo">하락패턴</a><a href="#mapath-mkt">경로전망</a><a href="#eventcard">이벤트</a><a href="#bubblecard">버블</a><a href="#railcard">철도주</a><a href="#epsmomcard">이익모멘텀</a><a href="#earncyc">이익사이클</a><a href="#leadcard">주도업종</a>
+    <a href="#vm-now">지금위치</a><a href="#vm-seasons">주식4계</a><a href="#leicard">경기선행</a><a href="#cyc-us">심리사이클</a><a href="#bearmemo">하락패턴</a><a href="#sppath">닮은해·트럼프1기</a><a href="#bubblecard">버블</a><a href="#leadcard">주도업종</a><a href="#vm-2027">2027전망</a><a href="#mapath-mkt">경로전망</a><a href="#earncyc">이익흐름</a><a href="#vm-kospiBand">코스피밸류</a><a href="#pe-card">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a>
   </nav>
 
   <div class="bar p7" role="group" aria-label="기간">
@@ -1123,48 +1129,14 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div id="chart-cards"></div>
   <p class="note">점수표는 사용자 엑셀(2025-12-14 '차트 판독기', 2025-04-20 'P/E 밴드')을 따랐어요. 엑셀처럼 종합 점수는 4개 지표(200일선·50일선 위 비율, 200일 이격도, RSI) 평균이고, 50일 이격도는 따로 봐요. P/E 밴드는 '🚦 시장' 탭 S&amp;P500 칸으로 옮겼어요.</p>
 
-  <h2 id="sec-valmkt">🚦 시장 — 금리 · 지수는 비싼가?</h2>
+  <h2 id="sec-valmkt">🚦 시장 — 지금 어느 국면? · 비싼가?</h2>
   <div id="mktv">
-    <div class="small" id="vm-updated" style="margin:0 4px">불러오는 중…</div>
-    <div class="vm-bar" id="vm-bar" role="group" aria-label="기간"></div>
-    <div class="vm-sec">1. 지수 밸류에이션</div>
-    <div class="glossary"><div>지수 전체가 버는 돈(<b>PER</b>)·가진 재산(<b>PBR</b>)에 비해 얼마나 비싼지, 과거에 오르내린 범위(밴드)와 비교해요. 배수가 낮을수록 싼 편이에요.</div></div>
-    <h3 style="margin:14px 4px 0">🇰🇷 코스피</h3><div id="dep-sig"></div><div class="card" id="vm-kospiBand"></div>
-    <div class="memo" style="margin:8px 0 0">
-      <b>📌 2027 코스피 전망</b>
-      <div>· <b>키움 「기대에서 증명으로」</b>: 2027년 코스피 예상 범위 <b>5,100~8,100</b> = 선행 PBR <b>1.0~1.6배</b>. 상반기엔 미국 장기금리·AI 투자 부담·반도체 이익 둔화 우려로 출렁이고, 2분기 이후 금리·유가 진정과 빅테크 현금흐름 저점 통과로 할인이 풀릴 거라는 예상이에요. 채권은 금리가 내려가도 예전보다 높은 수준에서 머물고, 원/달러는 연초 1,300원 아래로 갈 수 있지만 이후 완만히 오를 거라고 봤어요.</div>
-      <div>· <b>IM증권</b>: 내년 코스피 <b>5,200~7,500</b>. 하단 5,200 = <b>2027년 예상 PBR 1배</b>. 선행 ROE는 25.4%인데 시장이 인정하는 ROE는 약 11%라, 반도체 이익만으로는 한계가 있다는 분석이에요. 상반기엔 AI 활용주(소프트웨어·보안·피지컬 AI), 하반기엔 메모리·전력기기가 돌아와 7,500을 회복할 거라고 봤어요.</div>
-      <div>· <b>박세익 대표</b>(체슬리투자자문): 10월 22% 급락 뒤 <b>5,200이 바닥</b>이라고 봤어요. 예상 못 한 급락 뒤에는 <b>쌍바닥</b>(바닥을 두 번 찍고 오르는 W 모양)이 흔하고, 두 번째 바닥이 가장 무섭지만 사는 구간이라는 입장이에요. 목표 <b>7,500</b> = 내년 BPS <b>5,000</b> × PBR <b>1.5배</b>. 근거로 OECD 평균 PBR 1.7배, 일본 1.5~2.5배를 들었어요. 이 탭과 견주려면 위 '시나리오: BPS × PBR' 표의 <b>27E 칸</b>을 보세요(BPS를 얼마로 잡느냐에 따라 같은 1.5배라도 지수가 달라져요).</div>
-      <div>· <b>같은 'PBR 1배'라도 기준이 달라요</b>: 키움(1배 ≈ 5,060~5,100)은 FnGuide식 <b>12개월 선행 BPS</b> → 위 '내 기준선'·'12개월 선행 PBR 밴드'와 같은 기준. IM(1배 5,200)은 <b>2027년 예상 BPS</b> → 위 '시나리오: BPS × PBR' 표의 <b>27E 칸</b>과 같은 기준. 이 탭은 증권사 예상치가 있는 코스피 종목을 <b>넓게(시총 상위 약 350개)</b> 모아 계산해요. 예전처럼 상위 150개만 쓰면 PBR이 높은 대형주 비중이 커져서 1배 값이 3%쯤 낮게 나왔어요. '지난 실적 기준'은 이미 발표된 자본이라 더 낮아요.</div>
-      <div class="small" style="margin-top:4px">출처: <a href="https://www.kiwoom.com/h/invest/research/VMarketIMDetailView?sqno=385" target="_blank" rel="noopener">키움증권 투자전략팀 2027 연간 전망</a> · IM증권 내년 전망 · 박세익 대표 의견(26.11.03 받음, 회사 이름은 <a href="https://www.fntimes.com/html/view.php?ud=202509231545111168b4a7c6999c_18" target="_blank" rel="noopener">한국금융신문</a>) (셋 다 요약은 user: 사용자가 보내 준 요약문)</div>
-    </div>
-    <h3 style="margin:14px 4px 0">🇺🇸 S&amp;P500</h3>
-    <div class="horizon">
-      <div>장기 <span class="small">(5년 이상)</span><b>실적</b>돈 벌기<br><span class="small">→ 아래 PER 밴드</span></div>
-      <div>중기 <span class="small">(1~5년)</span><b>금리</b>돈 풀기<br><span class="small">→ 하이일드·MOVE</span></div>
-      <div>단기 <span class="small">(1년 미만)</span><b>심리</b>돈 쏠림<br><span class="small">→ 차트·역발상 판독기</span></div>
-    </div>
-    <div class="glossary">
-      <div><b>보는 순서</b> 오래 갈수록 <b>회사가 돈을 얼마나 버는지(실적)</b>가, 1~5년은 <b>금리</b>가, 1년 안쪽은 <b>사람들 마음</b>이 주가를 움직인다는 틀이에요. 금리 쪽은 '미국' 탭의 하이일드·MOVE, 마음 쪽은 '역발상 판독기' 탭과 함께 보세요.</div>
-      <div><b>경제 사이클 (중기·금리)</b> 금리인하 → 돈 풀기 → 경기호황 → 금리인상 → 경기둔화 → 다시 금리인하. 1~5년 흐름은 지금이 이 바퀴의 어디쯤인지에 따라 움직여요.</div>
-    </div>
-    <div class="card" id="vm-spBand"></div>
-    <div class="card" id="pe-card"></div>
-    <div class="vm-sec">2. 크로스체크 <span class="sub">우산(NNN) 텔레그램 채널 숫자와 비교</span></div>
-    <div class="glossary"><div>위 숫자를 다른 곳에서 낸 숫자와 맞춰 봐요. <b>5% 넘게 다르면 ⚠</b> 표시가 붙어요.</div></div>
-    <div class="card" id="vm-crossCheck"></div>
-    <div class="vm-sec">3. 지금 시장은 어느 국면? <span class="sub">주식 4계 · 경기선행지수 · 심리 곡선 · 하락장 마음</span></div>
+    <!-- 26.12.23 사용자 요청으로 정리: 지금 위치 → 1 계절 → 2 심리(곡선 둘을 하나로) → 3 과거 비교 → 4 전망 → 5 밸류에이션(맨 아래). 자주 안 보는 건 접고 한 줄 요약만 -->
+    <div class="card" id="vm-now"></div>
+    <div class="vm-sec">1. 지금은 어느 계절? <span class="sub">주식 4계 · 경기선행지수</span></div>
     <div class="card" id="vm-seasons">
-      <h3 style="margin-top:0">🔄 우라가미 구니오의 주식 4계 — 지금은 어느 계절?</h3>
-      <div class="note" style="margin:2px 0 6px">주식시장은 <b>금리·실적·주가</b>가 엇갈리며 봄 → 여름 → 가을 → 겨울을 돌아요. 일본 증권사 출신 우라가미 구니오가 『주식시장 흐름 읽는 법』에서 정리한 틀이에요.</div>
-      <div class="seasons">
-        <div class="s-spring"><b>🌸 봄 · 금융(유동성)장세</b><br>금리 ↓ · 주가 ↗<br><span class="src">경기는 아직 나쁘지만 금리가 내려가 돈이 풀리면서 주가가 오르기 시작</span></div>
-        <div class="s-summer"><b>☀️ 여름 · 실적(테마편입)장세</b><br>실적 ↗ · 주가 최고<br><span class="src">경기가 본격적으로 좋아지고 회사 실적이 늘어 주가가 최고조 (금리는 서서히 ↗)</span></div>
-        <div class="s-winter"><b>❄️ 겨울 · 역실적장세</b><br>실적 ↘ · 주가 바닥<br><span class="src">금리 인상 여파로 경기가 식고 실적이 나빠져 주가가 바닥을 침</span></div>
-        <div class="s-autumn"><b>🍂 가을 · 역금융장세</b><br>금리 ↗ · 주가 ↘<br><span class="src">경기가 과열되자 금리를 올리기 시작해 주가가 하락으로 돌아섬</span></div>
-      </div>
-      <div class="note" style="text-align:center">시계 방향으로 돌아요: 🌸 봄 → ☀️ 여름 → 🍂 가을 → ❄️ 겨울 → 다시 봄</div>
-      <h3>주가로 그리면 — 산 모양 한 바퀴</h3>
+      <h3 style="margin-top:0">🔄 주식 4계 — 한국 · 미국은 지금 어디?</h3>
+      <div class="note" style="margin:2px 0 6px">주식시장도 <b>봄 → 여름 → 가을 → 겨울</b>을 돌아요(우라가미 구니오). <b>금리·실적·주가</b>가 어떻게 움직이는지 보면 계절을 알 수 있어요.</div>
       <svg id="vm-seasons-svg" viewBox="0 0 340 170" style="width:100%;height:auto;display:block" role="img" aria-label="금융장세에서 역실적장세까지 주가가 산 모양으로 오르내리는 그림">
         <rect x="10" y="10" width="85" height="140" style="fill:rgba(120,190,90,.16)"/><rect x="95" y="10" width="85" height="140" style="fill:rgba(40,150,170,.16)"/>
         <rect x="180" y="10" width="80" height="140" style="fill:rgba(230,130,40,.18)"/><rect x="260" y="10" width="70" height="140" style="fill:rgba(120,140,190,.16)"/>
@@ -1174,13 +1146,19 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
           <text x="22" y="112">① 금융</text><text x="72" y="126">② 반락</text><text x="112" y="70">③ 실적</text>
           <text x="214" y="58">④ 역금융</text><text x="244" y="112">⑤ 반등</text><text x="290" y="96">⑥ 역실적</text></g>
         <g style="font-size:10px;fill:var(--ink2);font-weight:700" text-anchor="middle"><text x="95" y="146">← 경기상승기 →</text><text x="255" y="146">← 경기하락기 →</text></g>
-        <text x="170" y="164" style="font-size:9px;fill:var(--ink2)" text-anchor="middle">선 = 주가 · 점 = 아래 '우리 데이터로 대 보기' 미국·한국 자동 판단(매일)</text>
+        <text x="170" y="164" style="font-size:9px;fill:var(--ink2)" text-anchor="middle">선 = 주가 · 점 = 지금 한국 · 미국 자리(매일 자동)</text>
       </svg>
+      <div id="vm-seasons-auto"></div>
+      <div class="memo real" id="vm-ratepk" style="margin-top:8px"></div>
+      <details class="fold"><summary><b>📖 네 계절이 뭐예요?</b> <span class="small">(▶ 그림 · 6단계 표 · 어려운 말)</span></summary>
+      <div class="seasons">
+        <div class="s-spring"><b>🌸 봄 · 금융(유동성)장세</b><br>금리 ↓ · 주가 ↗<br><span class="src">경기는 아직 나쁘지만 금리가 내려가 돈이 풀리면서 주가가 오르기 시작</span></div>
+        <div class="s-summer"><b>☀️ 여름 · 실적(테마편입)장세</b><br>실적 ↗ · 주가 최고<br><span class="src">경기가 본격적으로 좋아지고 회사 실적이 늘어 주가가 최고조 (금리는 서서히 ↗)</span></div>
+        <div class="s-winter"><b>❄️ 겨울 · 역실적장세</b><br>실적 ↘ · 주가 바닥<br><span class="src">금리 인상 여파로 경기가 식고 실적이 나빠져 주가가 바닥을 침</span></div>
+        <div class="s-autumn"><b>🍂 가을 · 역금융장세</b><br>금리 ↗ · 주가 ↘<br><span class="src">경기가 과열되자 금리를 올리기 시작해 주가가 하락으로 돌아섬</span></div>
+      </div>
+      <div class="note" style="text-align:center">시계 방향으로 돌아요: 🌸 봄 → ☀️ 여름 → 🍂 가을 → ❄️ 겨울 → 다시 봄</div>
       <div class="note">'경기상승기 · 하락기'는 주가가 크게 오르는 때와 내리는 때로 묶은 이름이에요. 실제 경기는 주가보다 늦게 따라와서, 봄엔 경기가 아직 나빠요.</div>
-      <div class="memo" style="margin-top:8px"><b>📝 사용자 메모 (26.11.20)</b> — "지금은 역금융과 역실적장세 그 어딘가가 아닌가... 금리 바텀아웃 찍어줘야 뭐가 되도 될듯.."
-        <br>· 표로 보면 🍂 역금융(금리 ↑) → ❄️ 역실적(금리 ↘) → 🌸 금융장세(금리 <b>↓ 빠르게</b>) 차례예요. 다음 봄이 오려면 <b>금리가 확실히 꺾여 내려와야</b> 해요.
-        <div class="real" id="vm-ratepk" style="margin-top:6px"></div>
-        <div class="src">그림: 아시아경제 '주식시장의 사계절'(user: 사용자 제공 26.11.20, 우라가미 구니오) — 금리·실적·주가 표는 아래 6단계 표와 같아서 이름만 더함</div></div>
       <details class="fold"><summary><b>6단계로 더 자세히 — 금리 · 실적 · 주가 화살표</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary>
       <div class="note">↑↓ = 빠르게 크게 · ↗↘ = 천천히 · → = 멈춤(옆으로). 위에서부터 차례로 돌고, 맨 아래 다음엔 다시 맨 위로 가요.</div>
       <div class="tbl-wrap"><table class="compact seasons-t"><thead><tr><th>구간 · 쉬운 설명</th><th>금리</th><th>실적</th><th>주가</th></tr></thead><tbody>
@@ -1200,6 +1178,22 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
       </tbody></table></div>
       <div class="note">👉 금리를 올려 두는 기간은 <b>가을 시작부터 겨울 끝까지</b>예요. 주가는 경기보다 먼저 움직여요. 경기가 아직 좋은 <b>가을 초입에 꼭대기</b>를 찍고, 경기가 아직 나쁜 <b>봄 초입에 오르기 시작</b>해요.
         <span class="src">출처: user: 사용자가 보내 준 IBK투자증권 그림 캡처(우라가미 구니오 『주식시장 흐름 읽는 법』) · 그림 대신 글로 옮김</span></div></details>
+      <div class="glossary"><details class="more"><summary><b>📖 어려운 말 쉽게</b> — 긴축 · 셀온 · PER 등 6개</summary>
+        <div><b>금융 긴축 · 해제</b> 중앙은행이 금리를 올리고 돈을 덜 푸는 게 긴축, 다시 금리를 내리는 게 해제예요.</div>
+        <div><b>재고 조정 · 보충</b> 물건이 안 팔려 창고에 쌓이면 생산을 줄이고 쌓인 걸 먼저 팔아요(조정). 다시 잘 팔리면 창고를 채워요(보충).</div>
+        <div><b>어닝 서프라이즈 · 쇼크</b> 실적이 전문가 예상보다 훨씬 좋으면 서프라이즈, 훨씬 나쁘면 쇼크예요.</div>
+        <div><b>PER</b> 주가 ÷ 1주당 이익. '이 회사 몇 년 치 이익을 주고 사나'예요. 이익이 늘어도 PER이 줄면, 사람들이 "이 이익은 오래 못 간다"며 값을 덜 쳐 준다는 뜻이에요.</div>
+        <div><b>셀온(sell on news)</b> 좋은 소식이 나왔을 때 판다는 말이에요. "소문에 사서 뉴스에 판다"와 같아요.</div>
+        <div><b>상관계수 −0.46</b> 두 숫자가 얼마나 같이 움직이는지예요. +1은 똑같이, −1은 정반대, 0은 상관없음. −0.46은 '꽤 자주 반대로 움직인다' 정도예요.</div>
+      </details></div>
+      </details>
+      <details class="fold"><summary><b>다른 방법으로도 대 보기 — 앞으로의 금리 · 이익 예상</b> <span class="small">(▶ 누르면 펼쳐져요 · 매일 자동)</span></summary>
+      <div class="real" id="vm-seasons-now" style="margin:8px 0"></div></details>
+      <div id="vm-seasons-q"></div>
+      <details class="fold"><summary><b>📝 받은 글 · 메모 모음 8개</b> <span class="small">(▶ DB증권 · 박세익 · 제주바람 등)</span></summary>
+      <div class="memo" style="margin-top:8px"><b>📝 사용자 메모 (26.11.20)</b> — "지금은 역금융과 역실적장세 그 어딘가가 아닌가... 금리 바텀아웃 찍어줘야 뭐가 되도 될듯.."
+        <br>· 표로 보면 🍂 역금융(금리 ↑) → ❄️ 역실적(금리 ↘) → 🌸 금융장세(금리 <b>↓ 빠르게</b>) 차례예요. 다음 봄이 오려면 <b>금리가 확실히 꺾여 내려와야</b> 해요.
+        <div class="src">그림: 아시아경제 '주식시장의 사계절'(user: 사용자 제공 26.11.20, 우라가미 구니오) — 금리·실적·주가 표는 '6단계' 표와 같아서 이름만 더함</div></div>
       <div class="memo" style="margin-top:8px"><details class="more"><summary>📌 <b>DB증권 강현기 — "실적장세에서 역금융장세로 넘어가는 단계"</b></summary>
         · 큰 틀에서 <b>2026년 4분기부터 2027년 어느 시점까지</b> 금리 때문에 주식시장이 바뀔 수 있다는 걸 염두에 두자.
         <br>· ③ 실적장세와 ④ 역금융장세는 둘 다 금리·실적이 오르지만, 가르는 건 <b>금리가 올라서 견디기 힘든 수준(임계 수준)에 닿았나</b>예요.
@@ -1215,17 +1209,6 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <br>· 그 이유는 외국인이에요. 2010년 이후 한국에선 <b>이익 전망이 오르고 한 달 뒤 외국인이 파는</b> 관계가 가장 뚜렷했대요(상관계수 −0.46). 반도체 주식의 절반 넘게 가진 외국인은 이익이 크게 늘 걸 <b>미리 알고 사 두었다가</b>, 실적이 눈으로 확인되면 오히려 <b>팔 신호(셀온)</b>로 쓴다는 거예요. 'HBM·AI라 이번만은 다르다'는 기대가 커져도 외국인은 냉정하다고 봤어요.
         <span id="vm-frgn"></span>
         <div class="src">출처: user: 사용자가 보내 준 블로그 '제주바람의 투자기록' 글 캡처(26.11) · user: 보고서 「실전 퀀트(Quant MP) — 역금융장세 대응 전략」 캡처(Global Asset Research, 26.3.25)</div></details></div>
-      <div class="glossary"><details class="more"><summary><b>📖 어려운 말 쉽게</b> — 긴축 · 셀온 · PER 등 6개</summary>
-        <div><b>금융 긴축 · 해제</b> 중앙은행이 금리를 올리고 돈을 덜 푸는 게 긴축, 다시 금리를 내리는 게 해제예요.</div>
-        <div><b>재고 조정 · 보충</b> 물건이 안 팔려 창고에 쌓이면 생산을 줄이고 쌓인 걸 먼저 팔아요(조정). 다시 잘 팔리면 창고를 채워요(보충).</div>
-        <div><b>어닝 서프라이즈 · 쇼크</b> 실적이 전문가 예상보다 훨씬 좋으면 서프라이즈, 훨씬 나쁘면 쇼크예요.</div>
-        <div><b>PER</b> 주가 ÷ 1주당 이익. '이 회사 몇 년 치 이익을 주고 사나'예요. 이익이 늘어도 PER이 줄면, 사람들이 "이 이익은 오래 못 간다"며 값을 덜 쳐 준다는 뜻이에요.</div>
-        <div><b>셀온(sell on news)</b> 좋은 소식이 나왔을 때 판다는 말이에요. "소문에 사서 뉴스에 판다"와 같아요.</div>
-        <div><b>상관계수 −0.46</b> 두 숫자가 얼마나 같이 움직이는지예요. +1은 똑같이, −1은 정반대, 0은 상관없음. −0.46은 '꽤 자주 반대로 움직인다' 정도예요.</div>
-      </details></div>
-      <details class="fold"><summary><b>우리 데이터로 대 보기 — 미국 · 한국 따로</b> <span class="small">(▶ 누르면 펼쳐져요 · 매일 자동)</span></summary>
-      <div class="real" id="vm-seasons-now" style="margin:8px 0"></div></details>
-      <div id="vm-seasons-auto"></div>
       <div class="memo" style="margin-top:8px"><details class="more"><summary>📝 <b>받은 글·표 (26.12.14)</b> — "지금은 역금융장세라 힘든 게 당연, 조만간 또 봄은 옵니다"</summary>
         · 우라가미의 주식시장 사계 이론으로 보면 <b>지금은 🍂 역금융장세</b>라 힘든 게 당연하대요. 돌이켜보면 2020년 초(코로나), 2022년, 2024년이 힘들었고(<b>2020 · 2022 · 2024 · 2026</b>), 조만간 또 봄이 온대요. 짝수해 이야기는 <a href="#bearmemo">📌 하락장 패턴 메모 ③</a>에 우리 계산이 있어요.
         <div class="tbl-wrap" style="margin:6px 0"><table class="compact"><thead><tr><th>기간</th><th>금리</th><th>실적</th><th>주가</th><th>장세</th></tr></thead><tbody>
@@ -1262,12 +1245,16 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <br>· 밖에서 들리는 "사라·팔아라" 이야기를 완전히 끊고 <b>혼자만의 동굴</b>로 들어갈 때예요.
         <br><span style="color:var(--ink)">📌 <b>기억할 것</b>: 지금 같은 금리 환경에선 <b>내가 생각한 가격대보다 더 빠질 수 있고</b>, 생각대로 흘러가지 않을 확률이 높아져요.</span>
         <div class="src">출처: user: 사용자 메모(26.11.01)</div></details></div>
+      </details>
     </div>
     <div class="card" id="leicard"></div>
-    <div class="card" id="curve-card"></div>
+    <div class="vm-sec">2. 사람들 마음은 어디? <span class="sub">심리 사이클</span></div>
     <div class="card" id="cyc-us"></div>
+    <div id="dep-sig"></div>
+    <details class="card fcard"><summary><b>🎢 심리 그림 더 보기</b><span class="fs">광기·외면 곡선 · 하락장 마음 5단계 — 위 사이클과 비슷한 이야기라 접어 뒀어요</span></summary>
+    <div id="curve-card"></div>
     <p class="note" style="margin:6px 4px 2px">곡선 온도(미국·한국 같은 규칙): 온도 = (50일 이격 − 90) × 4 (−100~100도), 50일 이격 = 오늘 지수 ÷ 어제까지 50거래일 평균 × 100(26.11.06부터, 전에는 0~100도). 단계 = 온도 + 한 달(20거래일) 전 온도보다 오르는 중인지 내리는 중인지(이 대시보드 규칙). 자료: 지수 일별 종가(한국 네이버 금융 · 미국 Yahoo Finance)</p>
-    <div class="card" id="vm-emotion"><h3 style="margin-top:0">😵 하락장, 개미가 겪는 마음 5단계</h3>
+    <div id="vm-emotion"><h3>😵 하락장, 개미가 겪는 마음 5단계</h3>
       <div class="small" style="margin:2px 4px 6px">주가가 오래 빠지면 사람 마음도 차례로 바뀐대요. 지금 내 마음이 몇 단계인지 알아채면 감정에 끌려다니는 걸 줄일 수 있어요.</div>
       <div class="emo">
         <div><b>① 부정 · 합리화 · 회피</b><br><span class="src">"곧 오르겠지" 하며 물타기, 듣고 싶은 소식만 골라 들어요.</span></div>
@@ -1276,14 +1263,36 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <div style="margin-left:24px"><b>④ 패닉</b><br><span class="src">괴로움을 끝내려고 바닥 근처에서 한꺼번에 팔아요(투매).</span></div>
         <div style="margin-left:32px;border-color:var(--good)"><b>⑤ 수용 · 체념</b><br><span class="src">다 내려놓는 때예요. 그런데 그림은 <b>바로 이때 주가가 반등</b>하곤 한다고 말해요.</span></div>
       </div>
-      <div class="note">👉 지금 시장 위치는 바로 위 <b>'마켓 사이클 심리'</b> 카드(매일 자동)에서 봐요. 비슷한 흐름을 월가 그림은 바닥 근처 <b>항복 → 분노 → 우울</b>로 그려요. 같이 볼 곳: 미국 탭 'CNN 공포·탐욕 지수' · 한국 탭 'VKOSPI' · '역발상 판독기' 탭.
+      <div class="note">👉 지금 시장 위치는 위 <b>'심리 사이클'</b> 카드(매일 자동)에서 봐요. 비슷한 흐름을 월가 그림은 바닥 근처 <b>항복 → 분노 → 우울</b>로 그려요. 같이 볼 곳: 미국 탭 'CNN 공포·탐욕 지수' · 한국 탭 'VKOSPI' · '역발상 판독기' 탭.
         <div class="src">출처: user: 사용자가 보내 준 그림 「하락장, 개미가 겪는 감정 변화」(@going_tothe_moon, 26.11.17 받음) · 그림 대신 글로 옮김, 자동 갱신 안 됨</div></div></div>
-    <div class="vm-sec">4. 증권사 · 블로그 그림 <span class="sub">전망 · 과거 비교 (참고)</span></div>
-    <div class="card" id="sppath"></div>
-    <div class="card" id="bearmemo"></div>
-    <div class="card" id="mapath-mkt"></div>
-    <div class="card" id="kwpath-mkt" style="padding:6px 14px"></div>
-    <div class="card" id="eventcard"><h3><span>💥 이벤트는 촉매, 원인은 펀더멘털 (블로그 그림)</span></h3>
+    </details>
+    <div class="vm-sec">3. 옛날과 비교 <span class="sub">누르면 펼쳐져요</span></div>
+    <details class="card fcard"><summary><b>📌 하락장 패턴 메모</b><span class="fs" id="fs-bear"></span></summary>
+    <div id="bearmemo"></div>
+    </details>
+    <details class="card fcard"><summary><b>📈 닮은 해 · 트럼프 1기 데자뷰</b><span class="fs" id="fs-path"></span></summary>
+    <div id="sppath"></div>
+    </details>
+    <details class="card fcard"><summary><b>🫧 버블 후반부 비교 — 닷컴 · FANG vs AI</b><span class="fs" id="fs-bub"></span></summary>
+    <div id="bubblecard"></div>
+    </details>
+    <details class="card fcard"><summary><b>🔥 주도업종 쏠림 후유증</b><span class="fs" id="fs-lead"></span></summary>
+    <div id="leadcard"></div>
+    </details>
+    <details class="card fcard"><summary><b>🚂 19세기 철도주</b><span class="fs">큰 상승장 속에서도 30~50% 조정이 세 번 · 26.11.09 받은 그림(고정)</span></summary>
+    <div id="railcard"><h3><span>🚂 19세기 미국 철도주 — 큰 강세장 속 30~50% 조정 세 번 (BofA 그림)</span></h3>
+      <div class="small" style="margin:2px 4px 6px">1800년대 후반 미국에서 <b>철도</b>는 지금의 AI 같은 새 산업이었어요. 철도주는 오랫동안 크게 올랐지만, 오르는 중간에 <b>30~50%씩 빠지는 큰 조정이 세 번</b>이나 있었어요. 산업이 커지고 주가가 오르는 큰 흐름 속에서도 깊은 조정은 되풀이될 수 있다는 예예요.</div>
+      <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/railroad_bofa.jpg" width="685" height="521" loading="lazy" alt="S&amp;P 500 철도 지수 1850년~1900년대 초 — +200% 뒤 −50%, +150% 뒤 −45%, +170% 뒤 −30% (BofA)"></div>
+      <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요. 한 번 더 누르면 원래대로.</div>
+      <div class="memo" style="margin-top:8px">📌 <b>기억해 둘 패턴</b> (그림 속 숫자)
+        <br>① <b>+200%</b> 상승 → <b class="down">−50%</b> 조정
+        <br>② <b>+150%</b> 상승 → <b class="down">−45%</b> 조정
+        <br>③ <b>+170%</b> 상승 → <b class="down">−30%</b> 조정
+        <br>· 위 '버블 후반부' 메모의 "중간중간 <b>깊은 조정</b>이 와요"와 같은 이야기예요. 큰 조정이 왔다고 해서 산업의 성장이 끝났다는 뜻은 아니었어요.
+        <div class="src">출처: user: 사용자가 보내 준 BofA Global Research 그림 'Chart 8: Railroads had three 30-50% drawdowns in late-1800s bull'(S&amp;P 500 Railroad Index, 그림 속 자료: BofA Global Investment Strategy, GFD Finaeon · 26.11.09 받음). 그림은 원본 그대로, 자동 갱신 안 됨.</div></div></div>
+    </details>
+    <details class="card fcard"><summary><b>💥 이벤트는 촉매, 원인은 펀더멘털</b><span class="fs">사건은 성냥불일 뿐, 진짜 원인은 약해진 기초 체력 · 26.11.06 받은 글(고정)</span></summary>
+    <div id="eventcard"><h3><span>💥 이벤트는 촉매, 원인은 펀더멘털 (블로그 그림)</span></h3>
       <div class="small" style="margin:2px 4px 6px">시장이 크게 무너지면 사람들은 "○○ 사건 때문"이라고 말해요. 이 그림은 <b>사건(이벤트)은 불을 붙인 성냥(촉매)</b>일 뿐이고, <b>진짜 원인은 그 전부터 약해진 기초 체력(펀더멘털)</b>이라고 봐요. 위 가로선 = 시장이 느낀 것, 파란 선 = 실제로 나빠지던 펀더멘털.</div>
       <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/event_catalyst.png" width="966" height="1673" loading="lazy" alt="이벤트는 촉매, 원인은 펀더멘털 — 2007~08 금융위기와 지금 AI capex 비교 손그림"></div>
       <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요(옆으로 밀어서 보기). 한 번 더 누르면 원래대로.</div>
@@ -1295,29 +1304,56 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
         <br><span style="color:var(--ink)">📌 <b>글쓴이 결론</b>: 2008과 분명히 다르지만 비슷한 면도 많다. 사건이라는 소음보다 <b>데이터센터 수요와 공급(펀더멘털)</b>을 봐야 한다.</span>
         <br>· 이 대시보드에서 같이 볼 곳: 미국 탭 '위험 기업 요약'(코어위브 CDS) · 'AI 회사 매출(ARR)'
         <div class="src">출처: user: 사용자가 보내 준 네이버 블로그 '주식하는하루키' 글 캡처(그림·글, 26.11.06 받음 — '헤지펀드 시장의 마법사들' 콤 오셔 인터뷰 인용). 그림은 글쓴이 것 그대로, 요약은 이 대시보드가 줄인 것. 자동 갱신 안 됨.</div></details></div></div>
-    <div class="card" id="bubblecard"></div>
-    <div class="card" id="railcard"><h3><span>🚂 19세기 미국 철도주 — 큰 강세장 속 30~50% 조정 세 번 (BofA 그림)</span></h3>
-      <div class="small" style="margin:2px 4px 6px">1800년대 후반 미국에서 <b>철도</b>는 지금의 AI 같은 새 산업이었어요. 철도주는 오랫동안 크게 올랐지만, 오르는 중간에 <b>30~50%씩 빠지는 큰 조정이 세 번</b>이나 있었어요. 산업이 커지고 주가가 오르는 큰 흐름 속에서도 깊은 조정은 되풀이될 수 있다는 예예요.</div>
-      <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/railroad_bofa.jpg" width="685" height="521" loading="lazy" alt="S&amp;P 500 철도 지수 1850년~1900년대 초 — +200% 뒤 −50%, +150% 뒤 −45%, +170% 뒤 −30% (BofA)"></div>
-      <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요. 한 번 더 누르면 원래대로.</div>
-      <div class="memo" style="margin-top:8px">📌 <b>기억해 둘 패턴</b> (그림 속 숫자)
-        <br>① <b>+200%</b> 상승 → <b class="down">−50%</b> 조정
-        <br>② <b>+150%</b> 상승 → <b class="down">−45%</b> 조정
-        <br>③ <b>+170%</b> 상승 → <b class="down">−30%</b> 조정
-        <br>· 위 '버블 후반부' 메모의 "중간중간 <b>깊은 조정</b>이 와요"와 같은 이야기예요. 큰 조정이 왔다고 해서 산업의 성장이 끝났다는 뜻은 아니었어요.
-        <div class="src">출처: user: 사용자가 보내 준 BofA Global Research 그림 'Chart 8: Railroads had three 30-50% drawdowns in late-1800s bull'(S&amp;P 500 Railroad Index, 그림 속 자료: BofA Global Investment Strategy, GFD Finaeon · 26.11.09 받음). 그림은 원본 그대로, 자동 갱신 안 됨.</div></div></div>
-    <div class="card" id="epsmomcard"><h3><span>📈 코스피 이익 모멘텀 — 2006년부터 (다올투자증권 그림)</span></h3>
-      <div class="small" style="margin:2px 4px 6px">회사들이 버는 돈(이익)이 늘어나는 기세와 주가 상승을 같이 그린 그림이에요. <b>남색 선 = 코스피 이익 모멘텀</b>, 회색 = 코스피 상승률, 하늘색 = S&amp;P500 이익 모멘텀. 남색 선이 높을수록 이익이 빠르게 늘고 있다는 뜻이에요. 그림 기준 남색 선은 <b>26년 9월 279.9 → 10월 238.1</b>로 꺾였어요.</div>
-      <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/kospi_eps_momentum.png" width="1835" height="871" loading="lazy" alt="코스피 상승률·코스피 이익 모멘텀·S&amp;P500 이익 모멘텀, 2006~2026년 (다올투자증권 퀀트)"></div>
-      <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요(옆으로 밀어서 보기). 한 번 더 누르면 원래대로.</div>
-      <p class="note" style="margin:6px 4px 2px">자료: user: 사용자가 보내 준 다올투자증권 퀀트 그림(오른쪽 위 'DAOL QUANT', 26.11.03 받음). 숫자·상자 이름·설명 글은 그림 그대로이고, 이 대시보드가 다시 계산한 값이 아니에요(선 계산 방법은 그림에 안 나와 있어요). 자동 갱신 안 됨 — 새 그림을 주시면 바꿔요.</p></div>
-    <div class="card" id="earncyc"><h3><span>🔁 이익 기대 사이클 — 메릴린치 그림</span></h3>
+    </details>
+    <div class="vm-sec">4. 앞으로는? <span class="sub">증권사 전망 · 이익 흐름 · 누르면 펼쳐져요</span></div>
+    <details class="card fcard"><summary><b>📌 2027 코스피 전망 — 키움 · IM · 박세익</b><span class="fs">키움 5,100~8,100 · IM 5,200~7,500 · 박세익 목표 7,500 · 26.11.03 받음(고정)</span></summary>
+    <div class="memo" id="vm-2027" style="margin:4px 0 0">
+      <div>· <b>키움 「기대에서 증명으로」</b>: 2027년 코스피 예상 범위 <b>5,100~8,100</b> = 선행 PBR <b>1.0~1.6배</b>. 상반기엔 미국 장기금리·AI 투자 부담·반도체 이익 둔화 우려로 출렁이고, 2분기 이후 금리·유가 진정과 빅테크 현금흐름 저점 통과로 할인이 풀릴 거라는 예상이에요. 채권은 금리가 내려가도 예전보다 높은 수준에서 머물고, 원/달러는 연초 1,300원 아래로 갈 수 있지만 이후 완만히 오를 거라고 봤어요.</div>
+      <div>· <b>IM증권</b>: 내년 코스피 <b>5,200~7,500</b>. 하단 5,200 = <b>2027년 예상 PBR 1배</b>. 선행 ROE는 25.4%인데 시장이 인정하는 ROE는 약 11%라, 반도체 이익만으로는 한계가 있다는 분석이에요. 상반기엔 AI 활용주(소프트웨어·보안·피지컬 AI), 하반기엔 메모리·전력기기가 돌아와 7,500을 회복할 거라고 봤어요.</div>
+      <div>· <b>박세익 대표</b>(체슬리투자자문): 10월 22% 급락 뒤 <b>5,200이 바닥</b>이라고 봤어요. 예상 못 한 급락 뒤에는 <b>쌍바닥</b>(바닥을 두 번 찍고 오르는 W 모양)이 흔하고, 두 번째 바닥이 가장 무섭지만 사는 구간이라는 입장이에요. 목표 <b>7,500</b> = 내년 BPS <b>5,000</b> × PBR <b>1.5배</b>. 근거로 OECD 평균 PBR 1.7배, 일본 1.5~2.5배를 들었어요. 이 탭과 견주려면 맨 아래 5번 🇰🇷 코스피의 '시나리오: BPS × PBR' 표에서 <b>27E 칸</b>을 보세요(BPS를 얼마로 잡느냐에 따라 같은 1.5배라도 지수가 달라져요).</div>
+      <div>· <b>같은 'PBR 1배'라도 기준이 달라요</b>: 키움(1배 ≈ 5,060~5,100)은 FnGuide식 <b>12개월 선행 BPS</b> → 5번 코스피의 '내 기준선'·'12개월 선행 PBR 밴드'와 같은 기준. IM(1배 5,200)은 <b>2027년 예상 BPS</b> → 5번 코스피의 '시나리오: BPS × PBR' 표의 <b>27E 칸</b>과 같은 기준. 이 탭은 증권사 예상치가 있는 코스피 종목을 <b>넓게(시총 상위 약 350개)</b> 모아 계산해요. 예전처럼 상위 150개만 쓰면 PBR이 높은 대형주 비중이 커져서 1배 값이 3%쯤 낮게 나왔어요. '지난 실적 기준'은 이미 발표된 자본이라 더 낮아요.</div>
+      <div class="small" style="margin-top:4px">출처: <a href="https://www.kiwoom.com/h/invest/research/VMarketIMDetailView?sqno=385" target="_blank" rel="noopener">키움증권 투자전략팀 2027 연간 전망</a> · IM증권 내년 전망 · 박세익 대표 의견(26.11.03 받음, 회사 이름은 <a href="https://www.fntimes.com/html/view.php?ud=202509231545111168b4a7c6999c_18" target="_blank" rel="noopener">한국금융신문</a>) (셋 다 요약은 user: 사용자가 보내 준 요약문)</div>
+    </div>
+    </details>
+    <details class="card fcard"><summary><b>🧭 2027 코스피 경로 그림 — 미래에셋 · 키움</b><span class="fs" id="fs-ma"></span></summary>
+    <div id="mapath-mkt"></div>
+    <div id="kwpath-mkt"></div>
+    </details>
+    <details class="card fcard"><summary><b>🔁 이익 흐름 — 이익 기대 사이클 · 이익 모멘텀</b><span class="fs" id="fs-earn"></span></summary>
+    <div id="earncyc"><h3><span>🔁 이익 기대 사이클 — 메릴린치 그림</span></h3>
       <div class="small" style="margin:2px 4px 6px">회사 이익을 두고 <b>사람들 기대</b>가 한 바퀴 도는 그림이에요. 바닥(저점)에서 아무도 안 볼 때 사는 <b>역발상 투자</b> → 예상보다 잘 번 소식(긍정적 어닝 서프라이즈) → 이익 예상을 올림 → <b>이익 모멘텀</b> → 꼭대기(고점)의 <b>성장</b>. 그 뒤 <b>전환점</b> → 예상보다 못 번 소식 → 이익 예상을 내림 → <b>실망</b> → <b>무시</b> → 다시 바닥. 파란 반쪽 = 오르는 때, 흰 반쪽 = 내리는 때.</div>
       <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/earnings_cycle_merrill.jpg" width="1280" height="914" loading="lazy" alt="이익 기대 사이클 — 성장(고점) → 전환점 → 부정적 어닝 서프라이즈 모델 → 추정이익 수정 → 실망 → 무시 → 역발상 투자(저점) → 긍정적 어닝 서프라이즈 → 긍정적 어닝 서프라이즈 모델 → 추정이익 수정 → 이익 모멘텀 (메릴린치 정량분석팀)"></div>
       <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요. 한 번 더 누르면 원래대로. 바로 위 '코스피 이익 모멘텀' 그림과 같이 봐요.</div>
       <div id="earncyc-now"></div>
       <p class="note" style="margin:6px 4px 2px">자료: user: 사용자가 보내 준 그림(그림 속 자료: 메릴린치 정량분석팀 · 26.11.17 받음). 그림은 원본 그대로, 자동 갱신 안 됨. '어닝 서프라이즈 모델' = 깜짝 실적이 나올 주식을 찾는 계량 모델.</p></div>
-    <div class="card" id="leadcard"></div>
+    <div id="epsmomcard"><h3><span>📈 코스피 이익 모멘텀 — 2006년부터 (다올투자증권 그림)</span></h3>
+      <div class="small" style="margin:2px 4px 6px">회사들이 버는 돈(이익)이 늘어나는 기세와 주가 상승을 같이 그린 그림이에요. <b>남색 선 = 코스피 이익 모멘텀</b>, 회색 = 코스피 상승률, 하늘색 = S&amp;P500 이익 모멘텀. 남색 선이 높을수록 이익이 빠르게 늘고 있다는 뜻이에요. 그림 기준 남색 선은 <b>26년 9월 279.9 → 10월 238.1</b>로 꺾였어요.</div>
+      <div class="imgbox" onclick="this.classList.toggle('big')"><img src="img/kospi_eps_momentum.png" width="1835" height="871" loading="lazy" alt="코스피 상승률·코스피 이익 모멘텀·S&amp;P500 이익 모멘텀, 2006~2026년 (다올투자증권 퀀트)"></div>
+      <div class="small" style="margin:4px">👆 그림을 누르면 크게 보여요(옆으로 밀어서 보기). 한 번 더 누르면 원래대로.</div>
+      <p class="note" style="margin:6px 4px 2px">자료: user: 사용자가 보내 준 다올투자증권 퀀트 그림(오른쪽 위 'DAOL QUANT', 26.11.03 받음). 숫자·상자 이름·설명 글은 그림 그대로이고, 이 대시보드가 다시 계산한 값이 아니에요(선 계산 방법은 그림에 안 나와 있어요). 자동 갱신 안 됨 — 새 그림을 주시면 바꿔요.</p></div>
+    </details>
+    <div class="vm-sec">5. 지수 밸류에이션 <span class="sub">코스피 · S&amp;P500은 비싼가?</span></div>
+    <div class="small" id="vm-updated" style="margin:0 4px">불러오는 중…</div>
+    <div class="glossary"><div>지수 전체가 버는 돈(<b>PER</b>)·가진 재산(<b>PBR</b>)에 비해 얼마나 비싼지 봐요. 배수가 <b>낮을수록 싼 편</b>이에요.</div></div>
+    <div class="vm-bar" id="vm-bar" role="group" aria-label="기간"></div>
+    <h3 style="margin:14px 4px 0">🇰🇷 코스피</h3><div class="card" id="vm-kospiBand"></div>
+    <h3 style="margin:14px 4px 0">🇺🇸 S&amp;P500</h3><div class="card" id="pe-card"></div>
+    <details class="card fcard"><summary><b>📊 S&amp;P500 더 보기 — 지난 실적 PER · 연도별 이익 · 시나리오</b><span class="fs" id="fs-sp"></span></summary>
+    <div class="horizon">
+      <div>장기 <span class="small">(5년 이상)</span><b>실적</b>돈 벌기<br><span class="small">→ 아래 PER 밴드</span></div>
+      <div>중기 <span class="small">(1~5년)</span><b>금리</b>돈 풀기<br><span class="small">→ 하이일드·MOVE</span></div>
+      <div>단기 <span class="small">(1년 미만)</span><b>심리</b>돈 쏠림<br><span class="small">→ 차트·역발상 판독기</span></div>
+    </div>
+    <div class="glossary">
+      <div><b>보는 순서</b> 오래 갈수록 <b>회사가 돈을 얼마나 버는지(실적)</b>가, 1~5년은 <b>금리</b>가, 1년 안쪽은 <b>사람들 마음</b>이 주가를 움직인다는 틀이에요. 금리 쪽은 '미국' 탭의 하이일드·MOVE, 마음 쪽은 '역발상 판독기' 탭과 함께 보세요.</div>
+      <div><b>경제 사이클 (중기·금리)</b> 금리인하 → 돈 풀기 → 경기호황 → 금리인상 → 경기둔화 → 다시 금리인하. 1~5년 흐름은 지금이 이 바퀴의 어디쯤인지에 따라 움직여요.</div>
+    </div>
+    <div id="vm-spBand"></div>
+    </details>
+    <details class="card fcard"><summary><b>🔎 크로스체크 — 우산(NNN) 채널 숫자와 비교</b><span class="fs" id="fs-cross"></span></summary>
+    <div class="glossary"><div>위 숫자를 다른 곳에서 낸 숫자와 맞춰 봐요. <b>5% 넘게 다르면 ⚠</b> 표시가 붙어요.</div></div>
+    <div id="vm-crossCheck"></div>
+    </details>
     <p class="note" style="margin:8px 4px">이 탭은 사용자의 다른 대시보드 <b>밸류 신호등</b>의 시장 탭을 옮겨 온 거예요. 밸류 신호등이 평일 07:30·18:30에 모은 숫자를 이 대시보드가 16:00·20:00 갱신 때 가져와요. 투자 판단 참고용이며 매수·매도 추천이 아니에요.<br>데이터 출처: <span id="vm-srcs"></span></p>
   </div>
 
@@ -1711,14 +1747,15 @@ function invRun(v, x) {
 const invJo = v => `${v < 0 ? '−' : '+'}${Math.abs(v) >= 1e4 ? (Math.abs(v) / 1e4).toFixed(1) + '조' : fmtNum(Math.abs(v)) + '억'}`;
 // 📅 주식 4계 자동 연표 — 한국·미국 따로, 달마다 지난 6달 실적·주가(+금리) 변화로 계절(update.py build_seasons). 사용자 요청 26.12.14 '한국·미국 나눠서 알아서 최신화'
 const SEASON_NM = {spring: '🌸 봄(금융)', summer: '☀️ 여름(실적)', autumn: '🍂 가을(역금융)', winter: '❄️ 겨울(역실적)'};
+const SEASON_PT = {spring: [61, 99], summer: [158, 52], autumn: [221, 75], winter: [307, 123]};  // 산 모양 그림의 선 위 자리
 const seasonRuns = rows => rows.reduce((o, r) => { const l = o[o.length - 1]; if (l && l.s === r.s) { l.to = r.m; l.last = r; } else o.push({s: r.s, from: r.m, to: r.m, last: r}); return o; }, []);
 // 경기선행지수 카드(26.12.16 사용자 요청, 보유관심종목 세션 전달 — '경기선행지수로 전체 시황을 보고 싶다. 이걸로 사이클이 정해지니까')
 // 통계청 순환변동치(update.py fetch_lei · build_lei) + 코스피 월말. 판정 규칙은 README
 function renderLei() {
   const L = DATA.lei, el = document.getElementById('leicard');
   if (!el) return;
-  const head = `<h3><span>📈 경기선행지수 — 경기 꼭대기를 지나나?</span></h3>
-    <div class="small" style="margin:2px 4px 6px"><b>경기선행지수</b>는 몇 달 뒤 경기를 미리 알려 주는 숫자들(코스피 · 장단기 금리차 · 재고 · 경제심리 등)을 묶은 거예요. <b>순환변동치</b>는 경제가 커지는 큰 흐름을 빼고 <b>'지금 경기가 보통보다 좋으냐 나쁘냐'</b>만 남긴 값이라 <b>100보다 위 = 보통보다 좋음</b>이에요. 선행지수가 먼저 꺾이고 몇 달 뒤 실제 경기(동행지수)가 따라 꺾이는지 보면 경기 사이클의 어디쯤인지 알 수 있어요.</div>`;
+  const head = `<h3><span>📈 경기선행지수(한국) — 경기 꼭대기를 지나나?</span></h3>
+    <div class="small" style="margin:2px 4px 6px">몇 달 뒤 경기를 <b>미리 알려 주는 일기예보</b> 같은 숫자예요. <b>100보다 위 = 경기가 보통보다 좋음</b>, 꺾여 내려오면 경기도 곧 식을 수 있어요.</div>`;
   if (!L) { el.innerHTML = head + '<div class="empty">N/A — 경기종합지수 자료를 아직 못 받았어요.</div>'; return; }
   const i = L.m.length - 1, k = L.kv.length - 1, ym = m => m.slice(2).replace('-', '.'), f1 = v => v.toFixed(1), dx = m => m + '-01';
   const mdiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
@@ -1727,18 +1764,20 @@ function renderLei() {
     : L.run > 0 ? `⚠️ <b>선행 ${L.run}달째 하락</b> — 꺾이는 중인지 볼 때예요. 3달 이어지면 '꼭대기 지남' 신호로 봐요`
     : `↗ <b>선행 ${-L.run}달째 오르거나 그대로</b> — 아직 꺾이지 않았어요`;
   const lag = mdiff(L.kpk.m, L.pk.m), lagT = lag > 0 ? `<b>${lag}달 먼저</b>` : lag < 0 ? `${-lag}달 늦게` : '같은 달에';
+  const more = `<b>경기선행지수</b>는 몇 달 뒤 경기를 미리 알려 주는 숫자들(코스피 · 장단기 금리차 · 재고 · 경제심리 등)을 묶은 거예요. <b>순환변동치</b>는 경제가 커지는 큰 흐름을 빼고 <b>'지금 경기가 보통보다 좋으냐 나쁘냐'</b>만 남긴 값이라 <b>100보다 위 = 보통보다 좋음</b>이에요. 선행지수가 먼저 꺾이고 몇 달 뒤 실제 경기(동행지수)가 따라 꺾이는지 보면 경기 사이클의 어디쯤인지 알 수 있어요.`;
   el.innerHTML = head + `<div class="real">🇰🇷 <b>${ym(L.m[i])} 숫자</b>: 선행 <b>${f1(L.lead[i])}</b> <span class="small">(최근 2년 꼭대기 ${ym(L.pk.m)} ${f1(L.pk.v)}보다 ${(L.lead[i] - L.pk.v).toFixed(1)})</span> · 동행 <b>${f1(L.coin[i])}</b> <span class="small">(${run(L.crun)})</span>
       <br>${st}
       <br>코스피(달 마지막 날) 최근 2년 꼭대기는 <b>${ym(L.kpk.m)} ${fmtNum(L.kpk.v, 0)}</b> — 선행지수 꼭대기보다 ${lagT} 꺾였어요 · 지금(${ym(L.km[k])}) ${fmtNum(L.kv[k], 0)}, 꼭대기보다 ${fmtPct((L.kv[k] / L.kpk.v - 1) * 100)}</div>
     <div id="leiplot" class="plot" style="height:340px"></div>
+    <details class="fold"><summary><b>📖 보는 법 · 자료</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary><div class="small" style="margin:4px">${more}</div>
     <div class="note">👉 <b>이렇게 봐요</b> ① 선행지수가 <b>3달 넘게 내리면</b> 경기 꼭대기를 지났을 수 있어요 — 몇 달 뒤 동행지수도 따라 꺾이는지 봐요. ② <b>100 아래</b>로 내려가면 경기가 보통보다 나쁜 쪽이에요. ③ 코스피는 선행지수 재료 중 하나라 선행지수보다도 먼저 움직이곤 해요(이번에도 위 자동 줄). 빨간 점선 = 선행 최근 2년 꼭대기 달 · 빨간 점 = 코스피 꼭대기. 계절로는 → <a href="#vm-seasons" onclick="goTo('vm-seasons');return false">🔄 주식 4계</a></div>
+    <p class="note" style="margin:6px 4px 2px">자료: 통계청 경기종합지수(<a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">한국은행 ECOS</a> 901Y067 선행지수 순환변동치 · 동행지수 순환변동치, 2020=100, 2000년~ 월간 · 매달 말쯤 전달 숫자가 나와요) · 코스피 = 네이버 금융 일별 종가의 달 마지막 값. 순환변동치는 새 달이 나오면 지난 숫자도 조금씩 고쳐져요(최근 2년은 매번 다시 받아요). 판정(이 대시보드가 정함): 전달보다 낮아진 달이 이어진 수 — 1~2달 = 꺾이는 중?, 3달 이상 = 꼭대기 지났을 수 있음 · 꼭대기 = 최근 24달 중 가장 높은 달. 공식 경기 꼭대기(기준순환일)는 통계청이 몇 년 뒤에 정해요. 그래프는 2000년~ 전체(기간 버튼과 상관없어요).</p></details>
     <div class="memo" style="margin-top:8px"><details class="more"><summary>📝 <b>받은 강의 그림 (26.12.16)</b> — 경기 정점 · 원화 · 연준 · PER 바닥</summary>
       · <b>① 경기선행지수 정점을 지나나?</b> 그림: 선행지수가 2026년 104 근처까지 올라 꺾이는 중, 동행은 102 근처, 코스피는 먼저 꺾였어요. → 위 그래프가 같은 통계청 자료로 매일 다시 봐요.
       <br>· <b>② 원화 강세 + 미 10년물</b>: 원/달러가 1,500원 근처에서 1,300원대로 내려왔고(원화 강세), 미 10년물은 2022년부터 이어진 하락 추세선을 5% 위로 넘었다고 봐요. 사용자 생각과 지금 숫자 → <a href="#sec-fx" onclick="goTo('sec-fx');return false">🇰🇷 원/달러 환율</a> · <a href="#sec-us10y" onclick="goTo('sec-us10y');return false">🇺🇸 미국채 10년물</a>
       <br>· <b>③ 연준 금융안정보고서(26.11)</b>: "속도 조절이지 경기 침체를 일부러 만드는 건 아니다." 미국 GDP 성장에서 IT장비+소프트웨어 몫이 26년 3분기 <b>약 80%</b>예요. 연준이 금리 인상을 멈추고 동결·인하로 갈 수도 있다고 봐요. 은행 자본비율(위험가중자산 대비)은 금융위기 때 <b>6% → 지금 12%</b>(FR Y-9C) — 은행 체력은 그때보다 튼튼하다는 뜻이에요.
       <br>· <b>④ 지수 PER 바닥</b>: 코스피 12개월 선행 PER이 −2SD(약 7배)를 뚫고 −4SD(3배대)까지, M7 PER도 22~23배 지지를 깨고 20배 아래. 바닥에서 <b>버티고 반등하면</b> 믿을 만한 지표, <b>확 꺼지면</b> 시장이 이익(E)을 안 믿는다는 뜻 → 낮은 PER을 무조건 싸다고 보면 안 돼요. 우리 자료 판정 → <a href="#vm-perfloor" onclick="goTo('vm-perfloor');return false">🚦 코스피 밸류 'PER 바닥 규칙'</a>
-      <div class="src">출처: user: 사용자 제공 강의 그림(26.12.16, 보유관심종목 세션 통해 받음) — 그림 속 자료: 통계청 경기종합지수 · 연준 금융안정보고서(26.11) · FR Y-9C. ②~④ 숫자는 그림 그대로라 자동 갱신 안 됨. 종목·업종 쪽 내용은 보유관심종목 사이트 🧠 개념·큰그림 탭에 있어요.</div></details></div>
-    <p class="note" style="margin:6px 4px 2px">자료: 통계청 경기종합지수(<a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">한국은행 ECOS</a> 901Y067 선행지수 순환변동치 · 동행지수 순환변동치, 2020=100, 2000년~ 월간 · 매달 말쯤 전달 숫자가 나와요) · 코스피 = 네이버 금융 일별 종가의 달 마지막 값. 순환변동치는 새 달이 나오면 지난 숫자도 조금씩 고쳐져요(최근 2년은 매번 다시 받아요). 판정(이 대시보드가 정함): 전달보다 낮아진 달이 이어진 수 — 1~2달 = 꺾이는 중?, 3달 이상 = 꼭대기 지났을 수 있음 · 꼭대기 = 최근 24달 중 가장 높은 달. 공식 경기 꼭대기(기준순환일)는 통계청이 몇 년 뒤에 정해요. 그래프는 2000년~ 전체(기간 버튼과 상관없어요).</p>`;
+      <div class="src">출처: user: 사용자 제공 강의 그림(26.12.16, 보유관심종목 세션 통해 받음) — 그림 속 자료: 통계청 경기종합지수 · 연준 금융안정보고서(26.11) · FR Y-9C. ②~④ 숫자는 그림 그대로라 자동 갱신 안 됨. 종목·업종 쪽 내용은 보유관심종목 사이트 🧠 개념·큰그림 탭에 있어요.</div></details></div>`;
   const tr = (x, y, ax, c, nm, w) => ({x: x.map(dx), y, yaxis: ax, type: 'scatter', mode: 'lines', line: {color: css(c), width: w},
     hovertemplate: `${nm} %{y:,.1f}<extra></extra>`});
   const lbl = (y, text) => ({xref: 'paper', yref: 'paper', x: 0, y, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: `<b>${text}</b>`, font: {size: 11, color: css('--ink2')}});
@@ -1754,6 +1793,35 @@ function renderLei() {
     {x: [dx(L.kpk.m)], y: [L.kpk.v], yaxis: 'y2', type: 'scatter', mode: 'markers', marker: {color: css('--bad'), size: 7}, hoverinfo: 'skip'}],
     tagLast(Lay, [[L.lead, 'y', f1, css('--g1')], [L.coin, 'y', f1, css('--g2')], [L.kv, 'y2', v => fmtNum(v, 0), css('--ink')]]), CFG);
 }
+// 📍 지금 위치 한눈에(26.12.23 사용자 요청 '한국이랑 미국 위치가 어디 있는지') — 새 판정 없음: 아래 카드들의 자동 값을 한 표로 모으기만 함
+const SEASON_SAY = {spring: '경기는 아직 나쁜데 주가가 먼저 오르는 때', summer: '회사도 돈을 잘 벌고 주가도 높은 때', autumn: '회사는 아직 돈을 잘 버는데 주가가 먼저 떨어지는 때', winter: '회사 실적도 주가도 나쁜 때'};
+function renderMktNow() {
+  const el = document.getElementById('vm-now'), S = DATA.seasons, mk = curveMk(['kospi', 'kosdaq', 'sp500', 'nasdaq']);
+  if (!el || !S || !mk.length) return;
+  const R = Object.fromEntries(mk.map(([, r]) => [r.k, r])), M = DATA.mute || {}, L = DATA.lei, md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`, lv = n => CYC.find(c => c[0] === n)[3];
+  const sea = k => { const a = seasonRuns(S[k]), c = a[a.length - 1]; return `<b>${SEASON_NM[c.s]}</b><br><span class="small">${S[k].length - S[k].findIndex(r => r.m === c.from)}달째</span>`; };
+  const cyc = ks => ks.filter(k => R[k]).map(k => `${R[k].name} <span class="lv lv${lv(R[k].cyc)}">${R[k].cyc}</span>`).join('<br>');
+  const dd = ks => ks.filter(k => R[k]).map(k => `${R[k].name} <b class="down">${fmtPct(R[k].dd)}</b>`).join('<br>');
+  const mute = k => !M[k] ? '–' : M[k].stage === '-' ? '<span class="small">큰 하락장 아님</span>' : `🐒 <b>${M[k].stage}</b><br><span class="small">${md(M[k].hist[M[k].hist.length - 1][0])}부터</span>`;
+  const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`, last = k => S[k][S[k].length - 1].s;
+  el.innerHTML = `<h3 style="margin-top:0">📍 지금 위치 한눈에</h3>
+    <div class="tbl-wrap" style="margin-top:4px"><table class="nowt"><thead><tr><th></th><th>🇰🇷 한국</th><th>🇺🇸 미국</th></tr></thead><tbody>
+      ${row('계절', sea('kr'), sea('us'))}${row('사람들 마음', cyc(['kospi', 'kosdaq']), cyc(['sp500', 'nasdaq']))}${row('1년 꼭대기보다', dd(['kospi', 'kosdaq']), dd(['sp500', 'nasdaq']))}
+      ${row('하락장 분위기', mute('kr'), mute('us'))}${L ? row('경기선행지수', `<b>${L.lead[L.lead.length - 1].toFixed(1)}</b> ${L.run > 0 ? `<span class="small">${L.run}달째 하락</span>` : '<span class="small">안 꺾임</span>'}`, '<span class="small">자료 없음</span>') : ''}
+      ${row('앞으로 1년 PER', '<span id="now-pe-kr">…</span>', '<span id="now-pe-us">…</span>')}</tbody></table></div>
+    <div class="memo">🇰🇷 한국은 <b>${SEASON_NM[last('kr')]}</b> — ${SEASON_SAY[last('kr')]}.<br>🇺🇸 미국은 <b>${SEASON_NM[last('us')]}</b> — ${SEASON_SAY[last('us')]}.</div>
+    <div class="small" style="margin:4px;color:var(--muted)">한국 ${md(R.kospi ? R.kospi.date : mk[0][1].date)} · 미국 ${md(R.sp500 ? R.sp500.date : mk[0][1].date)} 종가${L ? ` · 경기선행은 ${+L.m[L.m.length - 1].slice(5)}월 숫자(매달 말 발표)` : ''} · 매일 자동. 자세한 건 아래 칸에서 봐요.</div>`;
+  getMkt().then(m => { const k = m.market.kospi_forward, u = m.market.sp500_forward, put = (id, o) => { const e = document.getElementById(id); if (e) e.innerHTML = o && o.value ? `<b>${o.value.toFixed(1)}배</b><br><span class="small">${md(o.date)}</span>` : '–'; };
+    put('now-pe-kr', k); put('now-pe-us', u); }).catch(() => {});
+  // 접힌 카드의 한 줄 요약(자동)
+  const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; }, ok = f => { try { return f(); } catch (e) { return '누르면 펼쳐져요'; } }, dot = s => s.slice(2).replace(/-/g, '.');
+  set('fs-bear', ok(() => { const c = DATA.bear.cur, J = DATA.bear.jpm; return `S&amp;P500 고점보다 ${fmtPct(c.dd)}(${c.days}거래일째)${J ? ` · JP모건 추세선 ${J.below ? `아래 ${J.n}거래일째` : '위'}` : ''} · 자동`; }));
+  set('fs-path', ok(() => { const P = DATA.sp_path, a = P.an.find(x => !x.fixed) || P.an[0]; return `S&amp;P500 올해 ${fmtPct(P.p[P.p.length - 1])} · 가장 닮은 해 ${a.y}년 · 자동`; }));
+  set('fs-bub', ok(() => { const B = Object.fromEntries(DATA.bubble.map(b => [b.key, b])), p = [B.dow20, B.dot_ixic, B.fang].map(b => b.peak_t), t = B.ai_ixic.t; return `AI 상승장 ${t[t.length - 1].toFixed(1)}년째 · 옛 버블은 ${Math.min(...p).toFixed(1)}~${Math.max(...p).toFixed(1)}년에 꼭대기 · 자동`; }));
+  set('fs-lead', ok(() => { const v = DATA.kr_semi_share.v; return `삼성전자+SK하이닉스가 코스피의 ${v[v.length - 1].toFixed(1)}% (고점 ${Math.max(...v).toFixed(1)}%) · 자동`; }));
+  set('fs-ma', ok(() => { const K = DATA.usmkt.kospi; return `지금 ${fmtNum(K.last, 0)} · 미래에셋 그림: 27년 2분기 6,291 → 하반기 6,876 · 그림은 26.11 고정, 지금 숫자만 자동`; }));
+  set('fs-earn', ok(() => { const K = DATA.kr_fwd.kospi, L = K.last, c = (L.ni_y1 / K.first.ni_y1 - 1) * 100; return `코스피 ${L.y0 + 1}년 순이익 예상 ${dot(K.first.date)} 뒤 ${fmtPct(c)} → ${c >= 0.5 ? '위로 고치는 중' : c <= -0.5 ? '아래로 고치는 중' : '거의 그대로'} · 자동(그림은 고정)`; }));
+}
 function renderSeasonsAuto() {
   const S = DATA.seasons, el = document.getElementById('vm-seasons-auto');
   if (!S || !el) return;
@@ -1766,11 +1834,19 @@ function renderSeasonsAuto() {
         ? `<tr style="font-weight:700"><td>${ym(r.from)}~지금</td><td>${nm(r.s)}</td>${r.last.a.map(a => `<td>${ar(a)}</td>`).join('')}</tr>`
         : `<tr><td>${ym(r.from)}${r.to !== r.from ? '~' + ym(r.to) : ''}</td><td>${nm(r.s)}</td>${r.last.a.map(a => `<td>${ar(a)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="small">화살표 = 그 기간 마지막 달 기준 지난 6달 변화. ${why}</div></details>`; };
-  el.innerHTML = `<div class="memo" style="margin-top:8px"><b>📅 계절 연표 — 한국 · 미국 따로</b> <span class="small">(자동 · 매일 갱신, 달 단위)</span>
-    <div class="small" style="margin-top:2px">달마다 <b>지난 6달</b> 동안 실적과 주가가 어떻게 움직였는지로 계절을 정해요. 둘 다 ↑ = ☀️ 여름, 둘 다 ↓ = ❄️ 겨울, 주가만 ↑ = 🌸 봄, 주가만 ↓ = 🍂 가을(실적은 괜찮은데 금리 탓에 빠지는 때). 주가가 →면 전달 계절 그대로. 금리는 판정에 안 쓰고 같이 보여 줘요(이론상 봄 ↓ · 가을 ↑).</div>
+  el.innerHTML = `<div>
     ${[['kr', '🇰🇷 한국', '금리 = 국고채 3년(한국은행 ECOS) · 실적 = 코스피 ÷ 한국거래소 PER(지난 4분기 실제 이익 — 거래소가 새 실적을 넣을 때 계단처럼 바뀜) · 주가 = 코스피(네이버 금융)'],
        ['us', '🇺🇸 미국', '금리 = 미국채 2년(FRED DGS2) · 실적 = S&amp;P500 앞으로 12개월 예상 이익(FactSet 주간 보고서의 예상 P/E로 계산, 2025년 10월 전은 달마다 한 권) · 주가 = S&amp;P500(Yahoo Finance)']].map(block).join('')}
-    <div class="src">화살표 칸: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑·↓. 6달 변화로 보니 실제 계절이 바뀐 뒤 2~3달 늦게 따라가요. 이 대시보드가 정한 단순 규칙이라 참고만 해요(README '주식 4계 자동 연표').</div></div>` + seasonQ(S);
+    <details class="more" style="margin-top:6px"><summary class="small">계절 정하는 규칙</summary><div class="small">달마다 <b>지난 6달</b> 동안 실적과 주가가 어떻게 움직였는지로 정해요(자동 · 매일 갱신). 둘 다 ↑ = ☀️ 여름, 둘 다 ↓ = ❄️ 겨울, 주가만 ↑ = 🌸 봄, 주가만 ↓ = 🍂 가을. 주가가 →면 전달 계절 그대로. 금리는 판정에 안 쓰고 같이 보여 줘요.
+      <br>화살표 칸: 금리 ±0.25%p · 실적 ±3% · 주가 ±5% 넘게 움직이면 ↑·↓. 6달 변화로 보니 실제 계절이 바뀐 뒤 2~3달 늦게 따라가요. 이 대시보드가 정한 단순 규칙이라 참고만 해요(README '주식 4계 자동 연표').</div></details></div>`;
+  const q = document.getElementById('vm-seasons-q'); if (q) q.innerHTML = seasonQ(S);
+  // 산 모양 그림에 한국·미국 점 — 위 자동 판정과 같은 계절(26.12.23, 전엔 '다른 방법' 판정으로 찍어 둘이 다를 수 있었음)
+  const g = document.getElementById('vm-seasons-svg'), at = {};
+  if (!g) return;
+  [['한국', S.kr, 'var(--cds)'], ['미국', S.us, 'var(--ink)']].forEach(([nm, R, col]) => { const s = R[R.length - 1].s; if (SEASON_PT[s]) (at[s] = at[s] || []).push([nm, col]); });
+  g.querySelector('.auto-dots')?.remove();
+  g.insertAdjacentHTML('beforeend', `<g class="auto-dots">${Object.entries(at).map(([s, ms]) => { const [x, y] = SEASON_PT[s], col = ms.length > 1 ? 'var(--bad)' : ms[0][1], left = x > 290;
+    return `<circle cx="${x}" cy="${y}" r="7" style="fill:${col};stroke:var(--surface);stroke-width:2"/><text x="${left ? x - 10 : x + 10}" y="${y + 4}" text-anchor="${left ? 'end' : 'start'}" style="font-size:12px;font-weight:800;fill:${col}">${ms.map(m => m[0]).join('·')}</text>`; }).join('')}</g>`);
 }
 // 🗣️ 변곡점 질문(user: 사용자 제공 글 26.12.16) — 계절마다 많이 나오는 질문 · 쉬운 풀이 · 조심/역이용, + 지금 연표 화살표로 맞아떨어지는 질문(자동)
 // fit = 지난 6달 화살표 [금리, 실적, 주가]가 그 질문의 '…인데 왜 …지?' 모양과 같은가
@@ -1794,13 +1870,13 @@ function seasonQ(S) {
       · 다음 차례 ${SEASON_NM[nq.s]} 질문 "${nq.q}"</span></div>`;
   };
   const J = DATA.bear && DATA.bear.jpm;
-  return `<div class="memo" id="vm-seasons-q" style="margin-top:8px"><b>🗣️ 변곡점에서 많이 나오는 질문</b> <span class="small">(받은 글 26.12.16)</span>
+  return `<details class="fold"><summary><b>🗣️ 계절이 바뀔 때 많이 나오는 질문</b> <span class="small">(▶ 지금 맞는 질문은? · 받은 글 26.12.16)</span></summary><div class="memo" style="margin-top:4px">
     <div class="small" style="margin-top:2px">계절이 바뀔 땐 많은 사람이 <b>같은 질문</b>을 해요. 이런 말이 자주 들리면 <b>지금 어느 계절인지</b> 알려 주는 단서예요. 이때를 조심하거나 거꾸로 이용하래요. 지금(🍂 가을)부터 다음 차례로 적었어요.</div>
     ${SEASON_Q.map(x => `<div style="margin-top:7px"><b>${SEASON_NM[x.s]}</b> — "${x.q}"<br>· 왜? ${x.why}<br>· <b>${x.tag}</b>: ${x.use}</div>`).join('')}
     <div class="real" style="margin-top:8px">📍 <b>지금 우리 자료로 맞아떨어지는 질문(자동)</b>${[['kr', '🇰🇷'], ['us', '🇺🇸']].map(now).join('')}
       ${J ? `<div class="small" style="margin-top:4px">🇺🇸 같이 볼 것: 은행 대장주 JP모건 상승 추세선 ${J.below ? `<b>이탈 ${J.n}거래일째</b>(${J.since.slice(2).replace(/-/g, '.')}~)` : '위'} — 받은 글은 이걸 '시장이 침체 걱정을 담기 시작했다'는 뜻으로 봐요(<a href="#bearmemo">📌 하락장 패턴 메모 ②</a>). 실적이 꺾이는 ❄️ 겨울 쪽 단서예요.</div>` : ''}</div>
     <div style="margin-top:6px">👉 <b>이렇게 써요</b>: ① 지금 들리는 질문으로 계절을 확인해요. ② <b>다음 차례 질문</b>이 들리기 시작하는지 봐요(가을 다음은 ❄️ 겨울 — 실적 화살표가 ↓로 바뀌고 금리가 내려가기 시작할 때). ③ 질문이 <b>"좋은데 왜 떨어지지?"</b>(가을·겨울)에서 <b>"나쁜데 왜 오르지?"</b>(봄)로 바뀌면 바닥을 지났을 수 있다는 단서예요.</div>
-    <div class="src">받은 글 = user: 사용자 제공 글(26.12.16, 우라가미 구니오 주식시장 사계) · '왜?'·'이렇게 써요' = 위 6단계 표를 바탕으로 쉽게 푼 글 · 맞아떨어짐 = 위 연표의 지난 6달 화살표로 판정(가을 질문 = 실적 ↑·주가 ↓, 겨울 = 금리 ↓·주가 ↓, 봄 = 실적 ↑ 아님·주가 ↑, 여름 = 금리 ↑·주가 ↑) · 이 대시보드가 정한 단순 규칙이라 참고만 해요</div></div>`;
+    <div class="src">받은 글 = user: 사용자 제공 글(26.12.16, 우라가미 구니오 주식시장 사계) · '왜?'·'이렇게 써요' = '6단계' 표를 바탕으로 쉽게 푼 글 · 맞아떨어짐 = 위 연표의 지난 6달 화살표로 판정(가을 질문 = 실적 ↑·주가 ↓, 겨울 = 금리 ↓·주가 ↓, 봄 = 실적 ↑ 아님·주가 ↑, 여름 = 금리 ↑·주가 ↑) · 이 대시보드가 정한 단순 규칙이라 참고만 해요</div></div></details>`;
 }
 // 🚦 시장 탭 4계 카드 메모: 코스피 외국인 순매수 최근 1달 합계(투자자별 매매동향 '1개월'과 같은 기준)
 // 🎄 연말 외국인(받은 글 26.12.17 '글로벌 연기금·헤지펀드는 12월 회계연도 마감 → 크리스마스 전 리밸런싱·현금화, 하순엔 매도 줄 것'): 우리 자료로 확인
@@ -2143,12 +2219,12 @@ function renderKrCurve() {
     const k0 = IV.x.length - 20, sm = key => IV[key].slice(k0).reduce((a, b) => a + b, 0) / 1e4, jo = v => `<b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}조</b>`, a = sm('indiv'), f = sm('foreign');
     ant = `<div class="memo">· <b>🐜 개미 항복 신호(자동)</b>: 코스피 최근 20거래일(${md2(IV.x[k0])}~${md2(IV.x[IV.x.length - 1])}) 개인 ${jo(a)} · 외국인 ${jo(f)}. ${a > 0 && f < 0 ? '개인은 계속 사고 외국인만 파는 중 — 아직 개미 <b>항복 전</b>이에요.' : a < 0 ? '개인도 팔고 있어요 — 개미 <b>항복</b> 쪽 신호예요.' : '외국인이 팔지 않아요.'} <span class="small">개인이 다 팔고 나가는 때가 그림의 '항복'(사용자 메모 26.11.09 기준) · 네이버 증권</span></div>`;
   }
-  renderCycle('cyc-us', mk, '미국 · 한국', ant + `<div class="memo"><b>💬 사용자 판단 — 국장은 어디쯤? (26.11.09)</b>
+  renderCycle('cyc-us', mk, '미국 · 한국', ant + `<details class="fold"><summary><b>💬 내 메모 — 국장은 어디쯤? (26.11.09)</b> <span class="small">(▶ 그때 생각: 부정~분노 어디쯤)</span></summary><div class="memo" style="margin-top:4px">
     <div>· 국장을 대만과 비교하며 정부 욕하는 글이 종종 보이는 <b>분노</b> 단계</div>
     <div>· 하지만 개미들의 항복은 아직 안 나왔고 외국인만 줄곧 파는 단계. 유튜브 렉카·금융투자 업계 방송인들도 현금 있으면 계속 사라고 부추기는 중 → <b>부정</b></div>
     <div>· 심정은 <b>우울</b>이지만 냉정하게 보면 지금은 <b>부정~분노 어디쯤</b>. 아니었으면 좋겠지만 1~2번 정도 큰 조정이 더 남았을 수도 있겠다 싶음</div>
     <div>· 아무것도 안 할지, 물리는 걸 감수하고 나눠 살지, 현금 쥐고 기다릴지는 선택의 영역</div>
-    <div class="src">user: 사용자 메모(26.11.09)</div></div>`);
+    <div class="src">user: 사용자 메모(26.11.09)</div></div></details>`);
 }
 // 마켓 사이클 심리(월가 Wall St. Cheat Sheet 그림을 한국어로, 사용자 26.11.09) — 우리 광기·외면 곡선과 단계가 달라 따로 그림. 단계 = update.py cycle_stage
 const CYC = [  // [이름, x, y, 색 단계, 글자 위치, 그림 속 말(번역)]
@@ -2167,32 +2243,38 @@ function renderCycle(id, mk, where, extra) {
   let d = `M${P[0]}`;  // 점들을 부드럽게 잇는 곡선(Catmull-Rom → 베지어)
   for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], e = P[i + 2] || c;
     d += ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c}`; }
-  const pts = CYC.map(([n, x, y, s, pos]) => { const on = st.includes(n);
+  // 불신은 그림에 두 번(처음·끝) 나와요 — 같은 자리라 '우울 다음'(오른쪽)에만 표시
+  const isOn = (n, i) => st.includes(n) && !(n === '불신' && i === 0), flag = nm => /코스/.test(nm) ? '🇰🇷' : '🇺🇸';
+  const pts = CYC.map(([n, x, y, s, pos], i) => { const on = isOn(n, i);
     const [dx, dy, anc] = {t: [0, -9, 'middle'], b: [0, 16, 'middle'], l: [-8, 4, 'end'], r: [8, 4, 'start']}[pos];
+    // 지금 자리 이름표(어느 시장인지): 단계 이름 반대쪽에
+    const who = on ? mk.filter(([, r]) => r.cyc === n).map(([nm]) => nm) : [], tag = [...new Set(who.map(flag))].map(f => f + ' ' + who.filter(w => flag(w) === f).join('·'));
+    const [tx, ty, ta] = {t: n === '광기' ? [x, y + 22, 'middle'] : [Math.min(x, 338), y - 22 - 12 * (tag.length - 1), x > 300 ? 'end' : 'middle'], b: [x, y - 12 - 12 * (tag.length - 1), 'middle'], l: [x + 11, y + 5, 'start'], r: [x - 11, y + 4, 'end']}[pos];
     return `<circle cx="${x}" cy="${y}" r="${on ? 7 : 4.5}" fill="${css(`--lv${s}`)}" stroke="${on ? css('--ink') : css('--surface')}" stroke-width="${on ? 2.5 : 1.5}"/>` +
-      `<text x="${x + dx}" y="${y + dy}" text-anchor="${anc}" font-size="${on ? 12 : 10.5}" font-weight="${on ? 800 : 500}" fill="${css('--ink')}">${n}</text>`; }).join('');
-  const same = mk.length > 1 && st.every(v => v === st[0]);
-  const chip = (same ? [[mk.map(a => a[0]).join('·'), st[0]]] : mk.map(([nm, r]) => [nm, r.cyc])).map(([nm, s]) => `<span class="lv lv${lv(s)}">${nm}: ${s}</span>`).join(' ');
-  const now = mk.map(([nm, r]) => `<div>· <b>${nm}</b>: 1년 최고점(${ymd(r.hi_d)} ${fmtNum(r.hi, 2)})보다 <b>${fmtPct(r.dd)}</b> · 온도 ${tempDeg(r.temp)}(한 달 전 ${tempDeg(r.ref)}보다 ${r.up ? '오르는 중' : '내리는 중'}) → <b>${r.cyc}</b> <span class="small">"${say(r.cyc)}"</span>
-    <br><span class="small">최근 바뀐 순서: ${r.cyc_hist.map(([d, s]) => `${ymd(d)} ${s}`).join(' → ')}</span></div>`).join('');
+      `<text x="${x + dx}" y="${y + dy}" text-anchor="${anc}" font-size="${on ? 12 : 10.5}" font-weight="${on ? 800 : 500}" fill="${css('--ink')}">${n}</text>` +
+      tag.map((g, k) => `<text x="${tx}" y="${ty + 12 * k}" text-anchor="${ta}" font-size="11" font-weight="800" fill="${css(g.startsWith('🇰🇷') ? '--cds' : '--g1')}">${g}</text>`).join(''); }).join('');
+  const now = `<div class="tbl-wrap"><table class="compact nowt"><thead><tr><th></th><th>지금 단계</th><th>1년 꼭대기보다</th><th>온도(한 달 전)</th></tr></thead><tbody>${mk.map(([nm, r]) =>
+    `<tr><td><b style="color:var(--ink)">${flag(nm)} ${nm}</b></td><td><span class="lv lv${lv(r.cyc)}">${r.cyc}</span></td><td class="down">${fmtPct(r.dd)}</td><td>${tempDeg(r.temp)} ${r.up ? '↗' : '↘'}<br><span class="small">(${tempDeg(r.ref)})</span></td></tr>`).join('')}</tbody></table></div>
+    <div class="small" style="margin:4px">그때 사람들 말: ${[...new Set(st)].map(s => `<b>${s}</b> "${say(s)}"`).join(' · ')}</div>`;
+  const hist = mk.map(([nm, r]) => `<div>· <b>${nm}</b> (꼭대기 ${ymd(r.hi_d)} ${fmtNum(r.hi, 2)}): ${r.cyc_hist.map(([d, s]) => `${ymd(d)} ${s}`).join(' → ')}</div>`).join('');
   const rows = CYC.map(([n, , , s, , q], i) => `<tr><td><span class="lv lv${s}">${n}</span></td><td style="white-space:normal;text-align:left">${q}</td></tr>`).join('');
-  el.innerHTML = `<h3><span>마켓 사이클 심리 <span style="white-space:nowrap">— 월가 그림 · ${where}</span></span><span>${chip}</span></h3>
-    <div class="small" style="margin:2px 4px 4px">월가에서 유명한 그림('마켓 사이클 심리')을 한국어로 옮겼어요. 위 우리 곡선과 비슷하지만 단계가 달라요 — 꼭대기 뒤 <b>자만 → 불안</b>, 바닥 근처 <b>항복 → 분노 → 우울</b>, 다시 오를 땐 <b>불신</b>이 있어요. 크게 칠한 점 = 지금 위치(매일 자동으로 바뀜).</div>
+  el.innerHTML = `<h3 style="margin-top:0">🧠 심리 사이클 — 한국 · 미국은 지금 어디?</h3>
+    <div class="small" style="margin:2px 4px 4px">주식하는 사람들 마음은 롤러코스터처럼 <b>한 바퀴</b>를 돌아요(월가의 유명한 그림). <b>크게 칠한 점</b>이 지금 자리예요 — ${ymd(mk[0][1].date)} 종가, 매일 자동.</div>
     <svg viewBox="0 0 340 190" role="img" aria-label="마켓 사이클 심리 곡선" style="width:100%;max-width:440px;display:block;margin:0 auto">
       <path d="${d}" fill="none" stroke="${css('--line')}" stroke-width="3"/>
       <text x="112" y="16" text-anchor="end" font-size="9.5" fill="${css('--bad')}">위험이 가장 큰 곳 →</text>
       <text x="186" y="178" text-anchor="end" font-size="9.5" fill="${css('--g1')}">기회가 가장 큰 곳 →</text>${pts}</svg>
-    <div class="memo"><b>📍 지금 위치(자동)</b>${now}</div>${extra || ''}
-    <div class="memo"><details class="more"><summary>📖 <b>그림 번역 · 단계 정하는 규칙 · 우리 곡선과 비교</b></summary>
+    ${now}${extra || ''}
+    <details class="fold"><summary><b>📖 단계마다 하는 말 · 정하는 규칙 · 바뀐 순서</b> <span class="small">(▶ 누르면 펼쳐져요)</span></summary><div class="memo" style="margin-top:4px">
+      <b>최근 바뀐 순서(자동)</b>${hist}
       <div class="tbl-wrap"><table class="compact"><thead><tr><th>단계</th><th>그때 사람들 말 (그림 번역)</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div>· 그림 오른쪽 위 작은 그림: <b>꼭대기 = 돈을 잃을 위험이 가장 큰 곳</b>, <b>바닥 = 돈을 벌 기회가 가장 큰 곳</b>. 꼭대기 → 바닥은 '줄어드는 때(수축)', 바닥 → 다시 위는 '늘어나는 때(확장)' → 회복 → 번영.</div>
-      <div>· <b>단계 정하는 규칙(이 대시보드가 정함)</b> — 온도(위 곡선과 같음) + 한 달 전보다 오르는/내리는 중 + <b>1년 최고점보다 몇 % 아래인지</b>:
+      <div>· <b>단계 정하는 규칙(이 대시보드가 정함)</b> — 온도(아래 '심리 그림 더 보기'의 광기·외면 곡선과 같음) + 한 달 전보다 오르는/내리는 중 + <b>1년 최고점보다 몇 % 아래인지</b>:
         <br>↗ 오르는 중: 최고점 −20%보다 아래면 온도 40도 밑 <b>분노</b>·위 <b>불신</b> · −10~−20% <b>희망</b> · −5~−10% <b>낙관</b> · −5% 안쪽이면 온도 80도 밑 <b>믿음</b>·80~95 <b>스릴</b>·95 위 <b>광기</b>
         <br>↘ 내리는 중: 온도 95 위 <b>광기</b> · −5% 안쪽 <b>자만</b> · −5~−10% <b>불안</b> · −10~−20% <b>부정</b> · −20%보다 아래면 온도 −60도 밑 <b>항복</b>, −20도 밑 <b>패닉</b>, 그 위는 최근 120거래일 안에 패닉(−20도 밑)을 겪었으면 <b>우울</b>, 아니면 아직 <b>부정</b>
         <br>지난 날로 맞춰 보면: 2020년 코로나 때 S&P500은 3/20에 '항복'(실제 바닥 3/23), 26년 코스피는 6월 '광기' → 7/29 '항복' → 8월 '분노' → 9월 '불신' → 10월부터 다시 '우울·패닉'이었어요. 경계 근처에선 날마다 바뀔 수 있어서, '바뀐 순서'엔 이틀 이상 머문 단계만 적어요(마지막 단계는 하루라도 적음).</div>
-      <div>· <b>우리 광기·외면 곡선과 비교</b>: 같은 단계 = 낙관·스릴·광기·부정·패닉·분노·희망 / 이 그림에만 = 불신·믿음·자만·불안·항복·우울 / 우리 곡선에만 = 흥분·짜증·공포·외면·안정. 순서도 달라요 — 우리 곡선은 꼭대기 바로 뒤가 '부정'인데 이 그림은 자만 → 불안을 지나 부정, 패닉 뒤에 <b>항복</b>(다 팔고 나감)이 있고 바닥 뒤가 '외면' 대신 <b>분노 → 우울</b>이에요.</div>
-    </details></div>
-    <p class="note" style="margin:6px 4px 2px">그림: user: 사용자가 보내 준 'Psychology of a Market Cycle'(Wall St. Cheat Sheet, wallstcheatsheet.com · 26.11.09 받음)을 한국어로 다시 그림(원본 그림은 안 넣음). 단계 나누기는 이 대시보드 규칙이고 투자 권유가 아니에요. 자료: 위 곡선과 같은 지수 일별 종가</p>`;
+      <div>· <b>우리 광기·외면 곡선과 비교</b>: 같은 단계 = 낙관·스릴·광기·부정·패닉·분노·희망 / 이 그림에만 = 불신·믿음·자만·불안·항복·우울 / 우리 곡선에만 = 흥분·짜증·공포·외면·안정. 순서도 달라요 — 우리 곡선은 꼭대기 바로 뒤가 '부정'인데 이 그림은 자만 → 불안을 지나 부정, 패닉 뒤에 <b>항복</b>(다 팔고 나감)이 있고 바닥 뒤가 '외면' 대신 <b>분노 → 우울</b>이에요. 우리 곡선은 온도만 보고, 이 그림은 <b>꼭대기에서 얼마나 떨어졌는지</b>까지 봐서 같은 날도 단계 이름이 다를 수 있어요 — 그래서 이 그림을 대표로 두고 곡선은 접어 뒀어요(26.12.23).</div>
+    <p class="note" style="margin:6px 4px 2px">그림: user: 사용자가 보내 준 'Psychology of a Market Cycle'(Wall St. Cheat Sheet, wallstcheatsheet.com · 26.11.09 받음)을 한국어로 다시 그림(원본 그림은 안 넣음). 단계 나누기는 이 대시보드 규칙이고 투자 권유가 아니에요. 자료: 지수 일별 종가(한국 네이버 금융 · 미국 Yahoo Finance)</p></div></details>`;
 }
 // 곡선에 쓸 시장 줄(지수 온도, update.py build_idx_temp)과 설명 첫 줄
 const curveMk = ks => ((DATA.idx_temp || {}).rows || []).filter(r => ks.includes(r.k)).map(r => [r.name, r]);
@@ -4865,8 +4947,13 @@ function goTo(id) {
   const el = document.getElementById(id), tab = el && el.closest('[data-tab]')?.dataset.tab;
   if (!el) return;
   if (tab && !document.querySelector(`.tabs button.on[data-tab="${tab}"]`)) showTab(tab);
-  requestAnimationFrame(() => el.scrollIntoView({block: 'start'}));
+  let to = el;  // 접힌 칸 안이면 열고, 접는 카드(fcard)는 제목부터 보이게
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) { d.open = true; if (d.classList.contains('fcard')) to = d; }
+  requestAnimationFrame(() => to.scrollIntoView({block: 'start'}));
 }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+  if (el && !e.defaultPrevented && el.closest('#mktv')) { e.preventDefault(); goTo(id); } });
+document.addEventListener('toggle', e => { if (e.target.open && e.target.closest('#mktv')) e.target.querySelectorAll('.js-plotly-plot').forEach(p => Plotly.Plots.resize(p)); }, true);
 
 // 한눈에 보기(26.11.22 화면 정리): 핵심 숫자만 한 표로. 상태 = 각 칸에 이미 있는 판정 규칙 그대로(새 기준 없음)
 function renderMonitor() {
@@ -4921,7 +5008,7 @@ function renderMonitor() {
   });
 }
 
-function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderSpPath(); renderBear(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
+function renderAll() { applyHidden(); renderMonitor();renderReaders(); if (!isHidden('phase')) renderPhase(); renderSilicon(); renderNebius(); renderAdr(); if (!isHidden('opinions')) renderOpinions(); if (!isHidden('arr')) renderArr(); renderFg(); renderVix(); renderReal(); renderVkospi(); renderMove(); renderHy(); renderUsmkt(); renderWti(); renderSummary(); renderGpu();renderDram(); renderIsm(); renderHynixInv(); renderSupply(); renderKrCurve(); renderKwPath(); renderFxFc(); renderKrFwd(); renderKrVal(); renderToday(); renderInvestors(); renderMaemul(); renderFrgnMemo(); renderInvDec(); renderSeasonsAuto(); renderLei(); renderMktNow(); renderKofia(); renderLiq(); renderMdd(); renderClean(); renderNps(); renderNpsStakes(); renderBubble(); renderLeadShare(); renderMidterm(); renderSanta(); renderSpPath(); renderBear(); renderKqOddEven(); renderMonthAvg(); renderTrade(); renderHsSeason(); renderDramKg(); renderExpCountry(); renderValMarket(); renderInd(); renderDepSig(); }
 
 document.querySelectorAll('.bar:not(.own) button').forEach(b => b.onclick = () => {
   PERIOD = b.dataset.p;
