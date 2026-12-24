@@ -807,7 +807,9 @@ def fetch_us_yields():
     df.sort_values("date").to_csv(path, index=False)
 
 
-US_ETFS = ["SPY", "QQQ", "SOXX", "DIA", "MAGS", "DRAM", "AIPO", "LYTE", "NCLD"]
+US_ETFS = ["SPY", "QQQ", "SOXX", "DIA", "MAGS", "DRAM", "AIPO", "LYTE", "NCLD",
+           # 빅테크·반도체주(사용자 요청 26.12.24, 고점 대비 하락률 칸) — 이름은 ETF지만 주식도 같은 방식
+           "ANT", "AAPL", "AMZN", "META", "SPCX", "MSFT", "GOOGL", "TSLA", "NVDA", "AVGO", "AMD", "TSM", "ASML", "MU", "INTC", "SNDK"]
 
 
 def fetch_us_etfs():

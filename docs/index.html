@@ -301,7 +301,11 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="card"><h3><span>AI 인프라 ETF — 올해 수익률 · 고점 대비</span><span class="small" id="etfdate"></span></h3>
     <div id="etfai" class="plot" style="height:340px"></div></div>
   <div class="card"><h3><span>주요 지수 ETF — 올해 수익률 · 고점 대비</span></h3>
-    <div id="etfidx" class="plot" style="height:340px"></div>
+    <div id="etfidx" class="plot" style="height:340px"></div></div>
+  <div class="card"><h3><span>빅테크 — 올해 수익률 · 고점 대비</span></h3>
+    <div id="etfbig" class="plot" style="height:360px"></div></div>
+  <div class="card"><h3><span>주요 반도체주 — 올해 수익률 · 고점 대비</span></h3>
+    <div id="etfsemi" class="plot" style="height:360px"></div>
     <p class="note" style="margin:6px 4px 2px" id="etfnote"></p></div>
 
   <h2 id="sec-usmargin">💳 미국 신용잔고 증가율 — 빚투가 꺾이면 주가도?</h2>
@@ -3646,23 +3650,27 @@ function renderUsToday() {
   if (E) {
     const AI = [['DRAM', '메모리'], ['SOX', '필라델피아<br>반도체'], ['AIPO', '전력'], ['LYTE', '광통신'], ['NCLD', '데이터센터']];
     const IDX = [['DIA', '다우30'], ['SPY', 'S&P500'], ['QQQ', '나스닥100'], ['MAGS', '빅7'], ['SOX', '필라델피아<br>반도체']];
-    const bars = (L, key, ax, color) => ({type: 'bar', x: L.map(([t, nm]) => `${nm}<br>${t}${E[t].new ? '*' : ''}`), y: L.map(([t]) => E[t][key]), yaxis: ax,
+    const bars = (L, key, ax, color, fs) => ({type: 'bar', x: L.map(([t, nm]) => `${nm}<br>${t}${E[t].new ? '*' : ''}`), y: L.map(([t]) => E[t][key]), yaxis: ax,
       marker: {color: L.map(([t]) => css(color || (E[t][key] >= 0 ? '--good' : '--bad')))}, text: L.map(([t]) => (E[t][key] > 0 ? '+' : '') + E[t][key].toFixed(1) + '%'),
-      textposition: 'outside', cliponaxis: false, constraintext: 'none', textfont: {size: 11, color: css('--ink')},
+      textposition: 'outside', cliponaxis: false, constraintext: 'none', textfont: {size: fs || 11, color: css('--ink')},
       customdata: L.map(([t]) => `고점 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].high, 2)} (${E[t].high_date.slice(2).replace(/-/g, '.')}) → 지금 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].last, 2)}`), hovertemplate: '%{customdata}<extra></extra>'});
     const rng = v => { const lo = Math.min(0, ...v), hi = Math.max(0, ...v), p = (hi - lo) * 0.28 || 5; return [lo < 0 ? lo - p : 0, hi > 0 ? hi + p : p * 0.3]; };
     const zl = {zeroline: true, zerolinecolor: css('--ink2'), ticksuffix: '%'};
     const BL = () => Object.assign(baseLayout(), {hovermode: 'closest', margin: {l: 40, r: 6, t: 8, b: 40}, bargap: 0.35});
     // 위 칸 올해 수익률, 아래 칸 고점 대비 하락률 (AI 인프라·주요 지수 같은 모양)
-    const two = (id, L) => Plotly.react(id, [bars(L, 'ytd', 'y'), bars(L, 'dd', 'y2', '--bad')], Object.assign(BL(), {
-      xaxis: axis({type: 'category', anchor: 'y2', tickfont: {size: 10}}),
+    const two = (id, L, fs) => Plotly.react(id, [bars(L, 'ytd', 'y', 0, fs), bars(L, 'dd', 'y2', '--bad', fs)], Object.assign(BL(), {
+      xaxis: axis({type: 'category', anchor: 'y2', tickfont: {size: fs || 10}}),
       yaxis: axis(Object.assign({domain: [0.56, 0.92], range: rng(L.map(([t]) => E[t].ytd))}, zl)),
       yaxis2: axis(Object.assign({domain: [0, 0.42], range: rng(L.map(([t]) => E[t].dd))}, zl)),
       annotations: [lbl(0.93, '<span style="color:' + css('--good') + '">■</span> 올해 수익률'), lbl(0.43, '<span style="color:' + css('--bad') + '">■</span> 고점 대비 하락률')]}), CFG);
     two('etfai', AI);
     two('etfidx', IDX);
+    // 빅테크·반도체주(사용자 제공 그림 26.12.24 참고): 올해 수익률 높은 순, 엔비디아는 비교용으로 두 칸 다
+    const srt = L => L.filter(([t]) => E[t]).sort((a, b) => E[b[0]].ytd - E[a[0]].ytd);
+    two('etfbig', srt([['ANT', '앤트<br>로픽'], ['AAPL', '애플'], ['AMZN', '아마존'], ['META', '메타'], ['SPCX', '스페이스<br>X'], ['MSFT', 'MS'], ['GOOGL', '알파벳'], ['TSLA', '테슬라'], ['NVDA', '엔비<br>디아']]), 9);
+    two('etfsemi', srt([['AVGO', '브로드컴'], ['AMD', 'AMD'], ['TSM', 'TSMC'], ['ASML', 'ASML'], ['MU', '마이<br>크론'], ['NVDA', '엔비<br>디아'], ['INTC', '인텔'], ['SNDK', '샌디<br>스크']]), 9);
     document.getElementById('etfdate').textContent = `${md(E.date)} 미국 마감 · 매일 갱신`;
-    document.getElementById('etfnote').innerHTML = `자료: Yahoo Finance 일별 종가·장중 최고가(${E.date} 기준, 배당 빼고 가격만), 매일 자동 갱신. 올해 수익률 = 종가 ÷ 작년 마지막 종가 − 1(* 올해 상장 = 상장 첫날 종가부터). 고점 = 2020년(또는 상장) 이후 장중 최고가. 반도체만 ETF(SOXX)가 아니라 필라델피아 반도체지수(^SOX, 사용자 요청 26.12.10)이고, 지수는 종가만 있어 고점 = 2020년 이후 최고 종가예요. 막대를 누르면 고점 날짜·가격이 보여요. 묶음 이름(메모리·전력·광통신·데이터센터·빅7)은 사용자 제공 그림 기준이에요.`;
+    document.getElementById('etfnote').innerHTML = `자료: Yahoo Finance 일별 종가·장중 최고가(${E.date} 기준, 배당 빼고 가격만), 매일 자동 갱신. 올해 수익률 = 종가 ÷ 작년 마지막 종가 − 1(* 올해 상장 = 상장 첫날 종가부터). 고점 = 2020년(또는 상장) 이후 장중 최고가. 반도체만 ETF(SOXX)가 아니라 필라델피아 반도체지수(^SOX, 사용자 요청 26.12.10)이고, 지수는 종가만 있어 고점 = 2020년 이후 최고 종가예요. 막대를 누르면 고점 날짜·가격이 보여요. 묶음 이름(메모리·전력·광통신·데이터센터·빅7)은 사용자 제공 그림 기준이에요. 빅테크·반도체주 칸: user: 사용자 제공 그림 '주요 빅테크·반도체 올해 수익률·고점 대비 하락률'(26.12.24)을 참고해 우리 자료로 다시 그림 — 지수 ETF는 위 칸과 겹쳐서 뺐어요. 앤트로픽(ANT 26.11 상장)·스페이스X(SPCX 26.06 상장)는 * 상장 첫날부터.`;
   }
 
   // 4) 원유·금·비트코인
