@@ -74,8 +74,8 @@ AVGO,2025-06-25,SAMUELI HENRY,Director,473898,125737538.0,Sale at price 264.16 -
 AVGO,2025-06-25,BRAZEAL MARK DAVID,Officer,9450,0.0,Stock Gift at price 0.00 per share.,D,gift
 AVGO,2025-06-25,SAMUELI HENRY,Director,192024,0.0,Stock Gift at price 0.00 per share.,I,gift
 AVGO,2025-06-24,TAN HOCK E,Chief Executive Officer,40000,10486920.0,Sale at price 262.17 per share.,I,sale
-AVGO,2025-06-24,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,36350,9497128.0,Sale at price 261.27 per share.,D,sale
 AVGO,2025-06-24,BRAZEAL MARK DAVID,Officer,50000,13105050.0,Sale at price 262.10 per share.,D,sale
+AVGO,2025-06-24,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,36350,9497128.0,Sale at price 261.27 per share.,D,sale
 AVGO,2025-06-23,BRAZEAL MARK DAVID,Officer,50000,12664250.0,Sale at price 253.28 per share.,D,sale
 AVGO,2025-06-23,TAN HOCK E,Chief Executive Officer,190000,0.0,Stock Gift at price 0.00 per share.,D,gift
 AVGO,2025-06-18,SPEARS KIRSTEN MARGRETA,Chief Financial Officer,56310,14175986.0,Sale at price 251.75 per share.,D,sale
@@ -87,10 +87,10 @@ AVGO,2025-04-21,PAGE JUSTINE F.,Director,1602,0.0,Stock Award(Grant) at price 0.
 AVGO,2025-04-21,BRYANT DIANE M,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-21,LOW CHECK KIAN,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-21,SAMUELI HENRY,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
+AVGO,2025-04-21,DELLY GAYLA J,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-21,HAO KENNETH Y,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-21,YOU HARRY L,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-21,HARTENSTEIN EDDY W.,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
-AVGO,2025-04-21,DELLY GAYLA J,Director,1602,0.0,Stock Award(Grant) at price 0.00 per share.,D,award
 AVGO,2025-04-14,PAGE JUSTINE F.,Director,800,148000.0,Sale at price 185.00 per share.,D,sale
 AVGO,2025-03-26,SAMUELI HENRY,Director,663976,120576863.0,Sale at price 178.36 - 187.79 per share.,I,sale
 AVGO,2025-03-26,SAMUELI HENRY,Director,136248,0.0,Stock Gift at price 0.00 per share.,I,gift
@@ -129,8 +129,8 @@ CRWV,2026-11-20,JAIN SACHIN,Chief Operating Officer,7655,323679.0,Sale at price 
 CRWV,2026-11-20,JAIN SACHIN,Chief Operating Officer,15645,,,D,other
 CRWV,2026-11-20,INTRATOR MICHAEL N,Chief Executive Officer,23443,,,D,other
 CRWV,2026-11-20,MCBEE BRANNIN,Officer,8038,,,D,other
-CRWV,2026-11-20,GOLDBERG CHEN,Officer,16733,,,D,other
 CRWV,2026-11-20,BAKER JEFFREY R,Officer,2425,,,D,other
+CRWV,2026-11-20,GOLDBERG CHEN,Officer,16733,,,D,other
 CRWV,2026-11-20,VENTURO BRIAN M,Officer and Director,11387,,,D,other
 CRWV,2026-11-20,AGRAWAL NITIN,Chief Financial Officer,19450,,,D,other
 CRWV,2026-11-20,MCVEETY KRISTEN J,General Counsel,7696,,,D,other
@@ -183,8 +183,8 @@ CRWV,2026-08-20,INTRATOR MICHAEL N,Chief Executive Officer,13129,1206293.0,Sale 
 CRWV,2026-08-20,INTRATOR MICHAEL N,Chief Executive Officer,23443,,,D,other
 CRWV,2026-08-20,JAIN SACHIN,Chief Operating Officer,15646,,,D,other
 CRWV,2026-08-20,MCBEE BRANNIN,Officer,8038,,,D,other
-CRWV,2026-08-20,GOLDBERG CHEN,Officer,16733,,,D,other
 CRWV,2026-08-20,BAKER JEFFREY R,Officer,2426,,,D,other
+CRWV,2026-08-20,GOLDBERG CHEN,Officer,16733,,,D,other
 CRWV,2026-08-20,VENTURO BRIAN M,Officer and Director,11387,,,D,other
 CRWV,2026-08-20,AGRAWAL NITIN,Chief Financial Officer,19451,,,D,other
 CRWV,2026-08-20,MCVEETY KRISTEN J,General Counsel,7697,,,D,other
@@ -249,8 +249,8 @@ CRWV,2026-07-07,INTRATOR MICHAEL N,Chief Executive Officer,107692,,,I,other
 CRWV,2026-07-06,MCVEETY KRISTEN J,General Counsel,22,1890.0,Sale at price 83.36 - 86.91 per share.,D,sale
 CRWV,2026-07-06,MCBEE BRANNIN,Officer,197000,16967521.0,Sale at price 83.09 - 87.11 per share.,D/I,sale
 CRWV,2026-07-06,MCBEE BRANNIN,Officer,53000,4564858.0,Sale at price 83.07 - 87.11 per share.,I,sale
-CRWV,2026-07-06,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-07-06,MCBEE BRANNIN,Officer,197000,,,D/I,other
+CRWV,2026-07-06,MCBEE BRANNIN,Officer,52500,,,I,other
 CRWV,2026-07-06,BOONE KAREN,Director,1480,,,D,other
 CRWV,2026-07-01,VENTURO BRIAN M,Officer and Director,142405,12957630.0,Sale at price 85.63 - 95.69 per share.,D/I,sale
 CRWV,2026-07-01,VENTURO BRIAN M,Officer and Director,203683,,,D/I,other
@@ -529,8 +529,8 @@ ORCL,2025-05-30,BERG JEFFREY S,Director,2986,,,I,other
 ORCL,2025-05-30,FAIRHEAD RONA ALISON,Director,2986,,,D,other
 ORCL,2025-05-30,SELIGMAN NAOMI O,Director,2986,,,D,other
 ORCL,2025-05-30,BOSKIN MICHAEL J,Director,2986,,,D,other
-ORCL,2025-05-30,PANETTA LEON E,Director,2986,,,I,other
 ORCL,2025-05-30,CONRADES GEORGE HENRY,Director,2986,,,D,other
+ORCL,2025-05-30,PANETTA LEON E,Director,2986,,,I,other
 ORCL,2025-05-30,MOORMAN CHARLES W IV,Director,2986,,,D,other
 ORCL,2025-05-30,CHIZEN BRUCE R,Director,2986,,,D,other
 ORCL,2025-05-14,BERG JEFFREY S,Director,12334,0.0,Stock Gift at price 0.00 per share.,I,gift
