@@ -3219,11 +3219,14 @@ def build_fedwatch():
     by = {d: dict(zip(g["month"], (100 - g["price"]).round(4))) for d, g in f.groupby("date")}
     dates = sorted(by)
 
+    def tgt(t):  # 그날 결정까지 들어간 목표 범위 위쪽(적용일 = 다음 날)
+        return float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1])
+
     def at(t):
         # 회의 날 선물 종가는 결정이 나온 뒤 값 → 출발 금리는 다음 날(적용일) 목표 범위. 실효금리(EFFR)는 하루 늦게 나오니
         # 'EFFR이 나온 날의 목표 범위'에서 지금 목표 범위까지 바뀐 만큼 같이 움직였다고 봄(26.12.11 고침: 전엔 t의 목표와 비교해 하루 늦은 EFFR이면 인상이 한 번 더 들어감)
         e = effr[effr.index <= t]
-        u1 = float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1])
+        u1 = tgt(t)
         return _fw_chain(by[t], t, float(e.iloc[-1]) + u1 - float(up[up.index <= e.index[-1]].iloc[-1]), u1)
 
     def mean(dist):
@@ -3248,7 +3251,21 @@ def build_fedwatch():
         if len(g):
             lines.append({"month": ym, "x": list(g["date"]), "y": [round(100 - p, 3) for p in g["price"]]})
     e = effr[effr.index >= dates[0]]
-    return {"date": t, "upper": round(float(up[up.index <= (pd.Timestamp(t) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")].iloc[-1]), 2), "effr": round(float(effr[effr.index <= t].iloc[-1]), 2),
+    # 반기 금리인상 전망(사용자 요청 26.12.26): 다음 회의가 든 반기(1~6월 / 7~12월)의 마지막 회의 뒤 예상 금리 − 그 반기 앞 마지막 회의 뒤 금리, 0.25%p = 1번.
+    # 반기가 끝나면 저절로 다음 반기로. 일요일 밤 거래만 있는 날(주말 날짜)은 뺌
+    nx = now[0][0]
+    h0 = nx[:4] + ("-01-01" if nx[5:7] <= "06" else "-07-01")
+    h1 = nx[:4] + ("-06-30" if nx[5:7] <= "06" else "-12-31")
+    prev, end = max(d for d in config.FOMC_DATES if d < h0), max(d for d in config.FOMC_DATES if d <= h1)
+    hk = []
+    for d in dates:
+        if pd.Timestamp(d).weekday() > 4:
+            continue
+        r = {m: mean(x) for m, x in at(d)}
+        if end in r and (d >= prev or prev in r):
+            hk.append((d, round((r[end] - (r[prev] if d < prev else tgt(d))) / 0.25, 2)))
+    half = {"label": f"{nx[2:4]}년 {'상' if nx[5:7] <= '06' else '하'}반기", "end": end, "x": [a for a, _ in hk], "y": [b for _, b in hk]} if hk else None
+    return {"date": t, "half": half, "upper": round(tgt(t), 2), "effr": round(float(effr[effr.index <= t].iloc[-1]), 2),
             "levels": levels, "table": [{"date": d, "p": [round(dist.get(l, 0) * 100, 1) for l in levels], "exp": mean(dist)} for d, dist in now],
             "paths": paths, "lines": lines, "effr_hist": {"x": list(e.index), "y": [round(float(v), 2) for v in e.values]}}
 

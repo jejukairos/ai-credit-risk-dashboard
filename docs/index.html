@@ -252,7 +252,7 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
   <div class="sub" id="updated" style="margin-top:8px;line-height:1.55">불러오는 중…</div>
   <div id="banner"></div>
   <nav class="jump" aria-label="섹션 바로가기">
-    <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
+    <a href="#sec-usmon">요약</a><a href="#sec-ustoday">오늘</a><a href="#sec-sp500">지수</a><a href="#sec-etfdd">고점하락</a><a href="#sec-usmargin">빚투증가율</a><a href="#sec-supply">주식공급</a><a href="#sec-fg">공포탐욕</a><a href="#sec-vix">VIX</a><a href="#sec-move">MOVE</a><a href="#sec-hy">하이일드</a><a href="#sec-credit">신용위험</a><a href="#sec-usyield">국채</a><a href="#sec-curve">금리차</a><a href="#sec-us10y">10년물</a><a href="#sec-dxy">달러</a><a href="#sec-usprice">원유·금</a><a href="#sec-liq">MMF·M2·TGA</a><a href="#sec-gpu">GPU</a><a href="#sec-ai">AI매출</a>
     <a href="#sec-krmon">요약</a><a href="#sec-today">오늘</a><a href="#sec-krmkt">지수</a><a href="#sec-mdd">MDD</a><a href="#sec-investor">투자자</a><a href="#sec-adr">ADR</a><a href="#sec-ma200">200일선</a><a href="#sec-vkospi">VKOSPI</a><a href="#sec-kofia">반대매매</a><a href="#sec-nps">국민연금</a><a href="#sec-fx">환율</a><a href="#sec-trade">수출입</a><a href="#sec-ism">ISM</a><a href="#sec-dram">D램</a><a href="#sec-krearn">이익전망</a><a href="#sec-month">달별</a>
     <a href="#vm-now">지금위치</a><a href="#vm-seasons">주식4계</a><a href="#leicard">경기선행</a><a href="#cyc-us">심리사이클</a><a href="#bearmemo">하락패턴</a><a href="#sppath">닮은해·트럼프1기</a><a href="#bubblecard">버블</a><a href="#leadcard">주도업종</a><a href="#vm-2027">2027전망</a><a href="#mapath-mkt">경로전망</a><a href="#earncyc">이익흐름</a><a href="#vm-kospiBand">코스피밸류</a><a href="#pe-card">S&amp;P밸류</a><a href="#vm-crossCheck">크로스체크</a>
   </nav>
@@ -485,6 +485,19 @@ a.xlink{display:block;margin:8px 4px;padding:10px 12px;border:1px dashed var(--l
     <div id="usyield"></div>
     <div id="yieldplot" class="plot" style="height:250px"></div>
     <p class="note" style="margin:6px 4px 2px">자료: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener">미 재무부 국채 금리 곡선</a>(Daily Treasury Par Yield Curve), 장 마감 기준으로 하루 한 번 발표. 뉴스·증권사 앱의 실시간 시세와 조금 다를 수 있어요. 재무부 자료가 시작된 1990년부터 쌓여 있고(30년물은 2002~2006년에 발행을 쉬어서 빈칸), 위 기간 버튼으로 기간을 바꿀 수 있어요(전체 = 1990년~).</p>
+  </div>
+
+  <h2 id="sec-curve">📐 장단기 금리차 (10년 − 2년) — 마이너스 = 역전</h2>
+  <div class="card">
+    <div class="glossary" style="margin:0 0 10px">
+      <div><b>장단기 금리차</b> 미국이 <b>10년</b> 빌릴 때 이자에서 <b>2년</b> 빌릴 때 이자를 뺀 값이에요. 보통은 오래 빌릴수록 이자가 높아서 플러스예요.</div>
+      <div><b>역전</b> 이 값이 <b>0 아래</b>로 내려간 거예요. "앞으로 경기가 나빠질 것 같다"는 뜻이라 침체를 미리 알리는 신호 중 하나로 봐요. 역전됐다고 바로 침체가 오는 건 아니에요.</div>
+    </div>
+    <div id="curvechips" class="fgchips"></div>
+    <div id="curveplot" class="plot" style="height:270px"></div>
+    <div id="curvetxt"></div>
+    <div id="curvetbl"></div>
+    <p class="note" style="margin:6px 4px 2px">자료: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener">미 재무부 국채 금리 곡선</a>(1990년~, 매일 자동 갱신). 금리차 = 10년 금리 − 2년 금리. 파란 점선 = 최근 250거래일(약 1년) 값에 맞춘 직선을 0까지 늘린 것(최소제곱, 이 대시보드 계산) — <b>지금 속도가 그대로일 때의 자이지 예측이 아니에요</b>. '역전 가까움' = 0.25%p 아래(이 대시보드 규칙). 회색 = 미국 침체: NBER 판정, FRED <a href="https://fred.stlouisfed.org/series/USREC" target="_blank" rel="noopener">USREC</a>(26.11까지 확인). S&amp;P500 = Yahoo ^GSPC 종가. 화면 구성: user: 사용자 제공 그림 '장단기 금리차 축소 중'(26.12.26)을 참고해 우리 자료로 다시 그림.</p>
   </div>
 
   <h2 id="sec-us10y">미국채 10년물 (세계 금리의 기준)</h2>
@@ -1588,7 +1601,7 @@ function srcHtml(t) {
 const isHidden = name => ((DATA && DATA.hidden) || []).includes(name);
 // 숨김 설정된 섹션: 제목(h2)부터 다음 제목 전까지, 또는 지정한 요소를 감춤
 // 미국·한국 탭: 섹션 제목(h2) id로 나눔. id 없는 h2는 바로 앞 섹션을 따라감
-const TAB_OF = {'sec-usmon': 'us', 'sec-krmon': 'kr', 'sec-ustoday': 'us','sec-etfdd': 'us', 'sec-usprice': 'us', 'sec-usyield': 'us', 'sec-usmargin': 'us', 'sec-liq': 'us', 'sec-trade': 'kr', 'sec-month': 'kr', 'sec-krearn': 'kr', 'sec-fg': 'us', 'sec-vix': 'us', 'sec-vkospi': 'kr','sec-move': 'us', 'sec-hy': 'us', 'sec-sp500': 'us', 'sec-us10y': 'us', 'sec-dxy': 'us', 'sec-supply': 'us', 'sec-credit': 'us', 'sec-gpu': 'us', 'sec-ai': 'us', 'sec-today': 'kr', 'sec-investor': 'kr', 'sec-fx': 'kr',
+const TAB_OF = {'sec-usmon': 'us', 'sec-krmon': 'kr', 'sec-ustoday': 'us','sec-etfdd': 'us', 'sec-usprice': 'us', 'sec-usyield': 'us', 'sec-curve': 'us', 'sec-usmargin': 'us', 'sec-liq': 'us', 'sec-trade': 'kr', 'sec-month': 'kr', 'sec-krearn': 'kr', 'sec-fg': 'us', 'sec-vix': 'us', 'sec-vkospi': 'kr','sec-move': 'us', 'sec-hy': 'us', 'sec-sp500': 'us', 'sec-us10y': 'us', 'sec-dxy': 'us', 'sec-supply': 'us', 'sec-credit': 'us', 'sec-gpu': 'us', 'sec-ai': 'us', 'sec-today': 'kr', 'sec-investor': 'kr', 'sec-fx': 'kr',
                 'sec-dram': 'kr', 'sec-ism': 'kr','sec-adr': 'kr', 'sec-kofia': 'kr', 'sec-mdd': 'kr','sec-nps': 'kr', 'sec-ind': 'ind', 'sec-tv': 'tv', 'sec-contra': 'contra', 'sec-chart': 'chart', 'sec-valmkt': 'mkt'};
 function setupTabs() {
   let cur = null;
@@ -3650,8 +3663,8 @@ function renderUsToday() {
   if (E) {
     const AI = [['DRAM', '메모리'], ['SOX', '필라델피아<br>반도체'], ['AIPO', '전력'], ['LYTE', '광통신'], ['NCLD', '데이터센터']];
     const IDX = [['DIA', '다우30'], ['SPY', 'S&P500'], ['QQQ', '나스닥100'], ['MAGS', '빅7'], ['SOX', '필라델피아<br>반도체']];
-    const bars = (L, key, ax, color, fs) => ({type: 'bar', x: L.map(([t, nm]) => `${nm}<br>${t}${E[t].new ? '*' : ''}`), y: L.map(([t]) => E[t][key]), yaxis: ax,
-      marker: {color: L.map(([t]) => css(color || (E[t][key] >= 0 ? '--good' : '--bad')))}, text: L.map(([t]) => (E[t][key] > 0 ? '+' : '') + E[t][key].toFixed(1) + '%'),
+    const bars = (L, key, ax, color, fs) => ({type: 'bar', x: L.map(([t, nm]) => `${nm}${fs ? '' : '<br>' + t}${E[t].new ? '*' : ''}`), y: L.map(([t]) => E[t][key]), yaxis: ax,
+      marker: {color: L.map(([t]) => css(color || (E[t][key] >= 0 ? '--good' : '--bad')))}, text: L.map(([t]) => (E[t][key] > 0 && !fs ? '+' : '') + E[t][key].toFixed(1) + '%'),
       textposition: 'outside', cliponaxis: false, constraintext: 'none', textfont: {size: fs || 11, color: css('--ink')},
       customdata: L.map(([t]) => `고점 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].high, 2)} (${E[t].high_date.slice(2).replace(/-/g, '.')}) → 지금 ${t === 'SOX' ? '' : '$'}${fmtNum(E[t].last, 2)}`), hovertemplate: '%{customdata}<extra></extra>'});
     const rng = v => { const lo = Math.min(0, ...v), hi = Math.max(0, ...v), p = (hi - lo) * 0.28 || 5; return [lo < 0 ? lo - p : 0, hi > 0 ? hi + p : p * 0.3]; };
@@ -3659,7 +3672,7 @@ function renderUsToday() {
     const BL = () => Object.assign(baseLayout(), {hovermode: 'closest', margin: {l: 40, r: 6, t: 8, b: 40}, bargap: 0.35});
     // 위 칸 올해 수익률, 아래 칸 고점 대비 하락률 (AI 인프라·주요 지수 같은 모양)
     const two = (id, L, fs) => Plotly.react(id, [bars(L, 'ytd', 'y', 0, fs), bars(L, 'dd', 'y2', '--bad', fs)], Object.assign(BL(), {
-      xaxis: axis({type: 'category', anchor: 'y2', tickfont: {size: fs || 10}}),
+      xaxis: axis({type: 'category', anchor: 'y2', tickangle: 0, tickfont: {size: 10}}),
       yaxis: axis(Object.assign({domain: [0.56, 0.92], range: rng(L.map(([t]) => E[t].ytd))}, zl)),
       yaxis2: axis(Object.assign({domain: [0, 0.42], range: rng(L.map(([t]) => E[t].dd))}, zl)),
       annotations: [lbl(0.93, '<span style="color:' + css('--good') + '">■</span> 올해 수익률'), lbl(0.43, '<span style="color:' + css('--bad') + '">■</span> 고점 대비 하락률')]}), CFG);
@@ -3667,8 +3680,8 @@ function renderUsToday() {
     two('etfidx', IDX);
     // 빅테크·반도체주(사용자 제공 그림 26.12.24 참고): 올해 수익률 높은 순, 엔비디아는 비교용으로 두 칸 다
     const srt = L => L.filter(([t]) => E[t]).sort((a, b) => E[b[0]].ytd - E[a[0]].ytd);
-    two('etfbig', srt([['ANT', '앤트<br>로픽'], ['AAPL', '애플'], ['AMZN', '아마존'], ['META', '메타'], ['SPCX', '스페이스<br>X'], ['MSFT', 'MS'], ['GOOGL', '알파벳'], ['TSLA', '테슬라'], ['NVDA', '엔비<br>디아']]), 9);
-    two('etfsemi', srt([['AVGO', '브로드컴'], ['AMD', 'AMD'], ['TSM', 'TSMC'], ['ASML', 'ASML'], ['MU', '마이<br>크론'], ['NVDA', '엔비<br>디아'], ['INTC', '인텔'], ['SNDK', '샌디<br>스크']]), 9);
+    two('etfbig', srt([['ANT', '앤트<br>로픽'], ['AAPL', '애플'], ['AMZN', '아마존'], ['META', '메타'], ['SPCX', '스페<br>이스X'], ['MSFT', 'MS'], ['GOOGL', '알파벳'], ['TSLA', '테슬라'], ['NVDA', '엔비<br>디아']]), 9);
+    two('etfsemi', srt([['AVGO', '브로<br>드컴'], ['AMD', 'AMD'], ['TSM', 'TSMC'], ['ASML', 'ASML'], ['MU', '마이<br>크론'], ['NVDA', '엔비<br>디아'], ['INTC', '인텔'], ['SNDK', '샌디<br>스크']]), 9);
     document.getElementById('etfdate').textContent = `${md(E.date)} 미국 마감 · 매일 갱신`;
     document.getElementById('etfnote').innerHTML = `자료: Yahoo Finance 일별 종가·장중 최고가(${E.date} 기준, 배당 빼고 가격만), 매일 자동 갱신. 올해 수익률 = 종가 ÷ 작년 마지막 종가 − 1(* 올해 상장 = 상장 첫날 종가부터). 고점 = 2020년(또는 상장) 이후 장중 최고가. 반도체만 ETF(SOXX)가 아니라 필라델피아 반도체지수(^SOX, 사용자 요청 26.12.10)이고, 지수는 종가만 있어 고점 = 2020년 이후 최고 종가예요. 막대를 누르면 고점 날짜·가격이 보여요. 묶음 이름(메모리·전력·광통신·데이터센터·빅7)은 사용자 제공 그림 기준이에요. 빅테크·반도체주 칸: user: 사용자 제공 그림 '주요 빅테크·반도체 올해 수익률·고점 대비 하락률'(26.12.24)을 참고해 우리 자료로 다시 그림 — 지수 ETF는 위 칸과 겹쳐서 뺐어요. 앤트로픽(ANT 26.11 상장)·스페이스X(SPCX 26.06 상장)는 * 상장 첫날부터.`;
   }
@@ -3698,6 +3711,69 @@ function renderUsToday() {
     Object.assign(baseLayout(), {showlegend: true, legend: {orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom', font: {size: 11}}, margin: {l: 40, r: 10, t: 46, b: 26},
       xaxis: axis({type: 'date', range: [xs, last], tickformat: TF()}),
       yaxis: axis({range: padRange(vis.flatMap(i => YK.map(([k]) => Y[k][i])).filter(v => v != null), false), ticksuffix: '%'})}), CFG);
+}
+
+// 장단기 금리차(10년 − 2년, 사용자 요청 26.12.26): 미국 탭 칸 + 지표·차트 탭이 같이 씀. 자료 = 재무부 금리(us_today.yields)
+// shortcut: 침체 기간은 손으로 적음(FRED USREC, 26.12.26 확인), NBER이 새 침체를 발표하면 추가
+const RECESS = [['1990-08-01', '1991-03-31'], ['2001-04-01', '2001-11-30'], ['2008-01-01', '2009-06-30'], ['2020-03-01', '2020-04-30']];
+function curveSeries() {
+  const Y = DATA.us_today && DATA.us_today.yields, o = {x: [], y: []};
+  if (Y) Y.date.forEach((d, i) => { if (Y.y10[i] != null && Y.y2[i] != null) { o.x.push(d); o.y.push(Math.round((Y.y10[i] - Y.y2[i]) * 100) / 100); } });
+  return o.x.length ? o : null;
+}
+// 최근 n개 값에 맞춘 직선(최소제곱) — zero = 그 직선이 0이 되는 날(내려가는 중이고 2년 안일 때만)
+function curveLine(s, n) {
+  const x = s.x.slice(-n).map(d => Date.parse(d) / 864e5), y = s.y.slice(-n), k = x.length, mx = x.reduce((a, b) => a + b, 0) / k, my = y.reduce((a, b) => a + b, 0) / k;
+  const b = x.reduce((a, v, i) => a + (v - mx) * (y[i] - my), 0) / x.reduce((a, v) => a + (v - mx) ** 2, 0), at = t => my + b * (t - mx), z = mx - my / b, day = t => new Date(t * 864e5).toISOString().slice(0, 10);
+  return {x0: day(x[0]), y0: at(x[0]), x1: day(x[k - 1]), y1: at(x[k - 1]), zero: b < 0 && z > x[k - 1] && z - x[k - 1] < 730 ? day(z) : null};
+}
+console.assert(curveLine({x: ['2026-01-01', '2026-01-02', '2026-01-03'], y: [3, 2, 1]}, 3).zero === '2026-01-04', 'curveLine');
+// 역전 구간: 0 아래인 날들을 묶음(180일 안에 다시 내려가면 같은 구간)
+function curveInv(s) {
+  const eps = [];
+  s.x.forEach((d, i) => { if (s.y[i] >= 0) return; const e = eps[eps.length - 1];
+    if (e && (Date.parse(d) - Date.parse(e.b)) / 864e5 <= 180) { e.b = d; e.n++; } else eps.push({a: d, b: d, n: 1}); });
+  return eps;
+}
+const curveState = v => v < 0 ? ['⚠️ 역전', 'hot'] : v < 0.25 ? ['역전 가까움', 'warm'] : ['플러스', ''];
+function renderYieldGap() {
+  const s = curveSeries(), el = document.getElementById('curveplot');
+  if (!s) { el.closest('.card').style.display = 'none'; return; }
+  const n = s.x.length - 1, v = s.y[n], last = s.x[n], ym = d => d.slice(2, 7).replace('-', '.'), md = d => d.slice(2).replace(/-/g, '.'), pp = a => (a > 0 ? '+' : '') + a.toFixed(2) + '%p';
+  const m1 = s.y[s.x.findLastIndex(x => x <= new Date(Date.parse(last) - 30 * 864e5).toISOString().slice(0, 10))];
+  const yr = s.y.slice(-250), hi = Math.max(...yr), st = curveState(v), L = curveLine(s, 250), H = curveLine(s, 120);
+  document.getElementById('curvechips').innerHTML = `<span class="chip${st[1] ? ' ' + st[1] : ''}">${st[0]} · 지금 <b>${pp(v)}</b> (${md(last)})</span><span class="chip">1달 전보다 <b>${pp(v - m1)}</b></span><span class="chip">1년 최고 <b>${pp(hi)}</b> (${md(s.x[n - yr.length + 1 + yr.lastIndexOf(hi)])})</span>`;
+  const xs = xStartFor(last, s.x[0]), i0 = s.x.findIndex(x => x >= xs), xv = s.x.slice(i0), yv = s.y.slice(i0), line = v >= 0 && L.zero;
+  const end = line ? new Date(Date.parse(L.zero) + Math.max(20, (Date.parse(last) - Date.parse(xs)) / 864e5 * 0.06) * 864e5).toISOString().slice(0, 10) : last, y0 = Math.min(0, ...yv), y1 = Math.max(0, ...yv), pad = (y1 - y0) * 0.1;
+  Plotly.react(el, [{x: xv, y: yv.map(a => Math.min(a, 0)), type: 'scatter', mode: 'lines', line: {width: 0}, fill: 'tozeroy', fillcolor: 'rgba(200,60,60,0.3)', hoverinfo: 'skip'},
+    {x: xv, y: yv, type: 'scatter', mode: 'lines', line: {color: css('--ink'), width: 2}, hovertemplate: '%{y:.2f}%p<extra></extra>'},
+    ...(line ? [{x: [L.x0 > xs ? L.x0 : xs, L.zero], y: [L.x0 > xs ? L.y0 : L.y0 + (L.y1 - L.y0) * (Date.parse(xs) - Date.parse(L.x0)) / (Date.parse(L.x1) - Date.parse(L.x0)), 0], type: 'scatter', mode: 'lines', line: {color: css('--g1'), width: 2, dash: 'dash'}, hoverinfo: 'skip'},
+      {x: [L.zero], y: [0], type: 'scatter', mode: 'markers', marker: {size: 16, color: css('--bad'), opacity: 0.35}, hovertemplate: '직선이 0이 되는 날<extra></extra>'}] : [])],
+    Object.assign(baseLayout(), {margin: {l: 50, r: 10, t: 14, b: 26},
+      xaxis: axis({type: 'date', range: [xs, end], tickformat: TF(), hoverformat: '%Y-%m-%d'}), yaxis: axis({range: [y0 - pad, y1 + pad], ticksuffix: '%p', nticks: 6}),
+      shapes: [{type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0, line: {color: css('--ink'), width: 2}},
+        ...RECESS.filter(r => r[1] > xs).map(r => ({type: 'rect', yref: 'paper', y0: 0, y1: 1, x0: r[0] > xs ? r[0] : xs, x1: r[1], fillcolor: css('--ink2'), opacity: 0.18, line: {width: 0}, layer: 'below'}))],
+      annotations: line ? [{x: L.zero, y: 0, text: `<b>${ym(L.zero)}?</b>`, showarrow: false, xanchor: 'right', yshift: 18, font: {size: 12, color: css('--bad')}}] : []}), CFG);
+  // 받은 글(27년 2~3분기 역전)과 우리 자료를 매일 대 봄
+  const inv = s.x.findIndex((d, i) => d >= '2026-12-26' && s.y[i] < 0), z = L.zero;
+  const chk = inv >= 0 ? `<b>${md(s.x[inv])}에 역전됐어요</b> — 받은 글의 27년 2~3분기${s.x[inv] < '2027-04-01' ? '보다 빨라요' : s.x[inv] < '2027-10-01' ? '와 맞아요' : '보다 늦었어요'}.`
+    : last >= '2027-10-01' ? '27년 3분기가 끝났는데 아직 역전되지 않았어요 — 받은 글과 달라요.'
+    : z ? `최근 1년 속도 그대로면 <b>${ym(z)}</b>쯤 0에 닿아요${H.zero ? ` (최근 6달 속도로는 <b>${ym(H.zero)}</b>쯤)` : ' (최근 6달만 보면 줄어들고 있지 않아요)'} — 받은 글의 27년 2~3분기${z < '2027-04-01' ? '보다 빨라요' : z < '2027-10-01' ? '와 비슷해요' : '보다 늦어요'}.`
+    : '최근 1년 흐름으로는 0 쪽으로 줄어들고 있지 않아요 — 받은 글과 달라요.';
+  document.getElementById('curvetxt').innerHTML = `<div class="memo" style="margin:8px 0"><b>⚠️ 역전은 27년 2~3분기쯤?</b> <span class="small">(받은 글 26.12.26)</span>
+    <div>· 충격·침체를 미리 알리는 지표 중 하나인 장단기 금리차가 <b>27년 2~3분기쯤 역전</b>될 걸로 봐요(그림 제목은 '27년 상반기 역전?').</div>
+    <div>· 그 무렵 시장의 공포·충격 걱정이 다시 커질 수 있고, "침체 온다" "○○ 쇼크 온다" 같은 <b>제목이 쏟아질 수 있는 구간</b>이래요.</div>
+    <div class="real" style="margin-top:6px">👉 <b>우리 자료(매일 자동)</b>: 지금 ${pp(v)}. ${chk}</div>
+    <div class="small" style="color:var(--muted)">출처: user: 사용자 제공 글·그림(26.12.26) · 👉 줄은 자동 계산</div></div>`;
+  // 1990년 뒤 역전과 그 뒤
+  const sp = (DATA.usmkt || {}).sp500, mon = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+  const af = (d, m) => { const t = new Date(d); t.setMonth(t.getMonth() + m); const e = t.toISOString().slice(0, 10); if (!sp || e > sp.x[sp.x.length - 1]) return null;
+    const p = q => sp.y[sp.x.findLastIndex(x => x <= q)]; return (p(e) / p(d) - 1) * 100; };
+  const E = curveInv(s).map(e => { const r = RECESS.find(q => q[1] >= e.a); return {...e, m: r ? Math.max(0, mon(e.a, r[0])) : null}; }), ok = E.filter(e => e.m != null), ms = ok.map(e => e.m);
+  document.getElementById('curvetbl').innerHTML = `<details class="more" style="margin:8px 4px"><summary><b>📋 1990년 뒤 역전 ${E.length}번</b> — ${ok.length}번은 ${Math.min(...ms)}~${Math.max(...ms)}달 뒤 침체가 왔고, ${E.length - ok.length}번은 아직 없어요</summary>
+    <div class="tablebox"><table><thead><tr><th>역전<br>시작</th><th>역전된<br>날</th><th>침체<br>시작</th><th>S&amp;P500<br>6달 뒤</th><th>1년 뒤</th></tr></thead><tbody>${E.map(e =>
+      `<tr><td>${ym(e.a)}</td><td>${fmtNum(e.n)}일</td><td>${e.m == null ? '아직 없음' : e.m + '달 뒤'}</td><td>${fmtPct(af(e.a, 6))}</td><td>${fmtPct(af(e.a, 12))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="small">역전되고 침체까지 걸린 시간이 제각각이라 <b>'언제'는 못 알려 줘요</b>. 역전된 날 = 0 아래였던 거래일(180일 안에 다시 내려가면 한 번으로 셈). 1990년 것은 자료가 90년 1월부터라 실제론 더 일찍 시작됐을 수 있고, 2020년 침체는 코로나 때예요.</div></details>`;
 }
 
 // 신용잔고 증가율(1년 전 대비) + 지수(고른 기간 최고점 = 100)를 한 칸에. 미국·한국 같은 모양.
@@ -3831,6 +3907,7 @@ function renderUsmkt() {
   mktBlock('fx', [['usdkrw', '원/달러 환율', '원', 2]]);
   mktBlock('mkt-kr', [['kospi', '코스피', 'pt', 2], ['kosdaq', '코스닥', 'pt', 2]]);
   renderUsToday();
+  renderYieldGap();
   const G = DATA.credit_growth && DATA.credit_growth.us;
   creditGrowthPlot('us', G ? xStartFor(G.ix[G.ix.length - 1], G.x[0]) : '', 40, 'S&P500', 200);
 }
@@ -4760,9 +4837,24 @@ function renderIndTop() {
       <div class="small" style="margin:4px">표 읽는 법: 줄 = 회의 날짜, 칸 = 그 회의 뒤 기준금리(범위의 위쪽 값)가 그 숫자일 확률. <b>진한 노랑 = 가장 가능성 높은 칸</b>, 연한 노랑 = 20% 이상. ${F.date.slice(2).replace(/-/g, '.')} 선물 가격 기준.</div>`;
   }
   fEl.innerHTML = `<h3><span>🏦 FOMC — 다음 기준금리 확률 · 나라별 기준금리</span></h3>${tbl || '<div class="small" style="margin:4px">확률 자료를 아직 받지 못했어요.</div>'}
+    ${F && F.half ? `<div id="ind-hike-t" style="margin:12px 4px 0"></div><div id="ind-hike" class="plot" style="height:210px"></div>` : ''}
     <div style="margin:10px 4px 0"><b>나라별 기준금리</b> <span class="small">${W.map(([k, nm]) => `${nm} <b>${k === 'us' ? P.us.lower.toFixed(2) + '~' : ''}${P[k].latest.toFixed(2)}%</b>`).join(' · ')}</span></div>
     <div id="ind-world" class="plot" style="height:250px"></div>
-    <p class="note" style="margin:4px">확률 = 30일 연방기금 선물(CBOT) 가격으로 CME FedWatch와 같은 방식으로 이 대시보드가 계산(CME 화면 숫자와 조금 다를 수 있어요) · 기준금리: 미국 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>(범위 위쪽 — FOMC 다음 날 아침엔 FRED가 아직 안 바뀌어서 <a href="https://www.federalreserve.gov/newsevents/pressreleases.htm" target="_blank" rel="noopener">연준 발표문</a>으로 먼저 바꿔요) · 한국 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 유럽 = FRED <a href="https://fred.stlouisfed.org/series/ECBDFR" target="_blank" rel="noopener">ECBDFR</a>(유럽중앙은행 예금금리) · 일본 = <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS 정책금리 통계</a>(며칠 늦게 나와요 — 그동안은 발표 뉴스 값으로 먼저 바꿔요: 26.12.18 1.25→1.50%, 올해 세 번째 인상 <a href="https://www.ajupress.com/view/20261218120848709" target="_blank" rel="noopener">아주경제</a>). 그래프는 2022년부터 고정. 화면 구성: user: 사용자 제공 그림 '12월 FOMC'(26.12.05)를 참고해 우리 자료로 다시 그림.</p>`;
+    <p class="note" style="margin:4px">확률 = 30일 연방기금 선물(CBOT) 가격으로 CME FedWatch와 같은 방식으로 이 대시보드가 계산(CME 화면 숫자와 조금 다를 수 있어요) · 반기 금리인상 전망 = (그 반기 마지막 회의 뒤 예상 금리 − 그 반기 앞 마지막 회의 뒤 금리) ÷ 0.25%p, 매일 자동 갱신·반기가 끝나면 저절로 다음 반기로(user: 사용자 제공 그림 '27년 금리인상 우려'(26.12.26)를 참고해 우리 자료로 다시 그림) · 기준금리: 미국 = FRED <a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">DFEDTARU</a>(범위 위쪽 — FOMC 다음 날 아침엔 FRED가 아직 안 바뀌어서 <a href="https://www.federalreserve.gov/newsevents/pressreleases.htm" target="_blank" rel="noopener">연준 발표문</a>으로 먼저 바꿔요) · 한국 = <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643" target="_blank" rel="noopener">한국은행</a> · 유럽 = FRED <a href="https://fred.stlouisfed.org/series/ECBDFR" target="_blank" rel="noopener">ECBDFR</a>(유럽중앙은행 예금금리) · 일본 = <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS 정책금리 통계</a>(며칠 늦게 나와요 — 그동안은 발표 뉴스 값으로 먼저 바꿔요: 26.12.18 1.25→1.50%, 올해 세 번째 인상 <a href="https://www.ajupress.com/view/20261218120848709" target="_blank" rel="noopener">아주경제</a>). 그래프는 2022년부터 고정. 화면 구성: user: 사용자 제공 그림 '12월 FOMC'(26.12.05)를 참고해 우리 자료로 다시 그림.</p>`;
+  // 반기 금리인상 전망(사용자 요청 26.12.26, FedWatch 표 바로 아래): 시장이 가격에 넣은 인상 횟수를 날마다. 5거래일 전보다 ±0.1번 넘게 바뀌면 커짐·줄어듦
+  const Hf = F && F.half;
+  if (Hf) {
+    const k = Hf.y.length - 1, h = Hf.y[k], ago = Hf.y[Math.max(0, k - 5)], dh = h - ago, w = v => `${v < 0 ? '인하' : '인상'} <b>${Math.abs(v).toFixed(1)}번</b>`, dd = d => d.slice(2).replace(/-/g, '.');
+    const x0 = new Date(Date.parse(Hf.x[k]) - 92 * 864e5).toISOString().slice(0, 10), a = Math.max(0, Hf.x.findIndex(d => d >= x0)), hx = Hf.x.slice(a), hy = Hf.y.slice(a), lo = hy.indexOf(Math.min(...hy)), hi = hy.lastIndexOf(Math.max(...hy));
+    document.getElementById('ind-hike-t').innerHTML = `<b>${Hf.label} 금리인상 전망</b> <span class="chip${dh >= 0.1 ? ' warm' : ''}">${dh >= 0.1 ? '📈 걱정 커지는 중' : dh <= -0.1 ? '📉 줄어드는 중' : '비슷'}</span>
+      <div class="small" style="margin-top:4px;color:var(--ink)">시장은 ${Hf.label} 마지막 회의(${dd(Hf.end)})까지 0.25%p씩 ${w(h)}으로 봐요. 5거래일 전엔 ${w(ago)}, 그래프에서 가장 낮았던 날은 ${dd(hx[lo])} ${w(hy[lo])}, 가장 높았던 날은 ${dd(hx[hi])} ${w(hy[hi])}이에요.</div>`;
+    const p = (Math.max(...hy) - Math.min(...hy)) * 0.18 || 0.2;
+    Plotly.react('ind-hike', [{x: hx, y: hy, type: 'scatter', mode: 'lines', line: {color: css('--ink'), width: 2.5}, hovertemplate: '%{y:.2f}번<extra></extra>'},
+      {x: [hx[hx.length - 1]], y: [h], type: 'scatter', mode: 'markers', marker: {size: 8, color: css('--bad')}, hoverinfo: 'skip'}],
+      Object.assign(baseLayout(), {margin: {l: 40, r: 40, t: 8, b: 26}, xaxis: axis({type: 'date', range: [hx[0], hx[hx.length - 1]], tickformat: '%m.%d', nticks: 5, hoverformat: '%Y-%m-%d'}),
+        yaxis: axis({range: [Math.min(...hy) - p, Math.max(...hy) + p], ticksuffix: '번', nticks: 5, tickformat: '.1f'}),
+        annotations: [{xref: 'paper', x: 1, xanchor: 'left', y: h, text: `<b>${h.toFixed(1)}번</b>`, showarrow: false, font: {size: 12, color: css('--bad')}}]}), CFG);
+  }
   if (!W.length) return;
   const end = W.map(([k]) => P[k].hist[P[k].hist.length - 1][0]).sort().pop();
   Plotly.react('ind-world', W.map(([k, nm, c]) => { const h = P[k].hist.concat([[end, P[k].latest]]);
@@ -4863,6 +4955,7 @@ function indGroups() {
     ['🇺🇸 미국 금리', [
       ['us10y', '미국 국채 10년', '전 세계 금리의 기준 — 오르면 주식에 부담', O(I.us10y), 'hi', rate],
       ['us2y', '미국 국채 2년', '앞으로 기준금리가 어떻게 될지 미리 보여 줘요', O(I.us2y), 'hi', rate],
+      ['curve', '장단기 금리차 (10년−2년)', '긴 이자 − 짧은 이자 — 0 아래(역전)면 침체 경고 신호 중 하나', curveSeries(), 'lo', N(2, '%p', true), {note: safe(() => { const s = curveSeries(); return curveState(s.y[s.y.length - 1])[0]; })}],
       ['usbase', '미국 기준금리', '연준이 정하는 금리(범위) — 그래프는 범위의 위쪽 값', hist(P.us && P.us.hist), null, rate,
         {step: 1, val: () => `${P.us.lower.toFixed(2)}~${P.us.latest.toFixed(2)}%`}],
       ['real10y', '미국 실질금리 10년', '10년 금리에서 물가 예상을 뺀 "진짜" 이자', safe(() => S(D.real10y.x, D.real10y.real)), 'hi', rate]]],
